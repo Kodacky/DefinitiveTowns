@@ -2,6 +2,12 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.6.1 — bugfix
+- Town information sign showed "Members: 1/$10,000.00" and raw `%mayor%`, `%role%`, `%claims%` on servers
+  whose messages.yml was created before 0.2.0: the sign reused the old `gui.town.info-lore` key with new
+  placeholders. It now uses its own key `gui.town.sign-lore` (adds the claim count), and the old placeholder
+  names are still filled in for customised copies.
+
 ## 0.6.0 — Easy NPC
 - Definitive Towns NPCs (Town Manager, Banker, ...) are now Easy NPC entities by default
   (`npcs.entity-type: "easy_npc:humanoid"`). Modded NPC entities are spawned with `/summon`; without Easy NPC

@@ -129,15 +129,21 @@ public final class Menus {
                 : msg().get("gui.town.progress", "percent", tiers.percent(town), "next", tiers.displayName(next));
         gui.set(cfgSlot(base + "info", 4), cfgIcon(base + "info", Material.OAK_HANGING_SIGN)
                 .name(msg().get("gui.town.info-name", "town", town.name()))
-                .lore(msg().list("gui.town.info-lore",
+                // own key (not the pre-0.2.0 "info-lore"): servers keep their old messages.yml, and the old text
+                // used other placeholders; the old names are still filled in for customised copies
+                .lore(msg().list("gui.town.sign-lore",
                         "town", town.name(),
                         "tier", tiers.displayName(tier),
                         "balance", money(plugin().treasury().balance(town)),
-                        "limit", Tier.unlimited(limit) ? msg().get("gui.unlimited") : money(limit),
+                        "treasury_limit", Tier.unlimited(limit) ? msg().get("gui.unlimited") : money(limit),
                         "progress", progress,
                         "leader", name(town.mayor()),
+                        "mayor", name(town.mayor()),
+                        "role", Text.pretty(town.role(p.getUniqueId()).name()),
                         "members", town.members().size(),
-                        "member_limit", plugin().towns().memberLimit(town)))
+                        "member_limit", plugin().towns().memberLimit(town),
+                        "limit", plugin().towns().memberLimit(town),
+                        "claims", plugin().claims().claimsOfTown(town.id()).size()))
                 .build());
 
         // the viewer: level and character stats (not clickable)

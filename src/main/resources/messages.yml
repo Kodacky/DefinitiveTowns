@@ -253,11 +253,14 @@ gui:
       - "&7Or accept an invite: &e/dt town join <town>"
     title: "&8%town%"
     info-name: "&6&l%town%"
-    info-lore:
+    # Town information sign. Placeholders: %town% %tier% %leader% %role% %balance% %treasury_limit%
+    # %members% %member_limit% %claims% %progress%
+    sign-lore:
       - "&7Tier: %tier%"
       - "&7Leader: &f%leader%"
-      - "&7Treasury: &a%balance% &7/ &a%limit%"
+      - "&7Treasury: &a%balance% &7/ &a%treasury_limit%"
       - "&7Members: &f%members%/%member_limit%"
+      - "&7Claims: &f%claims% chunks"
       - "&7Upgrade: %progress%"
     progress: "&e%percent%% &7towards %next%"
     progress-max: "&6Highest tier reached"
