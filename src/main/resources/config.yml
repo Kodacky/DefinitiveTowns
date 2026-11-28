@@ -132,14 +132,19 @@ cash:
   prevent-duplication: true
 
 npcs:
-  # Entity used for NPCs (any living entity). Per type override below.
-  entity-type: VILLAGER
+  # Entity used for NPCs. Default: Easy NPC's humanoid (needs the Easy NPC mod on the server);
+  # falls back to VILLAGER when that entity doesn't exist. Any vanilla or modded entity id works.
+  # Changing it converts existing NPCs the next time their chunk loads (or after a restart).
+  entity-type: "easy_npc:humanoid"
   entity-types: {}
   #   BANKER: WANDERING_TRADER
   # /dt npc clearforeign: removes villager NPCs made by OTHER plugins (never Definitive Towns NPCs).
   # An entity must be one of these types AND match at least one enabled marker below.
   foreign-cleanup:
     entity-types: [VILLAGER, WANDERING_TRADER]
+    # Mods whose every entity is an NPC (namespace of the entity id). Their NPCs are always removed,
+    # except Definitive Towns' own.
+    npc-mods: [easy_npc]
     match:
       no-ai: true                # AI switched off (real villagers always have AI)
       invulnerable: true

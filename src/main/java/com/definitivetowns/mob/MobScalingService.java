@@ -46,7 +46,7 @@ public final class MobScalingService {
     }
 
     public boolean shouldScale(LivingEntity e) {
-        if (e instanceof Player || plugin.npcs().isNpc(e)) return false;
+        if (e instanceof Player || plugin.npcs().isNpc(e) || e.getScoreboardTags().contains(com.definitivetowns.npc.NpcManager.NPC_TAG)) return false;
         YamlConfiguration c = cfg();
         String key = plugin.compat().key(e.getType());
         for (String ex : c.getStringList("excluded-types")) if (plugin.compat().matches(ex, e.getType())) return false;

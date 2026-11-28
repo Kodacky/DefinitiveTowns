@@ -2,6 +2,14 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.6.0 — Easy NPC
+- Definitive Towns NPCs (Town Manager, Banker, ...) are now Easy NPC entities by default
+  (`npcs.entity-type: "easy_npc:humanoid"`). Modded NPC entities are spawned with `/summon`; without Easy NPC
+  the plugin falls back to villagers and logs which Easy NPC types exist. Existing NPCs are converted to the
+  configured entity type when their chunk loads.
+- `/dt npc clearforeign` also removes Easy NPC entities that are not ours (`npcs.foreign-cleanup.npc-mods`).
+- NPCs carry the scoreboard tag `definitivetowns_npc`; mob scaling and the cleanup always skip it.
+
 ## 0.5.0 — clear other plugins' NPCs
 - `/dt npc clearforeign [radius] [confirm]` (permission `definitivetowns.admin.npc`): finds villager /
   wandering-trader NPCs created by other plugins in loaded chunks (whole server, or a radius around you).

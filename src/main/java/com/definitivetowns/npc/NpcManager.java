@@ -47,7 +47,7 @@ public final class NpcManager {
                 npcs.put(id, new NpcData(id, NpcType.valueOf(s.getString("type", "TOWN")), s.getString("name", id),
                         s.getString("world"), s.getDouble("x"), s.getDouble("y"), s.getDouble("z"),
                         (float) s.getDouble("yaw"), (float) s.getDouble("pitch"),
-                        EntityType.valueOf(s.getString("entity", "VILLAGER")), s.getString("quest-group", "default")));
+                        entityTypeOr(s.getString("entity", "VILLAGER")), s.getString("quest-group", "default")));
             } catch (IllegalArgumentException e) {
                 plugin.getLogger().warning("Skipping invalid NPC " + id + ": " + e.getMessage());
             }
@@ -67,7 +67,7 @@ public final class NpcManager {
             c.set(p + "z", n.z());
             c.set(p + "yaw", n.yaw());
             c.set(p + "pitch", n.pitch());
-            c.set(p + "entity", n.entityType().name());
+            c.set(p + "entity", n.entityType().getKey().toString());
             c.set(p + "quest-group", n.questGroup());
         }
         file.save(async);
@@ -92,8 +92,7 @@ public final class NpcManager {
     public NpcData create(NpcType type, Location loc, String name, String questGroup) {
         String id = type.name().toLowerCase(Locale.ROOT) + "_" + UUID.randomUUID().toString().substring(0, 8);
         var cfg = plugin.configs().main();
-        EntityType et = plugin.compat().entityType(cfg.getString("npcs.entity-types." + type.name(), cfg.getString("npcs.entity-type", "VILLAGER")));
-        if (et == null || !et.isAlive() || !et.isSpawnable()) et = EntityType.VILLAGER;
+        EntityType et = desiredType(type);
         String display = name != null ? name : cfg.getString("npcs.default-names." + type.name(), Text.pretty(type.name()));
         NpcData data = new NpcData(id, type, display, loc.getWorld().getName(), loc.getX(), loc.getY(), loc.getZ(),
                 loc.getYaw(), loc.getPitch(), et, questGroup == null ? "default" : questGroup);
@@ -129,27 +128,101 @@ public final class NpcManager {
         return best;
     }
 
+    /** Scoreboard tag on every Definitive Towns NPC (also lets other systems skip them). */
+    public static final String NPC_TAG = "definitivetowns_npc";
+
+    private EntityType entityTypeOr(String name) {
+        EntityType et = plugin.compat().entityType(name);
+        return et == null ? EntityType.VILLAGER : et;
+    }
+
+    private static boolean modded(EntityType et) {
+        return et.getKey() != null && !"minecraft".equals(et.getKey().getNamespace());
+    }
+
+    /**
+     * Entity type for an NPC type: config.yml npcs.entity-types.&lt;TYPE&gt;, else npcs.entity-type
+     * (default "easy_npc:humanoid" = Easy NPC). Falls back to a villager when the type does not exist
+     * (e.g. Easy NPC not installed). Modded types are always accepted; they are spawned with /summon.
+     */
+    public EntityType desiredType(NpcType type) {
+        var cfg = plugin.configs().main();
+        String name = cfg.getString("npcs.entity-types." + type.name(), cfg.getString("npcs.entity-type", "VILLAGER"));
+        EntityType et = plugin.compat().entityType(name);
+        if (et == null || (!modded(et) && (!et.isAlive() || !et.isSpawnable()))) {
+            if (warnedTypes.add(String.valueOf(name))) {
+                plugin.getLogger().warning("NPC entity type '" + name + "' does not exist on this server; using VILLAGER. "
+                        + "Easy NPC types available: " + easyNpcTypes());
+            }
+            return EntityType.VILLAGER;
+        }
+        return et;
+    }
+
+    private final java.util.Set<String> warnedTypes = new java.util.HashSet<>();
+
+    /** Entity ids registered by the NPC mods of config.yml npcs.foreign-cleanup.npc-mods (for the log). */
+    public java.util.List<String> easyNpcTypes() {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        java.util.List<String> mods = plugin.configs().main().getStringList("npcs.foreign-cleanup.npc-mods");
+        for (EntityType t : EntityType.values()) {
+            if (t.getKey() != null && mods.contains(t.getKey().getNamespace())) out.add(t.getKey().toString());
+        }
+        return out;
+    }
+
+    /** Turns any freshly spawned entity into our NPC. */
+    private void apply(Entity e, NpcData data) {
+        var cfg = plugin.configs().main();
+        e.getPersistentDataContainer().set(plugin.keys().npcId, PersistentDataType.STRING, data.id());
+        e.addScoreboardTag(NPC_TAG);
+        e.setCustomName(Text.color(data.name()));
+        e.setCustomNameVisible(cfg.getBoolean("npcs.name-visible", true));
+        e.setInvulnerable(true);
+        e.setSilent(true);
+        e.setPersistent(true);
+        e.setGravity(false);
+        if (e instanceof LivingEntity le) {
+            le.setAI(false);
+            le.setRemoveWhenFarAway(false);
+            le.setCollidable(false);
+        }
+    }
+
     private void spawn(NpcData data) {
         Location loc = data.location();
         if (loc == null) return;
-        var cfg = plugin.configs().main();
-        Class<? extends Entity> type = data.entityType().getEntityClass();
-        if (type == null) return;
+        EntityType et = desiredType(data.type());
+        Class<? extends Entity> type = et.getEntityClass();
+        if (modded(et) || type == null) {
+            summon(data, loc, et);
+            return;
+        }
         // The consumer runs before the entity joins the world, so spawn listeners already see the NPC tag.
-        loc.getWorld().spawn(loc, type, e -> {
-            e.getPersistentDataContainer().set(plugin.keys().npcId, PersistentDataType.STRING, data.id());
-            e.setCustomName(Text.color(data.name()));
-            e.setCustomNameVisible(cfg.getBoolean("npcs.name-visible", true));
-            e.setInvulnerable(true);
-            e.setSilent(true);
-            e.setPersistent(true);
-            e.setGravity(false);
-            if (e instanceof LivingEntity le) {
-                le.setAI(false);
-                le.setRemoveWhenFarAway(false);
-                le.setCollidable(false);
+        loc.getWorld().spawn(loc, type, e -> apply(e, data));
+    }
+
+    /**
+     * Modded entities (Easy NPC...) are created with the vanilla /summon command, which works for every
+     * registered entity on hybrid servers, then found by a one-off scoreboard tag and set up.
+     */
+    private void summon(NpcData data, Location loc, EntityType et) {
+        String marker = "dtnpc_" + data.id();
+        String nbt = String.format(Locale.ROOT,
+                "{Tags:[\"%s\",\"%s\"],NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b,NoGravity:1b,Rotation:[%.1ff,%.1ff]}",
+                NPC_TAG, marker, loc.getYaw(), loc.getPitch());
+        String cmd = String.format(Locale.ROOT, "execute in %s run summon %s %.3f %.3f %.3f %s",
+                loc.getWorld().getKey(), et.getKey(), loc.getX(), loc.getY(), loc.getZ(), nbt);
+        plugin.getServer().dispatchCommand(plugin.getServer().getConsoleSender(), cmd);
+        for (Entity e : loc.getWorld().getNearbyEntities(loc, 2, 2, 2)) {
+            if (e.getScoreboardTags().contains(marker)) {
+                e.removeScoreboardTag(marker);
+                apply(e, data);
+                return;
             }
-        });
+        }
+        plugin.getLogger().warning("Could not summon " + et.getKey() + " for NPC " + data.id() + "; spawning a villager instead.");
+        loc.getWorld().spawn(loc, org.bukkit.entity.Villager.class, e -> apply(e, data));
     }
 
     /** Called for every loaded chunk on startup. */
@@ -167,7 +240,13 @@ public final class NpcManager {
         for (Entity e : entities) {
             String id = idOf(e);
             if (id == null) continue;
-            if (!npcs.containsKey(id) || !present.add(id)) e.remove(); // deleted NPC or duplicate
+            NpcData known = npcs.get(id);
+            if (known == null || !present.add(id)) {
+                e.remove(); // deleted NPC or duplicate
+            } else if (e.getType() != desiredType(known.type())) {
+                e.remove(); // entity type changed in config (e.g. villager -> Easy NPC): respawn below
+                present.remove(id);
+            }
         }
         for (NpcData n : npcs.values()) {
             if (!n.world().equals(chunk.getWorld().getName()) || n.chunkX() != chunk.getX() || n.chunkZ() != chunk.getZ()) continue;
@@ -184,7 +263,11 @@ public final class NpcManager {
      * other plugins' persistent data). Ordinary villagers - even renamed ones - never match.
      */
     public boolean isForeignNpc(Entity e) {
-        if (isNpc(e) || !(e instanceof LivingEntity le)) return false;
+        if (isNpc(e) || e.getScoreboardTags().contains(NPC_TAG)) return false;
+        // every entity of an NPC mod (Easy NPC...) is an NPC by definition
+        if (e.getType().getKey() != null
+                && plugin.configs().main().getStringList("npcs.foreign-cleanup.npc-mods").contains(e.getType().getKey().getNamespace())) return true;
+        if (!(e instanceof LivingEntity le)) return false;
         var cfg = plugin.configs().main();
         String base = "npcs.foreign-cleanup.";
         boolean typeOk = false;
