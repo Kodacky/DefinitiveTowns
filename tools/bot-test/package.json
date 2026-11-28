@@ -1,0 +1,15 @@
+{
+  "name": "definitivetowns-bot-test",
+  "private": true,
+  "description": "In-game smoke tests for Definitive Towns driven by mineflayer bots",
+  "scripts": {
+    "test": "node test.js",
+    "persist": "node persist.js",
+    "founding": "node founding.js",
+    "founding-persist": "node founding-persist.js",
+    "tiers": "node tiers.js"
+  },
+  "dependencies": {
+    "mineflayer": "4.39.0"
+  }
+}

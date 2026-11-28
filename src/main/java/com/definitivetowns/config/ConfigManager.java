@@ -1,0 +1,69 @@
+package com.definitivetowns.config;
+
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.io.File;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Loads every configuration file. "Settings" files get the bundled jar copy as defaults, so
+ * a missing key falls back to the shipped value. "Content" files (items, upgrades, quests) do not,
+ * so that deleting an entry really removes it.
+ */
+public final class ConfigManager {
+    public static final String MAIN = "config.yml";
+    public static final String MESSAGES = "messages.yml";
+    public static final String LEVELS = "levels.yml";
+    public static final String MOBS = "mobs.yml";
+    public static final String ITEMS = "items.yml";
+    public static final String UPGRADES = "upgrades.yml";
+    public static final String QUESTS = "quests.yml";
+    public static final String MARKET = "market.yml";
+    public static final String TIERS = "tiers.yml";
+
+    private static final Set<String> SETTINGS = Set.of(MAIN, MESSAGES, LEVELS, MOBS, MARKET);
+    private static final String[] ALL = {MAIN, MESSAGES, LEVELS, MOBS, ITEMS, UPGRADES, QUESTS, MARKET, TIERS};
+
+    private final JavaPlugin plugin;
+    private final Map<String, YamlConfiguration> configs = new HashMap<>();
+
+    public ConfigManager(JavaPlugin plugin) {
+        this.plugin = plugin;
+    }
+
+    public void load() {
+        configs.clear();
+        for (String name : ALL) {
+            File file = new File(plugin.getDataFolder(), name);
+            if (!file.exists()) plugin.saveResource(name, false);
+            YamlConfiguration cfg = YamlConfiguration.loadConfiguration(file);
+            if (SETTINGS.contains(name)) {
+                InputStream in = plugin.getResource(name);
+                if (in != null) {
+                    cfg.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8)));
+                }
+            }
+            configs.put(name, cfg);
+        }
+    }
+
+    public YamlConfiguration get(String name) {
+        return configs.computeIfAbsent(name, n -> new YamlConfiguration());
+    }
+
+    public YamlConfiguration main() { return get(MAIN); }
+    public YamlConfiguration messages() { return get(MESSAGES); }
+    public YamlConfiguration levels() { return get(LEVELS); }
+    public YamlConfiguration mobs() { return get(MOBS); }
+    public YamlConfiguration items() { return get(ITEMS); }
+    public YamlConfiguration upgrades() { return get(UPGRADES); }
+    public YamlConfiguration quests() { return get(QUESTS); }
+    public YamlConfiguration market() { return get(MARKET); }
+    public YamlConfiguration tiers() { return get(TIERS); }
+}

@@ -1,0 +1,59 @@
+# ============================================================================
+#  Quests. Players get them from QUEST NPCs (/dt npc create quest <group>) or /dt quests [group].
+#
+#  objective types: KILL_ENTITY, BREAK_BLOCK, PLACE_BLOCK, FISH, CRAFT  (tracked while active)
+#                   COLLECT_ITEM (items taken on turn-in), REACH_LEVEL (plugin level)
+#  target: entity type / material (vanilla or modded key), "custom:<item id>" for COLLECT_ITEM,
+#          or ANY. REACH_LEVEL uses "amount" as the level.
+#  rewards.items: "MATERIAL:amount" or "custom:<id>:amount"; commands run from console (%player%).
+# ============================================================================
+settings:
+  max-active: 5
+
+quests:
+  wolf_hunter:
+    name: "&eWolf Hunter"
+    group: default
+    icon: BONE
+    required-level: 1
+    repeatable: true
+    cooldown-seconds: 3600
+    description:
+      - "&7Wolves are attacking the herds."
+    objectives:
+      - {type: KILL_ENTITY, target: WOLF, amount: 5, description: "Kill wolves"}
+    rewards:
+      money: 150
+      xp: 60
+      items: ["BONE:4"]
+
+  miner_apprentice:
+    name: "&7Miner's Apprentice"
+    group: default
+    icon: IRON_PICKAXE
+    required-level: 1
+    repeatable: false
+    description:
+      - "&7Prove you can swing a pickaxe."
+    objectives:
+      - {type: BREAK_BLOCK, target: STONE, amount: 64, description: "Mine stone"}
+      - {type: COLLECT_ITEM, target: IRON_INGOT, amount: 8, description: "Bring iron ingots"}
+    rewards:
+      money: 250
+      xp: 120
+      items: ["custom:prospector_pickaxe:1"]
+
+  town_founder:
+    name: "&6Ready for Adventure"
+    group: default
+    icon: EXPERIENCE_BOTTLE
+    required-level: 1
+    repeatable: false
+    description:
+      - "&7Grow stronger."
+    objectives:
+      - {type: REACH_LEVEL, amount: 5, description: "Reach level 5"}
+    rewards:
+      money: 500
+      items: ["custom:bronze_sword:1"]
+      commands: []

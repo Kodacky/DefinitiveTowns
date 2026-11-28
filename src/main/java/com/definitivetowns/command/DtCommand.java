@@ -1,0 +1,489 @@
+package com.definitivetowns.command;
+
+import com.definitivetowns.DefinitiveTowns;
+import com.definitivetowns.claim.Claim;
+import com.definitivetowns.claim.ClaimFlag;
+import com.definitivetowns.gui.Menus;
+import com.definitivetowns.item.CustomItem;
+import com.definitivetowns.mods.ModInfo;
+import com.definitivetowns.npc.NpcData;
+import com.definitivetowns.npc.NpcType;
+import com.definitivetowns.player.PlayerProfile;
+import com.definitivetowns.player.Stat;
+import com.definitivetowns.town.Town;
+import com.definitivetowns.town.TownRole;
+import com.definitivetowns.util.Result;
+import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.block.Block;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabExecutor;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+
+/** {@code /dt} — every player and admin command. */
+public final class DtCommand implements TabExecutor {
+    private static final java.util.Set<String> PLAYER_COMMANDS = java.util.Set.of(
+            "create", "bank", "town", "t", "claim", "c", "unclaim", "upgrades", "stats", "cash", "market", "m", "quests", "q", "menu");
+    private final DefinitiveTowns plugin;
+
+    public DtCommand(DefinitiveTowns plugin) {
+        this.plugin = plugin;
+    }
+
+    @Override
+    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (!sender.hasPermission("definitivetowns.use")) {
+            plugin.messages().send(sender, "no-permission");
+            return true;
+        }
+        if (args.length == 0 || args[0].equalsIgnoreCase("help")) {
+            plugin.messages().list("help", "label", label).forEach(sender::sendMessage);
+            return true;
+        }
+        String sub = args[0].toLowerCase(Locale.ROOT);
+        String[] rest = Arrays.copyOfRange(args, 1, args.length);
+        switch (sub) {
+            case "version" -> plugin.messages().send(sender, "version", "version", plugin.getDescription().getVersion(),
+                    "platform", plugin.platform().name());
+            case "reload" -> {
+                if (!perm(sender, "definitivetowns.admin.reload")) return true;
+                plugin.reload();
+                plugin.messages().send(sender, "reloaded");
+            }
+            case "mods" -> mods(sender);
+            case "item" -> item(sender, rest);
+            case "admin" -> admin(sender, rest);
+            case "npc" -> npc(sender, rest);
+            default -> {
+                if (!PLAYER_COMMANDS.contains(sub)) {
+                    plugin.messages().send(sender, "unknown-command", "label", label);
+                    return true;
+                }
+                if (!(sender instanceof Player p)) {
+                    plugin.messages().send(sender, "players-only");
+                    return true;
+                }
+                switch (sub) {
+                    case "create" -> create(p, rest);
+                    case "bank" -> bank(p, rest);
+                    case "town", "t" -> town(p, rest);
+                    case "claim", "c" -> claim(p, rest);
+                    case "unclaim" -> plugin.claims().unclaim(p, plugin.claims().at(p.getLocation())).send(p);
+                    case "upgrades" -> Menus.upgrades(p);
+                    case "stats" -> stats(p, rest);
+                    case "cash" -> cash(p, rest);
+                    case "market", "m" -> market(p, rest);
+                    case "quests", "q" -> Menus.quests(p, rest.length > 0 ? rest[0] : "default");
+                    case "menu" -> Menus.town(p);
+                    default -> plugin.messages().send(sender, "unknown-command", "label", label);
+                }
+            }
+        }
+        return true;
+    }
+
+    private boolean perm(CommandSender s, String perm) {
+        if (s.hasPermission(perm)) return true;
+        plugin.messages().send(s, "no-permission");
+        return false;
+    }
+
+    private static double parseAmount(String s) {
+        try {
+            return Double.parseDouble(s.replace(",", "."));
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private static OfflinePlayer offline(String name) {
+        Player online = Bukkit.getPlayerExact(name);
+        return online != null ? online : Bukkit.getOfflinePlayer(name);
+    }
+
+    // ------------------------------------------------------------------ town
+
+    /** {@code /dt bank [deposit|withdraw <amount>]} - personal bank. */
+    private void bank(Player p, String[] a) {
+        if (!perm(p, "definitivetowns.bank")) return;
+        if (a.length == 0) { Menus.bank(p); return; }
+        if (a.length < 2) { usage(p, "bank [deposit|withdraw <amount>]"); return; }
+        double amount = parseAmount(a[1]);
+        switch (a[0].toLowerCase(Locale.ROOT)) {
+            case "deposit" -> plugin.bank().deposit(p, amount).send(p);
+            case "withdraw" -> plugin.bank().withdraw(p, amount).send(p);
+            default -> usage(p, "bank [deposit|withdraw <amount>]");
+        }
+    }
+
+    /** {@code /dt create [name|cancel]} - founding with a Town Manager, or instant creation when founding is off. */
+    private void create(Player p, String[] a) {
+        if (!perm(p, "definitivetowns.town.create")) return;
+        if (!plugin.isEnabled(com.definitivetowns.Feature.TOWN_FOUNDING)) {
+            if (a.length < 1) { usage(p, "create <name>"); return; }
+            plugin.towns().create(p, a[0]).send(p);
+            return;
+        }
+        if (a.length > 0 && a[0].equalsIgnoreCase("cancel")) {
+            plugin.founding().cancel(p).send(p);
+            return;
+        }
+        plugin.founding().start(p, a.length > 0 ? a[0] : null).send(p);
+    }
+
+    private void town(Player p, String[] a) {
+        if (a.length == 0) {
+            Menus.town(p);
+            return;
+        }
+        Result r;
+        switch (a[0].toLowerCase(Locale.ROOT)) {
+            case "create" -> {
+                create(p, Arrays.copyOfRange(a, 1, a.length));
+                return;
+            }
+            case "disband" -> r = plugin.towns().disband(p);
+            case "invite" -> {
+                if (a.length < 2) { usage(p, "town invite <player>"); return; }
+                Player target = Bukkit.getPlayerExact(a[1]);
+                if (target == null) { plugin.messages().send(p, "player-not-found", "player", a[1]); return; }
+                r = plugin.towns().invite(p, target);
+            }
+            case "join" -> {
+                if (a.length < 2) { usage(p, "town join <town>"); return; }
+                r = plugin.towns().join(p, a[1]);
+            }
+            case "leave" -> r = plugin.towns().leave(p);
+            case "kick" -> {
+                if (a.length < 2) { usage(p, "town kick <player>"); return; }
+                r = plugin.towns().kick(p, offline(a[1]));
+            }
+            case "promote", "demote" -> {
+                if (a.length < 2) { usage(p, "town " + a[0] + " <player>"); return; }
+                r = plugin.towns().setRole(p, offline(a[1]), a[0].equalsIgnoreCase("promote") ? TownRole.ASSISTANT : TownRole.RESIDENT);
+            }
+            case "transfer" -> {
+                if (a.length < 2) { usage(p, "town transfer <player>"); return; }
+                r = plugin.towns().setRole(p, offline(a[1]), TownRole.MAYOR);
+            }
+            case "deposit", "withdraw" -> {
+                if (a.length < 2) { usage(p, "town " + a[0] + " <amount>"); return; }
+                double amt = parseAmount(a[1]);
+                r = a[0].equalsIgnoreCase("deposit") ? plugin.treasury().deposit(p, amt) : plugin.treasury().withdraw(p, amt);
+            }
+            case "info" -> {
+                Town t = a.length > 1 ? plugin.towns().byName(a[1]) : plugin.towns().townOf(p.getUniqueId());
+                if (t == null) { plugin.messages().send(p, "town.not-found", "town", a.length > 1 ? a[1] : "-"); return; }
+                plugin.messages().list("town.info", "town", t.name(),
+                        "mayor", String.valueOf(Bukkit.getOfflinePlayer(t.mayor()).getName()),
+                        "members", t.members().size(), "limit", plugin.towns().memberLimit(t),
+                        "claims", plugin.claims().claimsOfTown(t.id()).size(),
+                        "balance", plugin.economy().format(plugin.treasury().balance(t))).forEach(p::sendMessage);
+                return;
+            }
+            case "list" -> {
+                List<String> names = new ArrayList<>();
+                plugin.towns().all().forEach(t -> names.add(t.name()));
+                plugin.messages().send(p, "town.list", "count", names.size(), "towns", String.join(", ", names));
+                return;
+            }
+            case "bank", "treasury" -> { Menus.treasury(p); return; }
+            case "upgrade", "tier" -> { Menus.tierUpgrade(p); return; }
+            case "members" -> { Menus.members(p); return; }
+            case "settings" -> { Menus.townSettings(p); return; }
+            default -> { usage(p, "town <create|disband|invite|join|leave|kick|promote|demote|transfer|deposit|withdraw|info|list|bank|upgrade|members|settings>"); return; }
+        }
+        r.send(p);
+    }
+
+    // ------------------------------------------------------------------ claims
+
+    private void claim(Player p, String[] a) {
+        if (!perm(p, "definitivetowns.claim")) return;
+        if (a.length == 0) {
+            plugin.claims().claim(p).send(p);
+            return;
+        }
+        Claim here = plugin.claims().at(p.getLocation());
+        switch (a[0].toLowerCase(Locale.ROOT)) {
+            case "menu", "gui" -> Menus.claim(p);
+            case "remove" -> plugin.claims().unclaim(p, here).send(p);
+            case "trust", "untrust" -> {
+                if (a.length < 2) { usage(p, "claim " + a[0] + " <player>"); return; }
+                plugin.claims().trust(p, here, offline(a[1]), a[0].equalsIgnoreCase("trust")).send(p);
+            }
+            case "flag" -> {
+                if (a.length < 3) { usage(p, "claim flag <flag> <true|false>"); return; }
+                ClaimFlag flag = ClaimFlag.parse(a[1]);
+                if (flag == null) { plugin.messages().send(p, "claim.unknown-flag", "flag", a[1]); return; }
+                plugin.claims().setFlag(p, here, flag, Boolean.parseBoolean(a[2])).send(p);
+            }
+            case "list" -> {
+                List<Claim> own = plugin.claims().personalClaimsOf(p.getUniqueId());
+                plugin.messages().send(p, "claim.list-header", "used", own.size(), "limit", plugin.claims().limit(p.getUniqueId()));
+                for (Claim c : own) plugin.messages().send(p, "claim.list-entry", "world", c.pos().world(), "x", c.pos().x(), "z", c.pos().z());
+            }
+            default -> usage(p, "claim [menu|remove|trust|untrust|flag|list]");
+        }
+    }
+
+    // ------------------------------------------------------------------ stats
+
+    private void stats(Player p, String[] a) {
+        if (!perm(p, "definitivetowns.stats")) return;
+        if (a.length >= 2 && a[0].equalsIgnoreCase("add")) {
+            Stat stat = Stat.parse(a[1]);
+            if (stat == null) { plugin.messages().send(p, "stats.unknown", "stat", a[1]); return; }
+            int pts = a.length > 2 ? (int) parseAmount(a[2]) : 1;
+            plugin.stats().allocate(p, stat, pts).send(p);
+            return;
+        }
+        Menus.stats(p);
+    }
+
+    // ------------------------------------------------------------------ cash
+
+    private void cash(Player p, String[] a) {
+        if (!perm(p, "definitivetowns.cash")) return;
+        if (a.length == 0) { usage(p, "cash <withdraw|deposit|townwithdraw|towndeposit> [amount]"); return; }
+        switch (a[0].toLowerCase(Locale.ROOT)) {
+            case "withdraw" -> {
+                if (a.length < 2) { usage(p, "cash withdraw <amount>"); return; }
+                plugin.cash().withdraw(p, parseAmount(a[1])).send(p);
+            }
+            case "deposit" -> plugin.cash().deposit(p).send(p);
+            case "townwithdraw" -> {
+                if (a.length < 2) { usage(p, "cash townwithdraw <amount>"); return; }
+                plugin.cash().withdrawFromTown(p, parseAmount(a[1])).send(p);
+            }
+            case "towndeposit" -> plugin.cash().depositToTown(p).send(p);
+            default -> usage(p, "cash <withdraw|deposit|townwithdraw|towndeposit> [amount]");
+        }
+    }
+
+    // ------------------------------------------------------------------ market
+
+    private void market(Player p, String[] a) {
+        if (!perm(p, "definitivetowns.market")) return;
+        if (a.length == 0 || a[0].equalsIgnoreCase("open")) {
+            Menus.market(p, 0);
+            return;
+        }
+        if (!perm(p, "definitivetowns.market.sell")) return;
+        Block target = p.getTargetBlockExact(5);
+        switch (a[0].toLowerCase(Locale.ROOT)) {
+            case "addchest" -> plugin.market().addChest(p, target).send(p);
+            case "removechest" -> plugin.market().removeChest(p, target).send(p);
+            case "price", "sell" -> {
+                if (a.length < 2) { usage(p, "market price <price per item>"); return; }
+                plugin.market().setPrice(p, p.getInventory().getItemInMainHand(), parseAmount(a[1])).send(p);
+            }
+            case "unprice" -> {
+                String key = plugin.market().itemKey(p.getInventory().getItemInMainHand());
+                if (key == null) { plugin.messages().send(p, "market.item-not-tradeable"); return; }
+                plugin.market().removeOffer(p, key).send(p);
+            }
+            case "offers" -> Menus.myOffers(p);
+            default -> usage(p, "market [open|addchest|removechest|price|unprice|offers]");
+        }
+    }
+
+    // ------------------------------------------------------------------ admin
+
+    private void mods(CommandSender s) {
+        plugin.messages().send(s, "mods.header", "count", plugin.mods().mods().size(), "platform", plugin.platform().name(),
+                "items", plugin.mods().moddedMaterials().size(), "entities", plugin.mods().moddedEntities().size());
+        for (ModInfo m : plugin.mods().mods()) {
+            plugin.messages().send(s, "mods.entry", "id", m.id(), "name", m.name(), "version", m.version(), "loader", m.loader());
+        }
+    }
+
+    private void item(CommandSender s, String[] a) {
+        if (!perm(s, "definitivetowns.admin.item")) return;
+        if (a.length == 0 || a[0].equalsIgnoreCase("list")) {
+            List<String> ids = new ArrayList<>();
+            for (CustomItem ci : plugin.items().all()) ids.add(ci.id());
+            plugin.messages().send(s, "items.list", "count", ids.size(), "items", String.join(", ", ids));
+            return;
+        }
+        if (a[0].equalsIgnoreCase("give") && a.length >= 3) {
+            Player target = Bukkit.getPlayerExact(a[1]);
+            if (target == null) { plugin.messages().send(s, "player-not-found", "player", a[1]); return; }
+            int amount = a.length > 3 ? Math.max(1, (int) parseAmount(a[3])) : 1;
+            ItemStack item = plugin.items().create(a[2], amount);
+            if (item == null) { plugin.messages().send(s, "items.unknown", "item", a[2]); return; }
+            target.getInventory().addItem(item).values().forEach(l -> target.getWorld().dropItemNaturally(target.getLocation(), l));
+            plugin.messages().send(s, "items.given", "item", a[2], "amount", amount, "player", target.getName());
+            return;
+        }
+        usage(s, "item <list|give <player> <id> [amount]>");
+    }
+
+    private void admin(CommandSender s, String[] a) {
+        if (!perm(s, "definitivetowns.admin.level")) return;
+        if (a.length < 3) { usage(s, "admin <setlevel|givexp|addpoints> <player> <value>"); return; }
+        Player target = Bukkit.getPlayerExact(a[1]);
+        if (target == null) { plugin.messages().send(s, "player-not-found", "player", a[1]); return; }
+        double v = parseAmount(a[2]);
+        PlayerProfile prof = plugin.profiles().get(target);
+        switch (a[0].toLowerCase(Locale.ROOT)) {
+            case "setlevel" -> plugin.levels().setLevel(target, (int) v);
+            case "givexp" -> plugin.levels().addXp(target, v);
+            case "addpoints" -> prof.setUnspentPoints(prof.unspentPoints() + (int) v);
+            default -> { usage(s, "admin <setlevel|givexp|addpoints> <player> <value>"); return; }
+        }
+        plugin.messages().send(s, "admin.done", "player", target.getName(), "level", prof.level(), "points", prof.unspentPoints());
+    }
+
+    private void npc(CommandSender s, String[] a) {
+        if (!perm(s, "definitivetowns.admin.npc")) return;
+        if (a.length == 0) { usage(s, "npc <create|remove|list|clearforeign>"); return; }
+        switch (a[0].toLowerCase(Locale.ROOT)) {
+            case "create" -> {
+                if (!(s instanceof Player p)) { plugin.messages().send(s, "players-only"); return; }
+                if (a.length < 2) { usage(s, "npc create <" + String.join("|", typeNames()) + "> [quest-group] [name...]"); return; }
+                NpcType type;
+                try {
+                    type = NpcType.valueOf(a[1].toUpperCase(Locale.ROOT));
+                    if (!type.adminCreatable()) throw new IllegalArgumentException(type.name());
+                } catch (IllegalArgumentException e) {
+                    plugin.messages().send(s, "npc.unknown-type", "types", String.join(", ", typeNames()));
+                    return;
+                }
+                String group = a.length > 2 ? a[2] : "default";
+                String name = a.length > 3 ? String.join(" ", Arrays.copyOfRange(a, 3, a.length)) : null;
+                NpcData data = plugin.npcs().create(type, p.getLocation(), name, group);
+                plugin.messages().send(s, "npc.created", "id", data.id(), "type", type.name());
+            }
+            case "remove" -> {
+                String id = a.length > 1 ? a[1] : null;
+                if (id == null && s instanceof Player p) {
+                    NpcData near = plugin.npcs().nearest(p.getLocation(), 4);
+                    id = near == null ? null : near.id();
+                }
+                if (id == null || !plugin.npcs().remove(id)) { plugin.messages().send(s, "npc.not-found"); return; }
+                plugin.messages().send(s, "npc.removed", "id", id);
+            }
+            case "clearforeign" -> clearForeign(s, Arrays.copyOfRange(a, 1, a.length));
+            case "list" -> {
+                if (plugin.npcs().all().isEmpty()) plugin.messages().send(s, "npc.list-empty");
+                for (NpcData n : plugin.npcs().all()) {
+                    plugin.messages().send(s, "npc.list-entry", "id", n.id(), "type", n.type().name(), "world", n.world(),
+                            "x", (int) n.x(), "y", (int) n.y(), "z", (int) n.z());
+                }
+            }
+            default -> usage(s, "npc <create|remove|list|clearforeign>");
+        }
+    }
+
+    /**
+     * {@code /dt npc clearforeign [radius] [confirm]}: removes villager NPCs made by other plugins.
+     * Without "confirm" it only reports what would be removed. Players without a radius and the console
+     * scan every loaded chunk of every world.
+     */
+    private void clearForeign(CommandSender s, String[] a) {
+        boolean confirm = false;
+        double radius = -1;
+        for (String arg : a) {
+            if (arg.equalsIgnoreCase("confirm")) confirm = true;
+            else {
+                radius = parseAmount(arg);
+                if (radius <= 0) { usage(s, "npc clearforeign [radius] [confirm]"); return; }
+            }
+        }
+        org.bukkit.Location center = radius > 0 && s instanceof Player p ? p.getLocation() : null;
+        if (radius > 0 && center == null) { plugin.messages().send(s, "players-only"); return; }
+        List<org.bukkit.entity.Entity> found = plugin.npcs().findForeignNpcs(center, radius);
+        String scope = center == null ? plugin.messages().raw("npc.foreign-scope-all")
+                : plugin.messages().raw("npc.foreign-scope-radius").replace("%radius%", String.valueOf((int) radius));
+        if (found.isEmpty()) {
+            plugin.messages().send(s, "npc.foreign-none", "scope", scope);
+            return;
+        }
+        if (!confirm) {
+            plugin.messages().send(s, "npc.foreign-preview", "count", found.size(), "scope", scope);
+            int shown = 0;
+            for (org.bukkit.entity.Entity e : found) {
+                if (shown++ >= 10) break;
+                org.bukkit.Location l = e.getLocation();
+                plugin.messages().send(s, "npc.foreign-entry", "type", e.getType().name(),
+                        "name", e.getCustomName() == null ? "-" : e.getCustomName(),
+                        "world", l.getWorld().getName(), "x", l.getBlockX(), "y", l.getBlockY(), "z", l.getBlockZ());
+            }
+            plugin.messages().send(s, "npc.foreign-confirm-hint",
+                    "command", "/dt npc clearforeign" + (radius > 0 ? " " + (int) radius : "") + " confirm");
+            return;
+        }
+        for (org.bukkit.entity.Entity e : found) e.remove();
+        plugin.getLogger().info(s.getName() + " removed " + found.size() + " foreign NPC(s) (" + scope + ").");
+        plugin.messages().send(s, "npc.foreign-removed", "count", found.size(), "scope", scope);
+    }
+
+    private static List<String> typeNames() {
+        List<String> out = new ArrayList<>();
+        for (NpcType t : NpcType.values()) if (t.adminCreatable()) out.add(t.name().toLowerCase(Locale.ROOT));
+        return out;
+    }
+
+    private void usage(CommandSender s, String usage) {
+        plugin.messages().send(s, "usage", "usage", "/dt " + usage);
+    }
+
+    // ------------------------------------------------------------------ tab completion
+
+    @Override
+    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        List<String> options = new ArrayList<>();
+        if (args.length == 1) {
+            options.addAll(List.of("help", "create", "bank", "menu", "town", "claim", "unclaim", "upgrades", "stats", "cash", "market", "quests", "version", "mods"));
+            if (sender.hasPermission("definitivetowns.admin")) options.addAll(List.of("reload", "item", "admin", "npc"));
+        } else if (args.length == 2) {
+            switch (args[0].toLowerCase(Locale.ROOT)) {
+                case "town", "t" -> options.addAll(List.of("create", "disband", "invite", "join", "leave", "kick", "promote", "demote",
+                        "transfer", "deposit", "withdraw", "info", "list", "bank", "upgrade", "members", "settings"));
+                case "claim", "c" -> options.addAll(List.of("menu", "remove", "trust", "untrust", "flag", "list"));
+                case "stats" -> options.add("add");
+                case "create" -> options.add("cancel");
+                case "bank" -> options.addAll(List.of("deposit", "withdraw"));
+                case "cash" -> options.addAll(List.of("withdraw", "deposit", "townwithdraw", "towndeposit"));
+                case "market", "m" -> options.addAll(List.of("open", "addchest", "removechest", "price", "unprice", "offers"));
+                case "item" -> options.addAll(List.of("list", "give"));
+                case "admin" -> options.addAll(List.of("setlevel", "givexp", "addpoints"));
+                case "npc" -> options.addAll(List.of("create", "remove", "list", "clearforeign"));
+                default -> { }
+            }
+        } else if (args.length == 3) {
+            String a0 = args[0].toLowerCase(Locale.ROOT), a1 = args[1].toLowerCase(Locale.ROOT);
+            if ((a0.equals("claim") || a0.equals("c")) && a1.equals("flag")) {
+                for (ClaimFlag f : ClaimFlag.values()) options.add(f.configKey());
+            } else if (a0.equals("stats") && a1.equals("add")) {
+                for (Stat st : Stat.values()) options.add(st.key());
+            } else if (a0.equals("npc") && a1.equals("create")) {
+                options.addAll(typeNames());
+            } else if ((a0.equals("town") || a0.equals("t")) && a1.equals("join")) {
+                plugin.towns().all().forEach(t -> options.add(t.name()));
+            } else if (a0.equals("item") && a1.equals("give") || a0.equals("admin")
+                    || a1.equals("invite") || a1.equals("kick") || a1.equals("trust") || a1.equals("untrust")
+                    || a1.equals("promote") || a1.equals("demote") || a1.equals("transfer")) {
+                Bukkit.getOnlinePlayers().forEach(pl -> options.add(pl.getName()));
+            }
+        } else if (args.length == 4) {
+            if (args[0].equalsIgnoreCase("item") && args[1].equalsIgnoreCase("give")) {
+                plugin.items().all().forEach(i -> options.add(i.id()));
+            } else if (args[0].equalsIgnoreCase("claim") && args[1].equalsIgnoreCase("flag")) {
+                options.addAll(List.of("true", "false"));
+            }
+        }
+        String last = args[args.length - 1].toLowerCase(Locale.ROOT);
+        options.removeIf(o -> !o.toLowerCase(Locale.ROOT).startsWith(last));
+        return options;
+    }
+}

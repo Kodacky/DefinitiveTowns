@@ -1,0 +1,95 @@
+# Changelog
+
+Versioning rules: see [VERSIONING.md](VERSIONING.md).
+
+## 0.5.0 — clear other plugins' NPCs
+- `/dt npc clearforeign [radius] [confirm]` (permission `definitivetowns.admin.npc`): finds villager /
+  wandering-trader NPCs created by other plugins in loaded chunks (whole server, or a radius around you).
+  Without `confirm` it only lists them. Detection is configurable in `npcs.foreign-cleanup`: no AI,
+  invulnerable or Citizens "NPC" metadata by default; Definitive Towns NPCs and normal (even renamed)
+  villagers are never touched.
+
+## 0.4.0 — JourneyMap claim borders
+- New client addon `journeymap-addon/` (NeoForge 1.21.1, JourneyMap 6.0.0+, addon version 1.0.0): draws
+  claim borders on JourneyMap. Green = your town + your claims, blue = other members' claims in your town,
+  grey = everything else (all grey when you own no claim). Yellow (kingdom towns) and red (enemies) are
+  supported by the addon and protocol but nothing produces them yet.
+- Server protocol v2 (`docs/JOURNEYMAP.md`): one area per relation, colours from `journeymap.colors`
+  (replaces `own-town-color` / `other-town-color`). Updates go out on join, world change, channel register,
+  claim and membership changes.
+
+## 0.3.1 — bugfix
+- Experience orbs are disabled (`levels.yml vanilla-xp.spawn-orbs: false`): no orb spawns from any source.
+  The XP they would carry goes straight to the player (mob kills, ores, furnaces, fishing, breeding,
+  bottles o' enchanting) at `orb-rate`. Villager trades give no XP while orbs are off.
+
+## 0.3.0 — player level replaces vanilla XP
+- Every vanilla XP source now gives plugin XP (`levels.yml vanilla-xp.mode: CONVERT`):
+  - experience orbs (mob kills, ores, smelting, breeding, fishing, bottles o' enchanting, trading) at
+    `orb-rate` (100%);
+  - XP given directly by mods, other plugins or `/xp` (e.g. the Cobblemon battle-XP addon) at `other-rate`
+    (5%). It is detected by watching the XP bar every `watch-interval-ticks`.
+- The XP bar always shows the plugin level; it is restored after respawn, world and game-mode changes.
+- Enchanting tables and anvils are allowed again and never reduce the plugin level (they spend the levels
+  shown on the bar, which is put back right after). `block-enchanting-table` now defaults to false.
+- Player deaths drop no XP and keep the level; player-placed ores drop no XP.
+- `vanilla-xp.disable` was replaced by `vanilla-xp.mode` (`CONVERT` / `DISABLE`).
+
+## 0.2.0 — Town Manager menu, tiers, personal bank
+- **Town tiers** (`tiers.yml`, `modules.town-tiers`): Village (founded by `/dt create`) → Town → Kingdom.
+  Each tier sets the treasury limit, personal bank limit, how many players can be added and the core size
+  (3x3 → 5x5 → 7x7). Upgrading needs materials (delivered in batches, same rows as founding), treasury money
+  and a member count; the core grows around the Town Manager. New API event `TownTierUpEvent`.
+- **New Town Manager menu** (after founding, also `/dt menu`), layout in config.yml `town-menu`:
+  town information sign (name, tier, treasury / limit, upgrade progress, leader), your head with level and
+  stats, personal bank (chest), treasury (ender chest), upgrade town (experience bottle), add players
+  (totem), settings (door).
+- **Personal bank** (`/dt bank`, `modules.personal-bank`): money kept outside the wallet; 50,000 at Village.
+- **Treasury limit**: 10,000 at Village. Deposits over the limit are refused; market tax and interest stop
+  at the limit.
+- **Members menu**: invite online townless players by clicking their head, remove members (shift-right-click).
+  Member limit = leader + the tier's slots (3 at Village); `towns.base-member-limit` was removed.
+- **Settings menu**: town-land flags for the whole town, disband (leader) / leave.
+- Residents can now build on town land by default (`claims.town-land.build-roles`).
+- Founding/tier material rows share messages (`gui.materials`) and icons (`gui.materials` in config.yml);
+  `town-founding.claim-radius` moved to tier 1's `claim-radius`.
+- New placeholders: `town_tier`, `town_tier_name`, `town_tier_progress`, `town_balance_limit`, `bank`,
+  `bank_raw`, `bank_limit`. API: `townTier`, `treasuryLimit`, `bankBalance`.
+
+## 0.1.0 — town founding
+- New founding flow (`modules.town-founding`, config `town-founding`):
+  `/dt create` → type the town name in chat → receive a **Town Manager** egg → place it → right-click the
+  Town Manager and deliver 5 building materials in any number of batches → the town is created and claims
+  the 3x3 chunks around the Town Manager (`claim-radius`).
+- Town Manager GUI: one row per material with a 7-cell progress bar (filled / partial / empty) and
+  delivered/required counts; deliver per material, everything at once, or by clicking stacks in your inventory.
+  Icons take a material and custom-model-data from config for resource-pack graphics.
+- `/dt create cancel` removes the Town Manager and returns the delivered materials (`cancel-refund-percent`).
+- Town land: core chunks are claims marked as town land. They don't count towards personal claim limits,
+  can't be unclaimed, and follow town roles (`claims.town-land.build-roles`).
+- After founding, the Town Manager opens the town menu for members.
+- Every GUI is now a double chest (54 slots); `upgrades.yml settings.gui-rows` was removed.
+- `/dt town create` goes through the founding flow when it is enabled. `towns.creation-cost` now defaults to 0.
+
+## 0.0.2 — bugfix
+- Unknown `/dt` subcommands from the console now answer "Unknown command" instead of "Only players can do that".
+- `/dt npc list` shows a message when there are no NPCs.
+- Messages missing from an existing messages.yml (e.g. keys added in an update) now fall back to the
+  built-in text instead of showing "Missing message".
+
+## 0.0.1 — foundation
+- Project setup: Gradle (Kotlin DSL), Java 21, Spigot API 1.21.1, `plugin.yml`, configs.
+- Platform switch (`platform.mode`: AUTO / BUKKIT / ARCLIGHT) and a version-compat layer.
+- Towns: create, invite, join, leave, kick, roles (mayor / assistant / resident), transfer, disband.
+- Personal chunk claims with protection, flags, trust list, limits raised by town upgrades; claim GUI.
+- Town upgrade tree (upgrades.yml) paid from the treasury, with prerequisites and effects.
+- Town treasury through Vault (internal ledger or Vault bank account), interest upgrade.
+- Town cash: paper notes with serial numbers and anti-duplication, personal and treasury cash.
+- NPCs (built-in, no dependency): town, banker, market, quest, upgrades, stats, claim.
+- Quests from NPCs (kill, break, place, fish, craft, collect, reach level).
+- Player levels replace vanilla XP; stats Strength, Intelligence, Agility, Health Regen, Mana Regen.
+- Custom armours, weapons and tools (items.yml) with level requirements and stat bonuses.
+- Mob levels scaling with distance from 0,0.
+- Mod support: scans mods folder + registries on Arclight, modded items/entities used automatically.
+- Player stock market with seller chest pools, tax to town treasury, price history and trend.
+- PlaceholderAPI expansion (`%dtowns_...%`), public API + events, JourneyMap claim-data bridge.

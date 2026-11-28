@@ -1,0 +1,150 @@
+package com.definitivetowns.player;
+
+import com.definitivetowns.DefinitiveTowns;
+import com.definitivetowns.Feature;
+import com.definitivetowns.api.event.PlayerLevelUpEvent;
+import org.bukkit.Bukkit;
+import org.bukkit.Sound;
+import org.bukkit.entity.Player;
+
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
+/** Plugin levels (replace vanilla XP levels). Formula and rewards in levels.yml. */
+public final class LevelService {
+    /** levels.yml vanilla-xp.mode */
+    public enum VanillaMode { CONVERT, DISABLE }
+
+    /** What the plugin last put on a player's XP bar. Any other change was made by vanilla code or a mod. */
+    private record Shown(int level, float exp, int total) {
+    }
+
+    private final DefinitiveTowns plugin;
+    private final Map<UUID, Shown> shown = new ConcurrentHashMap<>();
+
+    public LevelService(DefinitiveTowns plugin) {
+        this.plugin = plugin;
+    }
+
+    public int maxLevel() {
+        return plugin.configs().levels().getInt("max-level", 100);
+    }
+
+    /** XP needed to go from {@code level} to {@code level + 1}. */
+    public double xpRequired(int level) {
+        var c = plugin.configs().levels();
+        return Math.max(1, c.getDouble("xp-formula.base", 100) * Math.pow(level, c.getDouble("xp-formula.exponent", 1.5))
+                + c.getDouble("xp-formula.flat", 0));
+    }
+
+    public double progress(PlayerProfile p) {
+        if (p.level() >= maxLevel()) return 1;
+        return Math.min(1, p.xp() / xpRequired(p.level()));
+    }
+
+    public void addXp(Player player, double amount) {
+        if (!plugin.isEnabled(Feature.LEVELS) || amount <= 0) return;
+        PlayerProfile p = plugin.profiles().get(player);
+        int max = maxLevel();
+        if (p.level() >= max) return;
+        amount *= plugin.configs().levels().getDouble("xp-sources.multiplier", 1.0);
+        int old = p.level();
+        double xp = p.xp() + amount;
+        int pointsPerLevel = plugin.configs().levels().getInt("points-per-level", 3);
+        while (p.level() < max && xp >= xpRequired(p.level())) {
+            xp -= xpRequired(p.level());
+            p.setLevel(p.level() + 1);
+            p.setUnspentPoints(p.unspentPoints() + pointsPerLevel);
+        }
+        p.setXp(p.level() >= max ? 0 : xp);
+        if (p.level() > old) {
+            Bukkit.getPluginManager().callEvent(new PlayerLevelUpEvent(player, old, p.level()));
+            plugin.messages().send(player, "level.up", "level", p.level(), "points", p.unspentPoints());
+            if (plugin.configs().levels().getBoolean("level-up.sound", true)) {
+                player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1f);
+            }
+            if (plugin.configs().levels().getBoolean("level-up.full-heal", true)) {
+                p.setMana(plugin.stats().maxMana(player));
+            }
+        }
+        syncDisplay(player);
+    }
+
+    public void setLevel(Player player, int level) {
+        PlayerProfile p = plugin.profiles().get(player);
+        p.setLevel(Math.min(maxLevel(), Math.max(1, level)));
+        p.setXp(0);
+        syncDisplay(player);
+    }
+
+    public VanillaMode vanillaMode() {
+        String m = plugin.configs().levels().getString("vanilla-xp.mode", "CONVERT");
+        try {
+            return VanillaMode.valueOf(m.toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            return VanillaMode.CONVERT;
+        }
+    }
+
+    /**
+     * Shows the plugin level/progress in the vanilla XP bar (levels.yml display.xp-bar), or an empty bar
+     * when that display is off, and remembers what was shown for {@link #watch(Player)}.
+     */
+    public void syncDisplay(Player player) {
+        if (!plugin.isEnabled(Feature.LEVELS)) return;
+        if (plugin.configs().levels().getBoolean("display.xp-bar", true)) {
+            PlayerProfile p = plugin.profiles().get(player);
+            player.setLevel(p.level());
+            player.setExp((float) Math.max(0, Math.min(0.999, progress(p))));
+        } else {
+            player.setLevel(0);
+            player.setExp(0f);
+        }
+        shown.put(player.getUniqueId(), new Shown(player.getLevel(), player.getExp(), player.getTotalExperience()));
+    }
+
+    public void forget(UUID player) {
+        shown.remove(player);
+    }
+
+    /**
+     * Catches experience that did not come from an orb: mods (e.g. Cobblemon battle XP), other plugins and
+     * {@code /xp} change the vanilla XP directly without any event. Gains are converted at
+     * {@code vanilla-xp.other-rate}; losses (enchanting, anvil) are ignored. The bar is then restored.
+     */
+    public void watch(Player player) {
+        Shown s = shown.get(player.getUniqueId());
+        if (s == null) {
+            syncDisplay(player);
+            return;
+        }
+        int total = player.getTotalExperience();
+        int level = player.getLevel();
+        float exp = player.getExp();
+        if (total == s.total() && level == s.level() && exp == s.exp()) return;
+        double gained = 0;
+        if (total > s.total()) {
+            gained = total - s.total(); // points added with giveExp / giveExperiencePoints
+        } else {
+            double diff = vanillaPoints(level, exp) - vanillaPoints(s.level(), s.exp());
+            if (diff > 0) gained = diff; // levels added with giveExpLevels / setLevel
+        }
+        if (gained > 0 && vanillaMode() == VanillaMode.CONVERT) {
+            double xp = gained * plugin.configs().levels().getDouble("vanilla-xp.other-rate", 0.05);
+            if (xp > 0) addXp(player, xp);
+        }
+        syncDisplay(player); // addXp skips this at max level
+    }
+
+    /** Vanilla XP points a level + bar progress stands for (vanilla 1.21 formulas). */
+    static double vanillaPoints(int level, float progress) {
+        double l = Math.max(0, level);
+        double base = level <= 16 ? l * l + 6 * l
+                : level <= 31 ? 2.5 * l * l - 40.5 * l + 360
+                : 4.5 * l * l - 162.5 * l + 2220;
+        double next = level <= 15 ? 2 * l + 7 : level <= 30 ? 5 * l - 38 : 9 * l - 158;
+        return base + Math.max(0, Math.min(1, progress)) * next;
+    }
+}

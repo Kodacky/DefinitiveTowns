@@ -1,0 +1,32 @@
+# ============================================================================
+#  Internal stock market
+#  Sellers: /dt market addchest (look at a container), then hold an item and
+#           /dt market price <price per item>. Stock = what is inside your chests.
+#  Buyers:  /dt market or a Market NPC.
+# ============================================================================
+# Percent taken from every sale. The "market-tax-reduction" upgrade effect lowers it.
+tax-percent: 5.0
+# SELLER_TOWN = tax goes to the seller's town treasury, NONE = removed from the economy.
+tax-destination: SELLER_TOWN
+# Containers per player; the "market-chest-limit" upgrade effect adds to it.
+base-chest-limit: 3
+allowed-containers: [CHEST, TRAPPED_CHEST, BARREL]
+# The container must be in the seller's own claim.
+require-own-claim: true
+min-price: 0.01
+max-price: 1000000
+blacklist: [BEDROCK, BARRIER, COMMAND_BLOCK]
+allow-modded-items: true
+# Items with custom names / enchantments etc. (plain items and custom items are always allowed).
+allow-items-with-meta: false
+allow-self-buy: false
+show-out-of-stock: false
+# Load the seller's chest chunk when buying (otherwise only loaded chests can sell).
+load-chunks-on-purchase: true
+price-history-size: 50
+
+gui:
+  buy-amounts:
+    left: 1
+    shift-left: 16
+    right: 64

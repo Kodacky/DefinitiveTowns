@@ -1,0 +1,82 @@
+package com.definitivetowns.gui;
+
+import com.definitivetowns.util.Text;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.InventoryHolder;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Consumer;
+
+/**
+ * Minimal chest GUI. Clicks are always cancelled (see {@link GuiListener}) and routed to the
+ * handler registered for the clicked slot.
+ */
+public class Gui implements InventoryHolder {
+    private final Inventory inventory;
+    private final Map<Integer, Consumer<InventoryClickEvent>> handlers = new HashMap<>();
+    private Consumer<InventoryClickEvent> bottomHandler;
+
+    /** Every NPC / plugin GUI is a double chest. */
+    public static final int ROWS = 6;
+
+    public Gui(String title) {
+        this(ROWS, title);
+    }
+
+    public Gui(int rows, String title) {
+        int r = Math.max(1, Math.min(6, rows));
+        this.inventory = Bukkit.createInventory(this, r * 9, Text.color(title));
+    }
+
+    public Gui set(int slot, ItemStack item, Consumer<InventoryClickEvent> handler) {
+        if (slot < 0 || slot >= inventory.getSize()) return this;
+        inventory.setItem(slot, item);
+        if (handler != null) handlers.put(slot, handler);
+        else handlers.remove(slot);
+        return this;
+    }
+
+    public Gui set(int slot, ItemStack item) {
+        return set(slot, item, null);
+    }
+
+    public Gui fill(ItemStack filler) {
+        for (int i = 0; i < inventory.getSize(); i++) {
+            if (inventory.getItem(i) == null) inventory.setItem(i, filler);
+        }
+        return this;
+    }
+
+    public int size() {
+        return inventory.getSize();
+    }
+
+    public void open(Player player) {
+        player.openInventory(inventory);
+    }
+
+    /** Called when the player clicks an item in their own inventory while this GUI is open. */
+    public Gui onPlayerInventoryClick(Consumer<InventoryClickEvent> handler) {
+        this.bottomHandler = handler;
+        return this;
+    }
+
+    void handleBottom(InventoryClickEvent event) {
+        if (bottomHandler != null) bottomHandler.accept(event);
+    }
+
+    void handle(InventoryClickEvent event) {
+        Consumer<InventoryClickEvent> h = handlers.get(event.getRawSlot());
+        if (h != null) h.accept(event);
+    }
+
+    @Override
+    public Inventory getInventory() {
+        return inventory;
+    }
+}

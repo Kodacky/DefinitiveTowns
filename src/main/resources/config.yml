@@ -1,0 +1,266 @@
+# ============================================================================
+#  Definitive Towns - main configuration
+#  Other files: messages.yml, levels.yml, mobs.yml, items.yml, upgrades.yml,
+#               quests.yml, market.yml, tiers.yml
+#  /dt reload reloads all files. Changing "modules" needs a server restart.
+# ============================================================================
+config-version: 1
+
+platform:
+  # AUTO     - detect automatically (Arclight / other Forge, NeoForge, Fabric hybrids => ARCLIGHT)
+  # BUKKIT   - plain Spigot / Paper behaviour, never scan for mods
+  # ARCLIGHT - modded (hybrid) server behaviour, enables mod scanning
+  mode: AUTO
+
+# Turn whole features on/off (restart required).
+modules:
+  towns: true
+  # /dt create -> name in chat -> Town Manager egg -> deliver building materials -> town + core claims.
+  # false = /dt create <name> founds the town instantly (old behaviour, pays towns.creation-cost only).
+  town-founding: true
+  # Town tiers Village -> Town -> Kingdom (tiers.yml). false = towns stay at tier 1.
+  town-tiers: true
+  # Personal bank (chest in the Town Manager menu, /dt bank).
+  personal-bank: true
+  claims: true
+  upgrades: true
+  treasury: true
+  cash: true
+  npcs: true
+  quests: true
+  levels: true
+  custom-items: true
+  mob-scaling: true
+  market: true
+  mod-support: true
+  placeholderapi: true
+  journeymap: true
+
+storage:
+  # Only YAML is implemented for now (files in plugins/DefinitiveTowns/data/).
+  type: YAML
+  autosave-minutes: 5
+
+economy:
+  # Vault + an economy plugin (EssentialsX, CMI, ...) are required for money features.
+  # true = log an error at startup when missing. Economy actions always fail safely without it.
+  require-vault: true
+  currency-symbol: "$"
+  currency-format: "#,##0.00"
+
+towns:
+  name-min-length: 3
+  name-max-length: 16
+  name-pattern: "^[A-Za-z0-9_]+$"
+  # Money taken when the town is created (with town-founding: when the last material is delivered).
+  creation-cost: 0.0
+  # Member limit = leader + the tier's member-slots (tiers.yml) + the "member-limit" upgrade effect.
+  invite-expire-seconds: 120
+
+claims:
+  # Players must be in a town to claim. If false, townless players get personal claims too.
+  require-town: true
+  # Personal claims per player; the "personal-claim-limit" upgrade effect adds to it.
+  base-personal-claims: 4
+  claim-cost: 100.0
+  # Each owned claim makes the next one this much more expensive (0.1 = +10% per claim).
+  cost-increase-per-claim: 0.0
+  unclaim-refund-percent: 50
+  require-adjacent-to-town: false
+  # Chunks of space required between claims of different towns.
+  min-distance-from-other-towns-chunks: 2
+  worlds-blacklist: []
+  # Members of the same town may build in each other's claims.
+  town-members-can-build: false
+  mayor-can-build-in-member-claims: true
+  # Mayor / assistants may change flags, trust and unclaim members' claims.
+  town-staff-manage-member-claims: true
+  notify-on-enter: true
+  admin-bypass-permission: definitivetowns.admin.bypass
+  # Town land = the core chunks claimed when a town is founded (see town-founding).
+  # It does not count towards personal claim limits and can't be unclaimed by players.
+  town-land:
+    # Town roles that may build / open containers / interact on town land.
+    build-roles: [MAYOR, ASSISTANT, RESIDENT]
+  # Flags players are not allowed to change (config keys, e.g. pvp).
+  locked-flags: []
+  default-flags:
+    pvp: false
+    mob-spawning: true
+    explosions: false
+    fire-spread: false
+    public-build: false
+    public-containers: false
+    public-interact: false
+  protect:
+    break: true
+    place: true
+    containers: true
+    interact: true
+    entities: true
+    pvp: true
+
+treasury:
+  # Store town money as a Vault bank account (only if your economy plugin supports banks).
+  # false = Definitive Towns keeps the town balance itself.
+  use-vault-bank: false
+  bank-prefix: "dtowns_"
+  # Roles allowed to take money (and town cash) out of the treasury.
+  withdraw-roles: [MAYOR, ASSISTANT]
+  disband-refund-to-mayor: true
+  deposit-amounts: [100, 1000, 10000]
+  withdraw-amounts: [100, 1000, 10000]
+  interest:
+    # Interest is paid from the "treasury-interest" upgrade effect (percent of balance).
+    interval-minutes: 60
+    max-per-interval: 1000
+
+cash:
+  material: PAPER
+  name: "&a%amount% &7Town Cash"
+  lore:
+    - "&7Physical money for trades in person."
+    - "&7Issued by: &f%issuer%"
+    - ""
+    - "&eRight-click a Banker or use /dt cash deposit"
+  custom-model-data: 0
+  glow: true
+  min-amount: 1
+  max-amount: 100000
+  denominations: [10, 50, 100, 500, 1000, 5000]
+  # Notes carry a unique serial; duplicated / forged notes are rejected.
+  prevent-duplication: true
+
+npcs:
+  # Entity used for NPCs (any living entity). Per type override below.
+  entity-type: VILLAGER
+  entity-types: {}
+  #   BANKER: WANDERING_TRADER
+  # /dt npc clearforeign: removes villager NPCs made by OTHER plugins (never Definitive Towns NPCs).
+  # An entity must be one of these types AND match at least one enabled marker below.
+  foreign-cleanup:
+    entity-types: [VILLAGER, WANDERING_TRADER]
+    match:
+      no-ai: true                # AI switched off (real villagers always have AI)
+      invulnerable: true
+      citizens-metadata: true    # Citizens and similar plugins tag their NPCs with "NPC" metadata
+      scoreboard-tags: false     # any scoreboard tag (also set by datapacks / commands)
+      other-plugin-data: false   # persistent data from any other plugin
+  name-visible: true
+  default-names:
+    TOWN: "&6Town Clerk"
+    BANKER: "&eBanker"
+    MARKET: "&aMarket Broker"
+    QUEST: "&bQuest Giver"
+    UPGRADES: "&dTown Architect"
+    STATS: "&cTrainer"
+    CLAIM: "&2Land Surveyor"
+    TOWN_MANAGER: "&6Town Manager"
+
+town-founding:
+  # Seconds the player has to type the town name in chat after /dt create.
+  name-prompt-seconds: 60
+  # Typing this word instead of a name aborts the prompt.
+  cancel-word: cancel
+  # The town core size is tier 1's claim-radius in tiers.yml (1 = 3x3).
+  # Only the player who chose the name can place the egg.
+  egg-owner-only: true
+  # Worlds where Town Managers can't be placed.
+  worlds-blacklist: []
+  # Percent of the delivered materials given back by /dt create cancel.
+  cancel-refund-percent: 100
+  # Remove the Town Manager NPC when the town is disbanded.
+  remove-manager-on-disband: true
+  # Sound key played when the town is founded ("" = none).
+  founded-sound: "minecraft:ui.toast.challenge_complete"
+  egg:
+    material: VILLAGER_SPAWN_EGG
+    custom-model-data: 0
+    glow: true
+  # Building materials (up to 5; one GUI row each). Any item material, modded keys allowed (e.g. "create:andesite_alloy").
+  # Only plain items count (renamed / enchanted / custom items are refused).
+  requirements:
+    - {material: OAK_LOG, amount: 128}
+    - {material: COBBLESTONE, amount: 256}
+    - {material: IRON_INGOT, amount: 32}
+    - {material: GLASS, amount: 64}
+    - {material: WHEAT, amount: 64}
+  # Bottom-row icons of the founding GUI (material + custom-model-data for resource packs).
+  gui:
+    deliver-all: {material: CHEST, custom-model-data: 0}
+    build: {material: EMERALD_BLOCK, custom-model-data: 0}
+    cancel: {material: TNT, custom-model-data: 0}
+    info: {material: BEACON, custom-model-data: 0}
+
+bank:
+  # Personal bank limits come from the town tier (tiers.yml bank-limit).
+  # Players without a town: 0 = they can't deposit (they can still withdraw what they stored).
+  limit-without-town: 0
+  deposit-amounts: [100, 1000, 10000]
+  withdraw-amounts: [100, 1000, 10000]
+
+# Town Manager menu (after founding, also /dt menu). Double chest: slots 0-53.
+# Every element: slot, material and custom-model-data (for resource-pack graphics).
+town-menu:
+  accent: {material: ORANGE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [0, 8, 22, 31, 45, 53]}
+  info: {slot: 4, material: OAK_HANGING_SIGN, custom-model-data: 0}
+  player: {slot: 13}
+  bank: {slot: 20, material: CHEST, custom-model-data: 0}
+  members: {slot: 24, material: TOTEM_OF_UNDYING, custom-model-data: 0}
+  treasury: {slot: 29, material: ENDER_CHEST, custom-model-data: 0}
+  settings: {slot: 33, material: JUNGLE_DOOR, custom-model-data: 0}
+  upgrade: {slot: 40, material: EXPERIENCE_BOTTLE, custom-model-data: 0}
+
+# Bottom-row icons of the tier upgrade GUI.
+town-tiers-gui:
+  info: {material: EXPERIENCE_BOTTLE, custom-model-data: 0}
+  money: {material: GOLD_INGOT, custom-model-data: 0}
+  members: {material: PLAYER_HEAD, custom-model-data: 0}
+  upgrade: {material: EMERALD_BLOCK, custom-model-data: 0}
+  deliver-all: {material: CHEST, custom-model-data: 0}
+
+mod-support:
+  auto-scan: true
+  # Also scan when the platform is BUKKIT (normally pointless).
+  scan-on-bukkit: false
+  scan-mods-folder: true
+  mods-folder: mods
+  # Find modded items / entities through the Bukkit registries (Arclight exposes them there).
+  scan-registries: true
+  # Mod ids (namespaces) to ignore.
+  blacklist: []
+  # Which features may use modded content automatically.
+  integrations:
+    market: true
+    mob-scaling: true
+    custom-items: true
+    quests: true
+
+journeymap:
+  # Plugin-message channel the JourneyMap client addon listens on (see docs/JOURNEYMAP.md).
+  channel: "definitivetowns:claims"
+  update-interval-seconds: 30
+  radius-chunks: 64
+  chunks-per-packet: 1500
+  only-to-listening-clients: true
+  # Colours by how a claim relates to the player looking at the map.
+  # If a player has no claim (no town, no own claims), everything they see is "other".
+  colors:
+    own: "#00FF00"       # your town's land and your own claims
+    member: "#0000FF"    # other players' claims inside your town
+    kingdom: "#FFFF00"   # towns of your kingdom (no kingdom system yet)
+    enemy: "#FF0000"     # enemy claims (no relation system yet)
+    other: "#808080"     # everything else
+  fill-opacity: 0.25
+  stroke-opacity: 0.9
+  stroke-width: 2.0
+
+gui:
+  filler: GRAY_STAINED_GLASS_PANE
+  # Material rows (founding and tier upgrade GUIs): progress bar cells and deliver buttons.
+  materials:
+    bar-filled: {material: LIME_STAINED_GLASS_PANE, custom-model-data: 0}
+    bar-partial: {material: YELLOW_STAINED_GLASS_PANE, custom-model-data: 0}
+    bar-empty: {material: RED_STAINED_GLASS_PANE, custom-model-data: 0}
+    deliver: {material: HOPPER, custom-model-data: 0}
+    deliver-done: {material: LIME_DYE, custom-model-data: 0}

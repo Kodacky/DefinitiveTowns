@@ -1,0 +1,283 @@
+package com.definitivetowns;
+
+import com.definitivetowns.api.ApiImpl;
+import com.definitivetowns.api.DefinitiveTownsApi;
+import com.definitivetowns.claim.ClaimManager;
+import com.definitivetowns.claim.ClaimProtectionListener;
+import com.definitivetowns.command.DtCommand;
+import com.definitivetowns.compat.VersionAdapter;
+import com.definitivetowns.config.ConfigManager;
+import com.definitivetowns.config.Messages;
+import com.definitivetowns.economy.CashService;
+import com.definitivetowns.economy.EconomyHook;
+import com.definitivetowns.economy.TreasuryService;
+import com.definitivetowns.gui.GuiListener;
+import com.definitivetowns.hook.JourneyMapBridge;
+import com.definitivetowns.hook.PapiExpansion;
+import com.definitivetowns.hook.PlaceholderService;
+import com.definitivetowns.item.CustomItemRegistry;
+import com.definitivetowns.market.MarketListener;
+import com.definitivetowns.market.MarketService;
+import com.definitivetowns.mob.MobListener;
+import com.definitivetowns.mob.MobScalingService;
+import com.definitivetowns.mods.ModRegistry;
+import com.definitivetowns.npc.NpcListener;
+import com.definitivetowns.npc.NpcManager;
+import com.definitivetowns.platform.Platform;
+import com.definitivetowns.platform.PlatformDetector;
+import com.definitivetowns.player.CombatListener;
+import com.definitivetowns.player.LevelService;
+import com.definitivetowns.player.PlayerTickTask;
+import com.definitivetowns.player.ProfileListener;
+import com.definitivetowns.player.ProfileManager;
+import com.definitivetowns.player.StatService;
+import com.definitivetowns.player.VanillaXpListener;
+import com.definitivetowns.player.XpSourceListener;
+import com.definitivetowns.quest.QuestListener;
+import com.definitivetowns.quest.QuestManager;
+import com.definitivetowns.storage.Storage;
+import com.definitivetowns.town.FoundingListener;
+import com.definitivetowns.town.FoundingService;
+import com.definitivetowns.town.TierService;
+import com.definitivetowns.economy.BankService;
+import com.definitivetowns.town.TownManager;
+import com.definitivetowns.upgrade.UpgradeService;
+import com.definitivetowns.util.Keys;
+import org.bukkit.Bukkit;
+import org.bukkit.command.PluginCommand;
+import org.bukkit.entity.Player;
+import org.bukkit.event.Listener;
+import org.bukkit.plugin.ServicePriority;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitTask;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public final class DefinitiveTowns extends JavaPlugin {
+    private static DefinitiveTowns instance;
+
+    private ConfigManager configs;
+    private Messages messages;
+    private Platform platform;
+    private VersionAdapter compat;
+    private Keys keys;
+    private Storage storage;
+    private EconomyHook economy;
+    private ModRegistry mods;
+    private CustomItemRegistry items;
+    private UpgradeService upgrades;
+    private TownManager towns;
+    private FoundingService founding;
+    private TierService tiers;
+    private BankService bank;
+    private ClaimManager claims;
+    private TreasuryService treasury;
+    private CashService cash;
+    private ProfileManager profiles;
+    private LevelService levels;
+    private StatService stats;
+    private MobScalingService mobs;
+    private MarketService market;
+    private NpcManager npcs;
+    private QuestManager quests;
+    private PlaceholderService placeholders;
+    private JourneyMapBridge journeyMap;
+    private final List<BukkitTask> tasks = new ArrayList<>();
+
+    public static DefinitiveTowns get() {
+        return instance;
+    }
+
+    @Override
+    public void onEnable() {
+        instance = this;
+        configs = new ConfigManager(this);
+        configs.load();
+        messages = new Messages(this);
+        platform = PlatformDetector.detect(configs.main().getString("platform.mode", "AUTO"), getLogger());
+        compat = new VersionAdapter(getLogger());
+        keys = new Keys(this);
+        storage = new Storage(this);
+        economy = new EconomyHook(this);
+
+        mods = new ModRegistry(this);
+        items = new CustomItemRegistry(this);
+        upgrades = new UpgradeService(this);
+        quests = new QuestManager(this);
+        towns = new TownManager(this);
+        founding = new FoundingService(this);
+        tiers = new TierService(this);
+        bank = new BankService(this);
+        claims = new ClaimManager(this);
+        treasury = new TreasuryService(this);
+        cash = new CashService(this);
+        profiles = new ProfileManager(this);
+        levels = new LevelService(this);
+        stats = new StatService(this);
+        mobs = new MobScalingService(this);
+        market = new MarketService(this);
+        npcs = new NpcManager(this);
+        placeholders = new PlaceholderService(this);
+        journeyMap = new JourneyMapBridge(this);
+
+        loadContent();
+        towns.load();
+        claims.load();
+        cash.load();
+        market.load();
+        npcs.load();
+        founding.load();
+
+        registerListeners();
+        registerCommand();
+        startTasks();
+        registerHooks();
+
+        for (Player p : Bukkit.getOnlinePlayers()) profiles.handleJoin(p);
+
+        Bukkit.getScheduler().runTask(this, () -> {
+            economy.checkOnStartup();
+            if (isEnabled(Feature.NPCS)) npcs.spawnAllLoaded();
+        });
+        getLogger().info("Definitive Towns " + getDescription().getVersion() + " enabled.");
+    }
+
+    @Override
+    public void onDisable() {
+        stopTasks();
+        if (journeyMap != null) journeyMap.shutdown();
+        if (profiles != null) {
+            for (Player p : Bukkit.getOnlinePlayers()) profiles.handleQuit(p, false);
+        }
+        if (towns != null) saveAll(false);
+        if (storage != null) storage.shutdown();
+        getServer().getServicesManager().unregisterAll(this);
+        instance = null;
+    }
+
+    /** Loads config-driven content: mods scan, custom items, upgrade tree, quests. */
+    private void loadContent() {
+        if (isEnabled(Feature.MOD_SUPPORT)) mods.scan();
+        items.load();
+        upgrades.load();
+        tiers.load();
+        quests.load();
+    }
+
+    public void reload() {
+        configs.load();
+        loadContent();
+        stopTasks();
+        startTasks();
+        for (Player p : Bukkit.getOnlinePlayers()) stats.apply(p, true);
+    }
+
+    public void saveAll(boolean async) {
+        towns.save(async);
+        claims.save(async);
+        cash.save(async);
+        market.save(async);
+        npcs.save(async);
+        founding.save(async);
+        profiles.saveAll(async);
+    }
+
+    public boolean isEnabled(Feature feature) {
+        return configs.main().getBoolean("modules." + feature.key(), true);
+    }
+
+    private void registerListeners() {
+        register(new GuiListener());
+        register(new ProfileListener(this));
+        if (isEnabled(Feature.LEVELS)) {
+            register(new VanillaXpListener(this));
+            register(new CombatListener(this));
+            register(new XpSourceListener(this));
+        }
+        if (isEnabled(Feature.CLAIMS)) register(new ClaimProtectionListener(this));
+        if (isEnabled(Feature.MOB_SCALING)) register(new MobListener(this));
+        if (isEnabled(Feature.MARKET)) register(new MarketListener(this));
+        if (isEnabled(Feature.NPCS)) register(new NpcListener(this));
+        if (isEnabled(Feature.QUESTS)) register(new QuestListener(this));
+        if (isEnabled(Feature.TOWN_FOUNDING)) register(new FoundingListener(this));
+    }
+
+    private void register(Listener listener) {
+        getServer().getPluginManager().registerEvents(listener, this);
+    }
+
+    private void registerCommand() {
+        PluginCommand command = getCommand("definitivetowns");
+        if (command == null) {
+            getLogger().severe("Command 'definitivetowns' missing from plugin.yml");
+            return;
+        }
+        DtCommand executor = new DtCommand(this);
+        command.setExecutor(executor);
+        command.setTabCompleter(executor);
+    }
+
+    private void startTasks() {
+        long autosave = configs.main().getLong("storage.autosave-minutes", 5) * 60L * 20L;
+        if (autosave > 0) {
+            tasks.add(Bukkit.getScheduler().runTaskTimer(this, () -> saveAll(true), autosave, autosave));
+        }
+        if (isEnabled(Feature.LEVELS)) {
+            tasks.add(new PlayerTickTask(this).runTaskTimer(this, 20L, 20L));
+            long watch = Math.max(1, Math.min(20, configs.levels().getLong("vanilla-xp.watch-interval-ticks", 5)));
+            tasks.add(Bukkit.getScheduler().runTaskTimer(this, () -> {
+                for (Player p : Bukkit.getOnlinePlayers()) levels.watch(p);
+            }, watch, watch));
+        }
+        if (isEnabled(Feature.TREASURY)) {
+            BukkitTask t = treasury.startInterestTask();
+            if (t != null) tasks.add(t);
+        }
+        if (isEnabled(Feature.JOURNEYMAP)) {
+            BukkitTask t = journeyMap.start();
+            if (t != null) tasks.add(t);
+        }
+    }
+
+    private void stopTasks() {
+        for (BukkitTask t : tasks) t.cancel();
+        tasks.clear();
+    }
+
+    private void registerHooks() {
+        getServer().getServicesManager().register(DefinitiveTownsApi.class, new ApiImpl(this), this, ServicePriority.Normal);
+        if (isEnabled(Feature.PLACEHOLDERAPI) && getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) {
+            if (PapiExpansion.registerSafely(this)) getLogger().info("Registered PlaceholderAPI expansion (%dtowns_...%).");
+        }
+    }
+
+    // ------------------------------------------------------------------ accessors
+
+    public ConfigManager configs() { return configs; }
+    public Messages messages() { return messages; }
+    public Platform platform() { return platform; }
+    public VersionAdapter compat() { return compat; }
+    public Keys keys() { return keys; }
+    public Storage storage() { return storage; }
+    public EconomyHook economy() { return economy; }
+    public ModRegistry mods() { return mods; }
+    public CustomItemRegistry items() { return items; }
+    public UpgradeService upgrades() { return upgrades; }
+    public TownManager towns() { return towns; }
+    public FoundingService founding() { return founding; }
+    public TierService tiers() { return tiers; }
+    public BankService bank() { return bank; }
+    public ClaimManager claims() { return claims; }
+    public TreasuryService treasury() { return treasury; }
+    public CashService cash() { return cash; }
+    public ProfileManager profiles() { return profiles; }
+    public LevelService levels() { return levels; }
+    public StatService stats() { return stats; }
+    public MobScalingService mobs() { return mobs; }
+    public MarketService market() { return market; }
+    public NpcManager npcs() { return npcs; }
+    public QuestManager quests() { return quests; }
+    public PlaceholderService placeholders() { return placeholders; }
+    public JourneyMapBridge journeyMap() { return journeyMap; }
+}

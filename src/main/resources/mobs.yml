@@ -1,0 +1,39 @@
+# ============================================================================
+#  Mob levels - scale with distance from the world centre
+#  level = 1 + floor((distance - safe-radius) / blocks-per-level)  (+/- variance)
+# ============================================================================
+# Worlds where mobs scale. Empty = all worlds.
+worlds: []
+center-x: 0
+center-z: 0
+safe-radius: 0
+blocks-per-level: 200
+max-level: 100
+level-variance: 2
+
+# Per-world overrides
+world-overrides:
+  world_nether:
+    blocks-per-level: 100
+    level-offset: 10
+  world_the_end:
+    level-offset: 25
+
+# Only hostile mobs (zombies, skeletons, ...). false = every living entity except players / NPCs.
+hostile-only: true
+excluded-types: [ENDER_DRAGON, WITHER, WARDEN]
+ignored-spawn-reasons: [SPAWNER_EGG, CUSTOM, COMMAND]
+
+health-per-level: 0.05    # +5% max health per level above 1
+damage-per-level: 0.03    # +3% damage per level above 1
+
+name-tag:
+  enabled: true
+  format: "&7[Lv.%level%] &f%name%"
+  always-visible: false
+
+rewards:
+  xp-base: 5
+  xp-per-level: 1.5
+  money-base: 0
+  money-per-level: 0.0

@@ -1,0 +1,522 @@
+# ============================================================================
+#  Definitive Towns - messages. Colour codes: &a ... and hex &#RRGGBB
+#  %prefix% inserts the prefix. Empty message ("") = not sent.
+# ============================================================================
+prefix: "&8[&6Towns&8] &r"
+
+no-permission: "%prefix%&cYou don't have permission."
+players-only: "%prefix%&cOnly players can do that."
+unknown-command: "%prefix%&cUnknown command. Use &e/%label% help&c."
+usage: "%prefix%&7Usage: &e%usage%"
+player-not-found: "%prefix%&cPlayer &e%player% &cis not online."
+module-disabled: "%prefix%&cThis feature is disabled on this server."
+economy-unavailable: "%prefix%&cThe economy is not available (Vault / economy plugin missing)."
+economy-error: "%prefix%&cThe transaction failed."
+not-enough-money: "%prefix%&cYou need &e%amount%&c."
+invalid-amount: "%prefix%&cInvalid amount."
+action-cancelled: "%prefix%&cThat action was cancelled."
+reloaded: "%prefix%&aConfiguration reloaded."
+version: "%prefix%&7Definitive Towns &e%version% &7on &e%platform%"
+
+help:
+  - "&8&m-------&r &6Definitive Towns &8&m-------"
+  - "&e/%label% create [cancel] &7- found a town with a Town Manager"
+  - "&e/%label% menu &7- town menu"
+  - "&e/%label% bank [deposit|withdraw <amount>] &7- personal bank"
+  - "&e/%label% town <create|invite|join|leave|kick|promote|demote|transfer|deposit|withdraw|info|list|bank|disband>"
+  - "&e/%label% claim [menu|remove|trust|untrust|flag|list] &7- claim the chunk you stand in"
+  - "&e/%label% upgrades &7- town upgrade tree"
+  - "&e/%label% stats [add <stat> [points]] &7- level & stat points"
+  - "&e/%label% cash <withdraw|deposit|townwithdraw|towndeposit>"
+  - "&e/%label% market [addchest|removechest|price|unprice|offers]"
+  - "&e/%label% quests [group]"
+  - "&7Admin: &e/%label% npc, item, admin, mods, reload"
+
+placeholders:
+  none: "-"
+
+town:
+  not-in-town: "%prefix%&cYou are not in a town."
+  already-in-town: "%prefix%&cYou are already in a town."
+  invalid-name: "%prefix%&cTown names need %min%-%max% letters, numbers or _."
+  name-taken: "%prefix%&cA town named &e%town% &calready exists."
+  not-found: "%prefix%&cTown &e%town% &cnot found."
+  created: "%prefix%&aYou founded &e%town%&a! &7(cost %cost%)"
+  disbanded: "%prefix%&cTown &e%town% &cwas disbanded."
+  mayor-only: "%prefix%&cOnly the mayor can do that."
+  mayor-cannot-leave: "%prefix%&cThe mayor can't leave. Transfer the town or disband it."
+  no-permission: "%prefix%&cYour town role does not allow that."
+  target-in-town: "%prefix%&e%player% &cis already in a town."
+  target-not-member: "%prefix%&e%player% &cis not a member of your town."
+  member-limit: "%prefix%&cYour town is full (%limit% members). Buy the Housing upgrade."
+  invite-sent: "%prefix%&aInvited &e%player%&a."
+  invite-received: "%prefix%&e%player% &7invited you to &e%town%&7. Type &e/dt town join %town%"
+  no-invite: "%prefix%&cYou have no (valid) invite from &e%town%&c."
+  joined: "%prefix%&aYou joined &e%town%&a!"
+  left: "%prefix%&7You left &e%town%&7."
+  kicked: "%prefix%&7Kicked &e%player%&7."
+  role-changed: "%prefix%&e%player% &7is now &e%role%&7."
+  member-joined: "%prefix%&e%player% &ajoined the town."
+  member-left: "%prefix%&e%player% &7left the town."
+  member-kicked: "%prefix%&e%player% &7was kicked from the town."
+  list: "%prefix%&7Towns (&e%count%&7): &f%towns%"
+  info:
+    - "&8&m-------&r &6%town% &8&m-------"
+    - "&7Mayor: &f%mayor%"
+    - "&7Members: &f%members%/%limit%"
+    - "&7Claims: &f%claims%"
+    - "&7Treasury: &a%balance%"
+
+claim:
+  success: "%prefix%&aClaimed chunk &e%x%, %z% &7(%used%/%limit%, cost %cost%)"
+  removed: "%prefix%&7Claim removed. Refund: &a%refund%"
+  already-claimed: "%prefix%&cThis chunk is already claimed."
+  not-claimed: "%prefix%&cThis chunk is not claimed."
+  not-owner: "%prefix%&cThis is not your claim."
+  world-disabled: "%prefix%&cClaiming is disabled in this world."
+  limit-reached: "%prefix%&cYou reached your claim limit (%limit%). Your town can raise it with upgrades."
+  too-close: "%prefix%&cToo close to another town's land."
+  not-adjacent: "%prefix%&cClaims must touch your town's existing land."
+  protected: "%prefix%&cThis land is protected."
+  pvp-disabled: "%prefix%&cPvP is disabled here."
+  town-land: "%prefix%&cThis is town land; it can't be unclaimed."
+  enter-wilderness: "&7~ Wilderness"
+  enter-claim: "&a~ &f%owner%&7's land &8(&e%town%&8)"
+  trusted: "%prefix%&aTrusted &e%player% &ain this claim."
+  untrusted: "%prefix%&7Removed &e%player% &7from this claim."
+  flag-set: "%prefix%&7Flag &e%flag% &7set to &e%value%&7."
+  flag-locked: "%prefix%&cThe flag &e%flag% &ccan't be changed on this server."
+  unknown-flag: "%prefix%&cUnknown flag &e%flag%&c."
+  list-header: "%prefix%&7Your claims (&e%used%/%limit%&7):"
+  list-entry: "&8- &f%world% &7chunk &e%x%, %z%"
+
+founding:
+  prompt: "%prefix%&7Type the &ename of your town &7in chat. &8(%seconds%s, type &e%cancel% &8to abort)"
+  prompt-retry: "%prefix%&7Try another name, or type &e%cancel%&7."
+  prompt-expired: "%prefix%&cYou didn't name your town in time. Use &e/dt create &cagain."
+  prompt-cancelled: "%prefix%&7Town founding cancelled."
+  already-started: "%prefix%&cYou are already founding a town."
+  egg-received: "%prefix%&aYour town will be called &e%town%&a! &7Place the &6Town Manager &7egg where the town centre should be."
+  egg-regiven: "%prefix%&7Here is your &6Town Manager &7egg for &e%town% &7again."
+  egg-name: "&6Town Manager &7(%town%)"
+  egg-lore:
+    - "&7Right-click a block to place the"
+    - "&7Town Manager of &e%town%&7."
+    - ""
+    - "&7The town will claim &e%size%x%size% &7chunks"
+    - "&7around it once it is built."
+  egg-invalid: "%prefix%&cThis Town Manager egg is no longer valid."
+  egg-not-yours: "%prefix%&cOnly the founder of this town can place this egg."
+  world-disabled: "%prefix%&cTowns can't be founded in this world."
+  area-claimed: "%prefix%&cPart of the town area is already claimed. Pick another spot."
+  area-free: ""
+  area-reserved: "%prefix%&cToo close to &e%town%&c, which is being built nearby."
+  placed: "%prefix%&aTown Manager placed! &7Right-click it to deliver the materials for &e%town%&7."
+  in-progress: "%prefix%&cYou are already building &e%town% &7(%world% %x%, %y%, %z%)&c. Use &e/dt create cancel &cto abort."
+  none: "%prefix%&cYou are not founding a town."
+  owner-only: "%prefix%&cOnly the founder can deliver materials."
+  delivered: "%prefix%&aDelivered &e%amount%x %material% &7(%delivered%/%required%)"
+  delivered-all: "%prefix%&aDelivered &e%amount% &aitems. &7Progress: &e%percent%%"
+  material-done: "%prefix%&7%material% is already complete."
+  nothing-to-deliver: "%prefix%&cYou don't carry any %material%."
+  nothing-at-all: "%prefix%&cYou don't carry any of the required materials."
+  not-required: "%prefix%&c%material% is not needed for the town."
+  found-failed: "%prefix%&cThe town could not be built yet. Fix the problem and click &aBuild&c in the Town Manager."
+  founded: "%prefix%&a&lThe town of &e&l%town% &a&lhas been built! &7(%size%x%size% chunks claimed)"
+  cancelled: "%prefix%&7Founding of &e%town% &7cancelled. &e%amount% &7items returned."
+  manager-of: "%prefix%&7This is the Town Manager of &e%town%&7."
+  manager-unlinked: "%prefix%&7This Town Manager doesn't belong to any town."
+
+tier:
+  no-permission: "%prefix%&cYour town role can't do that."
+  max: "%prefix%&7Your town is already a %tier%&7, the highest tier."
+  materials-missing: "%prefix%&cNot all materials have been delivered yet."
+  members-missing: "%prefix%&cYour town needs &e%required% &cmembers (has %members%)."
+  money-missing: "%prefix%&cThe treasury needs &e%amount% &cfor this upgrade."
+  upgraded: "%prefix%&a&l%town% is now a %tier%&a&l! &7(%size%x%size% chunks)"
+  upgraded-self: ""
+
+bank:
+  deposited: "%prefix%&aStored &e%amount% &ain your bank. &7Bank: &a%balance%"
+  withdrawn: "%prefix%&aTook &e%amount% &afrom your bank. &7Bank: &a%balance%"
+  insufficient: "%prefix%&cYour bank doesn't hold &e%amount%&c."
+  limit: "%prefix%&cYour bank can hold at most &e%limit%&c. Room left: &e%space%"
+
+treasury:
+  deposited: "%prefix%&aDeposited &e%amount%&a. Treasury: &e%balance%"
+  withdrawn: "%prefix%&aWithdrew &e%amount%&a. Treasury: &e%balance%"
+  limit: "%prefix%&cThe treasury can hold at most &e%limit% &cat this tier. Room left: &e%space%"
+  insufficient: "%prefix%&cThe treasury doesn't hold &e%amount%&c."
+
+cash:
+  withdrawn: "%prefix%&aYou received a &e%amount% &acash note."
+  withdrawn-town: "%prefix%&aYou took a &e%amount% &acash note from &e%town%&a's treasury."
+  deposited: "%prefix%&aDeposited &e%amount% &ain cash."
+  deposited-town: "%prefix%&aDeposited &e%amount% &ainto &e%town%&a's treasury."
+  not-holding: "%prefix%&cHold a cash note in your main hand."
+  invalid-note: "%prefix%&cThis cash note is not valid (already redeemed or duplicated)."
+  invalid-amount: "%prefix%&cCash notes must be between &e%min% &cand &e%max%&c."
+
+upgrade:
+  purchased: "%prefix%&aBought &e%upgrade% &alevel %level% for &e%cost%&a."
+  purchased-broadcast: "%prefix%&e%player% &7upgraded &e%upgrade% &7to level %level%."
+  max-level: "%prefix%&cThis upgrade is already at max level."
+  locked: "%prefix%&cRequirements for this upgrade are not met."
+
+level:
+  up: "%prefix%&6&lLEVEL UP! &eYou are now level %level%. &7Unspent points: &e%points%"
+  enchanting-disabled: "%prefix%&cEnchanting tables are disabled. Levels are used for stats."
+  anvil-disabled: "%prefix%&cAnvils are disabled."
+
+stats:
+  allocated: "%prefix%&a+%points% %stat% &7(now %value%)"
+  not-enough-points: "%prefix%&cYou only have &e%points% &cpoints."
+  max-reached: "%prefix%&cThis stat is capped at %max%."
+  unknown: "%prefix%&cUnknown stat &e%stat%&c."
+  dodged: "&a&oDodged!"
+
+items:
+  lore-required-level: "&cRequires level %level%"
+  lore-stat: "&9+%value% %stat%"
+  level-too-low: "%prefix%&cYou need level &e%level% &cfor this item."
+  list: "%prefix%&7Custom items (&e%count%&7): &f%items%"
+  unknown: "%prefix%&cUnknown item &e%item%&c."
+  given: "%prefix%&aGave %amount%x &e%item% &ato &e%player%&a."
+
+mobs:
+  money-reward: "&7+&a%amount% &8(Lv.%level%)"
+
+market:
+  not-container: "%prefix%&cLook at a supported container (chest, barrel...)."
+  chest-already-added: "%prefix%&cThat container is already in the market."
+  chest-not-in-claim: "%prefix%&cMarket containers must be inside your own claim."
+  chest-limit: "%prefix%&cYou can only have %limit% market containers."
+  chest-added: "%prefix%&aContainer added to your market pool (%used%/%limit%)."
+  chest-removed: "%prefix%&7Container removed from the market."
+  chest-not-registered: "%prefix%&cThat container is not in the market."
+  not-your-chest: "%prefix%&cThat is not your market container."
+  item-not-tradeable: "%prefix%&cThis item can't be sold on the market."
+  invalid-price: "%prefix%&cPrice must be between &e%min% &cand &e%max%&c."
+  price-set: "%prefix%&aYou now sell &e%item% &afor &e%price% &aeach (stock comes from your market containers)."
+  no-offer: "%prefix%&cYou don't sell that item."
+  offer-removed: "%prefix%&7Stopped selling &e%item%&7."
+  out-of-stock: "%prefix%&cNothing in stock."
+  bought: "%prefix%&aBought %amount%x &e%item% &afor &e%price%&a."
+  sold: "%prefix%&e%buyer% &abought %amount%x &e%item% &afrom you (+%price%)."
+
+quests:
+  accepted: "%prefix%&aQuest accepted: %quest%"
+  abandoned: "%prefix%&7Quest abandoned: %quest%"
+  completed: "%prefix%&6Quest complete: %quest%"
+  ready: "%prefix%&eQuest %quest% &eis ready to turn in!"
+  already-active: "%prefix%&cYou already have this quest."
+  already-done: "%prefix%&cYou already finished this quest."
+  cooldown: "%prefix%&cAvailable again in %time%s."
+  level-too-low: "%prefix%&cRequires level %level%."
+  too-many: "%prefix%&cYou can only have %max% active quests."
+  not-active: "%prefix%&cThat quest is not active."
+  not-complete: "%prefix%&cObjectives are not complete yet."
+
+npc:
+  created: "%prefix%&aCreated NPC &e%id% &a(%type%)."
+  removed: "%prefix%&7Removed NPC &e%id%&7."
+  not-found: "%prefix%&cNo NPC found (stand next to one or give its id)."
+  unknown-type: "%prefix%&cTypes: &e%types%"
+  list-entry: "&8- &e%id% &7%type% &8@ &f%world% %x% %y% %z%"
+  list-empty: "%prefix%&7No NPCs yet. Use &e/dt npc create <type>&7."
+  foreign-scope-all: "all loaded chunks"
+  foreign-scope-radius: "%radius% blocks around you"
+  foreign-none: "%prefix%&7No NPCs from other plugins found in %scope%."
+  foreign-preview: "%prefix%&eFound &6%count% &eNPC(s) from other plugins in %scope%:"
+  foreign-entry: "&8- &f%type% &7%name% &8@ &f%world% %x% %y% %z%"
+  foreign-confirm-hint: "%prefix%&7Nothing was removed. Run &c%command% &7to delete them (can't be undone)."
+  foreign-removed: "%prefix%&aRemoved &e%count% &aNPC(s) from other plugins in %scope%."
+
+mods:
+  header: "%prefix%&7Platform &e%platform%&7: &e%count% &7mods, &e%items% &7modded items, &e%entities% &7modded entities"
+  entry: "&8- &e%id% &7%name% &8%version% (%loader%)"
+
+admin:
+  done: "%prefix%&a%player%: level %level%, points %points%."
+
+gui:
+  back: "&7« Back"
+  close: "&cClose"
+  previous: "&e« Previous page"
+  next: "&eNext page »"
+  unlimited: "&aunlimited"
+  town:
+    title-none: "&8Town"
+    none-name: "&eYou are not in a town"
+    none-lore:
+      - "&7Create one: &e/dt create"
+      - "&7Or accept an invite: &e/dt town join <town>"
+    title: "&8%town%"
+    info-name: "&6&l%town%"
+    info-lore:
+      - "&7Tier: %tier%"
+      - "&7Leader: &f%leader%"
+      - "&7Treasury: &a%balance% &7/ &a%limit%"
+      - "&7Members: &f%members%/%member_limit%"
+      - "&7Upgrade: %progress%"
+    progress: "&e%percent%% &7towards %next%"
+    progress-max: "&6Highest tier reached"
+    player-name: "&e%player%"
+    player-lore:
+      - "&7Level: &f%level% &8(%xp%/%needed% XP)"
+      - "&7Unspent points: &e%points%"
+      - ""
+      - "&cStrength: &f%strength%"
+      - "&9Intelligence: &f%intelligence%"
+      - "&aAgility: &f%agility%"
+      - "&dHealth Regen: &f%health_regen%"
+      - "&bMana Regen: &f%mana_regen%"
+    bank-name: "&ePersonal Bank"
+    bank-lore:
+      - "&7Stored: &a%balance% &7/ &a%limit%"
+      - ""
+      - "&eClick to deposit or withdraw"
+    treasury-name: "&dTown Treasury"
+    treasury-lore:
+      - "&7Stored: &a%balance% &7/ &a%limit%"
+      - ""
+      - "&eClick to deposit or withdraw"
+    upgrade-name: "&aUpgrade Town"
+    upgrade-lore:
+      - "&7Current tier: %tier%"
+      - "&7%progress%"
+      - ""
+      - "&eClick to see the requirements"
+    members-name: "&6Add Players"
+    members-lore:
+      - "&7Added players: &f%used%/%slots% &8(%tier%&8)"
+      - ""
+      - "&eClick to manage members"
+    settings-name: "&fTown Settings"
+    settings-lore:
+      - "&eClick to open the settings"
+  treasury:
+    title: "&8Treasury &6%town%"
+    balance-name: "&6Balances"
+    balance-lore:
+      - "&7Treasury: &a%town_balance% &7/ &a%town_limit%"
+      - "&7Your money: &a%balance%"
+    deposit: "&aDeposit %amount%"
+    withdraw: "&cWithdraw %amount%"
+  cash:
+    note: "&fCash note &a%amount%"
+    note-lore:
+      - "&7Click: withdraw from your money"
+    note-lore-town:
+      - "&7Left-click: from your money"
+      - "&7Right-click: from the town treasury"
+    deposit-personal: "&aDeposit held note &7(to you)"
+    deposit-town: "&6Deposit held note &7(to treasury)"
+  upgrades:
+    title: "&8Upgrades &6%town%"
+    level: "&7Level: &e%level%&7/&e%max%"
+    cost: "&7Next level: &a%cost%"
+    effect: "&9+%value% %effect% &7per level"
+    requires-met: "&a✔ %upgrade% &7lvl %level%"
+    requires-missing: "&c✘ %upgrade% &7lvl %level%"
+    status-max: "&6Maxed"
+    status-buy: "&eClick to buy (from treasury)"
+    status-locked: "&cLocked"
+  stats:
+    title: "&8Stats"
+    info-name: "&eLevel %level%"
+    info-lore:
+      - "&7XP: &f%xp%&7/&f%needed%"
+      - "&7Unspent points: &e%points%"
+    stat-name: "&6%stat%"
+    stat-lore:
+      - "&7Points: &f%points%&7/&f%max% &8(+%bonus% from items)"
+      - "&7Click +1, Shift-click +5"
+    effect-strength: "&7+%health% HP, +%damage% damage"
+    effect-intelligence: "&7%mana% max mana, +%magic%% magic damage"
+    effect-agility: "&7+%speed%% speed, %dodge%% dodge"
+    effect-health-regen: "&7%regen% HP / second"
+    effect-mana-regen: "&7%regen% mana / second"
+  claim:
+    title-wild: "&8Wilderness"
+    claim-name: "&aClaim this chunk"
+    claim-lore:
+      - "&7Claims: &f%used%/%limit%"
+      - "&7Cost: &a%cost%"
+    title: "&8Claim %x%, %z%"
+    info-name: "&2Claim info"
+    info-lore:
+      - "&7Owner: &f%owner%"
+      - "&7Town: &f%town%"
+      - "&7Chunk: &f%x%, %z% &8(%world%)"
+    flag-name: "&e%flag%"
+    flag-on:
+      - "&aEnabled"
+      - "&7Click to toggle"
+    flag-off:
+      - "&cDisabled"
+      - "&7Click to toggle"
+    trusted-name: "&bTrusted players"
+    trusted-none: "&7nobody"
+    trusted-hint:
+      - ""
+      - "&7/dt claim trust <player>"
+      - "&7/dt claim untrust <player>"
+    unclaim-name: "&cUnclaim"
+    unclaim-lore:
+      - "&7Shift-click to remove this claim"
+  market:
+    title: "&8Market &7(%page%/%pages%)"
+    entry-lore:
+      - ""
+      - "&7Best price: &a%price% &7each"
+      - "&7In stock: &f%stock% &8(%sellers% sellers)"
+      - "&7Average: &f%avg% &7Last: &f%last% %trend%"
+      - ""
+      - "&eLeft: buy %left%  Shift: %shift%  Right: %right%"
+    help-name: "&eHow to sell"
+    help-lore:
+      - "&71. Look at a chest in your claim:"
+      - "&e   /dt market addchest"
+      - "&72. Hold the item and set a price:"
+      - "&e   /dt market price <price each>"
+      - "&73. Fill the chest - buyers take from it."
+    my-offers: "&6My offers"
+    my-offers-title: "&8My market offers"
+    offer-lore:
+      - ""
+      - "&7Price: &a%price%"
+      - "&7Stock: &f%stock%"
+      - "&cShift-click to stop selling"
+    chests-name: "&7Market containers: &f%used%/%limit%"
+  quests:
+    title: "&8Quests &7- %group%"
+    objective: "&7• %description%: &f%progress%/%amount%"
+    reward-money: "&a+ %amount%"
+    reward-xp: "&b+ %amount% XP"
+    reward-item: "&f+ %item%"
+    state-available: "&eClick to accept"
+    state-active: "&7In progress &8(click to turn in, shift-right-click to abandon)"
+    state-ready: "&aClick to turn in!"
+    state-locked: "&cRequires level %level%"
+    state-cooldown: "&7Available again in %time%s"
+    state-done: "&8Completed"
+  materials:
+    material-name: "&e%material%"
+    material-name-done: "&a%material% &2(complete)"
+    material-lore:
+      - "&7Delivered: &f%delivered%&7/&f%required% &8(%percent%%)"
+      - "&7Still needed: &e%remaining%"
+    material-hint:
+      - ""
+      - "&eLeft-click: &7deliver all you carry"
+      - "&eRight-click: &7deliver one stack"
+      - "&7Or click the items in your inventory."
+    bar-name: "&f%material%: &e%delivered%&7/&e%required% &8(%percent%%)"
+    bar-lore: []
+    deliver-name: "&aDeliver %material%"
+    deliver-lore:
+      - "&7Left-click: everything you carry"
+      - "&7Right-click: one stack"
+    deliver-done-name: "&a%material% complete"
+    deliver-done-lore: []
+  founding:
+    title: "&8Town Manager - %town%"
+    deliver-all-name: "&aDeliver everything"
+    deliver-all-lore:
+      - "&7Hands over every required material"
+      - "&7from your inventory."
+    build-name: "&a&lBuild %town%!"
+    build-lore:
+      - "&7All materials are in."
+      - "&7Click to found the town and claim"
+      - "&7%size%x%size% chunks around the Town Manager."
+    cancel-name: "&cCancel founding"
+    cancel-lore:
+      - "&7Removes the Town Manager and gives"
+      - "&7the delivered materials back."
+      - "&cShift-click to confirm."
+    info-name: "&6%town%"
+    info-lore:
+      - "&7Founder: &f%owner%"
+      - "&7Progress: &e%percent%%"
+      - "&7Town area: &e%size%x%size% &7chunks"
+  bank:
+    title: "&8Personal Bank"
+    balance-name: "&6Balances"
+    balance-lore:
+      - "&7Bank: &a%bank% &7/ &a%limit%"
+      - "&7Your money: &a%balance%"
+    deposit: "&aDeposit %amount%"
+    withdraw: "&cWithdraw %amount%"
+    no-town: "&cjoin a town first"
+  members:
+    title: "&8Members of %town% (%used%/%slots%)"
+    member-name: "&e%player%"
+    member-lore:
+      - "&7Role: &f%role%"
+    remove-hint:
+      - ""
+      - "&cShift-right-click to remove"
+    info-name: "&6Added players"
+    info-lore:
+      - "&7Players added: &f%used%/%slots% &8(%tier%&8)"
+      - "&7Upgrade the town for more slots."
+      - ""
+      - "&7Below: online players without a town."
+      - "&eClick a head to invite that player."
+    info-lore-member:
+      - "&7Players added: &f%used%/%slots% &8(%tier%&8)"
+    invite-name: "&a%player%"
+    invite-lore:
+      - "&eClick to invite to your town"
+    nobody: "&7No online players without a town"
+  settings:
+    title: "&8Settings of %town%"
+    info-name: "&fTown Settings"
+    info-lore:
+      - "&7These settings apply to all town land."
+      - "&eClick a setting to toggle it."
+    info-lore-member:
+      - "&7These settings apply to all town land."
+      - "&7Only the leader and assistants can change them."
+    disband-name: "&4Disband town"
+    disband-lore:
+      - "&7Deletes the town and all its land."
+      - "&cShift-click to confirm."
+    leave-name: "&cLeave town"
+    leave-lore:
+      - "&cShift-click to confirm."
+  tier:
+    title: "&8Upgrade to %next%"
+    title-max: "&8%town%"
+    max-name: "&6%tier%"
+    max-lore:
+      - "&7%town% has reached the highest tier."
+    info-name: "&aUpgrade to %next%"
+    info-lore:
+      - "&7Current tier: %tier%"
+      - "&7Next tier: %next%"
+      - "&7Progress: &e%percent%%"
+      - ""
+      - "&7%next% &7gives:"
+      - "&8- &7Town area &e%size%x%size% &7chunks"
+      - "&8- &7Treasury limit &a%treasury_limit%"
+      - "&8- &7Personal bank limit &a%bank_limit%"
+      - "&8- &f%slots% &7players can be added"
+    money-name: "&cTreasury money"
+    money-name-ok: "&aTreasury money"
+    money-lore:
+      - "&7Treasury: &f%treasury% &7/ &f%required%"
+      - "&7Paid from the treasury on upgrade."
+    members-name: "&cMembers"
+    members-name-ok: "&aMembers"
+    members-lore:
+      - "&7Members: &f%members% &7/ &f%required%"
+    upgrade-name: "&a&lUpgrade to %next%!"
+    upgrade-lore:
+      - "&7All materials are delivered."
+      - "&eClick to upgrade the town."
+    upgrade-lore-member:
+      - "&7All materials are delivered."
+      - "&7The leader or an assistant can upgrade."

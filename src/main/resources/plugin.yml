@@ -1,0 +1,53 @@
+name: DefinitiveTowns
+version: '${version}'
+main: com.definitivetowns.DefinitiveTowns
+api-version: '1.21'
+description: Economy / claim plugin with towns, upgrade trees, player stats, scaled mobs, quests and a player stock market.
+softdepend: [Vault, PlaceholderAPI]
+
+commands:
+  definitivetowns:
+    description: Main Definitive Towns command.
+    usage: /<command> help
+    aliases: [dt, dtowns]
+
+permissions:
+  definitivetowns.use:
+    description: Basic access to Definitive Towns.
+    default: true
+  definitivetowns.town.create:
+    default: true
+  definitivetowns.claim:
+    default: true
+  definitivetowns.bank:
+    default: true
+  definitivetowns.market:
+    default: true
+  definitivetowns.market.sell:
+    default: true
+  definitivetowns.cash:
+    default: true
+  definitivetowns.quests:
+    default: true
+  definitivetowns.stats:
+    default: true
+  definitivetowns.admin:
+    description: All admin commands.
+    default: op
+    children:
+      definitivetowns.admin.bypass: true
+      definitivetowns.admin.npc: true
+      definitivetowns.admin.item: true
+      definitivetowns.admin.reload: true
+      definitivetowns.admin.level: true
+  definitivetowns.admin.bypass:
+    description: Ignore claim protection.
+    default: op
+  definitivetowns.admin.npc:
+    default: op
+  definitivetowns.admin.item:
+    default: op
+  definitivetowns.admin.reload:
+    default: op
+  definitivetowns.admin.level:
+    default: op

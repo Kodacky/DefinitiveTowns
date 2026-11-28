@@ -1,0 +1,35 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "All Rights Reserved"
+
+[[mods]]
+modId = "definitivetowns_jm"
+version = "${version}"
+displayName = "Definitive Towns - JourneyMap Claims"
+authors = "Definitive Towns"
+description = '''
+Client addon: draws Definitive Towns claim borders on JourneyMap 6.0.0+.
+Green = your town and claims, blue = members' claims in your town, yellow = towns of your kingdom,
+red = enemies, grey = other claims. Install on the client together with JourneyMap.
+'''
+
+[[dependencies.definitivetowns_jm]]
+modId = "neoforge"
+type = "required"
+versionRange = "[21.1,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.definitivetowns_jm]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraftVersion},1.21.2)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.definitivetowns_jm]]
+modId = "journeymap"
+type = "required"
+versionRange = "*"
+ordering = "AFTER"
+side = "CLIENT"

@@ -1,0 +1,97 @@
+# ============================================================================
+#  Player levels & stats (replace vanilla experience levels)
+# ============================================================================
+max-level: 100
+# XP needed for the next level = base * level ^ exponent + flat
+xp-formula:
+  base: 100
+  exponent: 1.5
+  flat: 0
+points-per-level: 3
+starting-points: 0
+
+level-up:
+  sound: true
+  # refill mana on level up
+  full-heal: true
+
+display:
+  # Show the plugin level / progress in the vanilla XP bar.
+  xp-bar: true
+  action-bar: true
+  action-bar-format: "&c❤ %health%/%max_health%   &b✦ %mana%/%max_mana%   &eLv.%level%"
+
+vanilla-xp:
+  # The XP bar always shows the plugin level; vanilla experience never builds up on its own.
+  # CONVERT - every vanilla XP point a player would get becomes plugin XP (rates below)
+  # DISABLE - vanilla XP gives nothing; mobs, blocks, furnaces and fishing drop no XP
+  mode: CONVERT
+  # false = experience orbs never spawn (from any source, mods included). The XP they would carry
+  # goes straight to the player: killer, miner, furnace user, fisher, breeder, bottle thrower.
+  # Villager trades give no XP while orbs are off.
+  spawn-orbs: false
+  # Plugin XP per vanilla XP point from mob kills, ores, smelting, breeding, fishing and
+  # bottles o' enchanting (and from picked-up orbs when spawn-orbs is true).
+  orb-rate: 1.0
+  # Plugin XP per vanilla XP point given directly (no orb) by mods, other plugins or /xp,
+  # e.g. the Cobblemon battle-experience addon. 0.05 = 5%.
+  other-rate: 0.05
+  # How often (ticks, 1-20) the XP bar is checked for XP given directly by mods.
+  watch-interval-ticks: 5
+  # Enchanting tables and anvils use the levels shown on the bar, but the plugin level is never
+  # reduced (the bar is restored right after). Set true to block them completely.
+  block-enchanting-table: false
+  block-anvil: false
+
+mana:
+  base: 100
+
+stats:
+  strength:
+    max: 100
+    health-per-point: 0.5      # max HP (1.0 = half a heart)
+    damage-per-point: 0.1      # melee damage
+  intelligence:
+    max: 100
+    mana-per-point: 5
+    magic-damage-per-point: 0.02   # +2% magic damage per point (API for spells)
+  agility:
+    max: 100
+    speed-per-point: 0.002     # +0.2% movement speed per point
+    max-speed-bonus: 0.5
+    dodge-per-point: 0.25      # percent
+    max-dodge: 40              # percent
+    dodge-message: true
+  health-regen:
+    max: 50
+    base: 0.0                  # HP per second without points (vanilla food regen still applies)
+    per-point: 0.05
+  mana-regen:
+    max: 50
+    base: 1.0                  # mana per second
+    per-point: 0.2
+
+# Extra plugin XP on top of the converted vanilla XP above.
+xp-sources:
+  # Multiplies all plugin XP (converted vanilla XP included).
+  multiplier: 1.0
+  # Blocks placed by players give no XP when broken (tracked until restart).
+  ignore-player-placed: true
+  mob-kill:
+    enabled: true
+    # Used for mobs without a level (mob scaling off). Scaled mobs use mobs.yml rewards.
+    base: 5
+  blocks:
+    COAL_ORE: 2
+    DEEPSLATE_COAL_ORE: 2
+    COPPER_ORE: 2
+    IRON_ORE: 4
+    DEEPSLATE_IRON_ORE: 4
+    GOLD_ORE: 6
+    DEEPSLATE_GOLD_ORE: 6
+    REDSTONE_ORE: 4
+    LAPIS_ORE: 6
+    DIAMOND_ORE: 15
+    DEEPSLATE_DIAMOND_ORE: 15
+    EMERALD_ORE: 20
+    ANCIENT_DEBRIS: 30

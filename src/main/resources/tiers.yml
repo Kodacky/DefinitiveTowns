@@ -1,0 +1,59 @@
+# ============================================================================
+#  Town tiers. /dt create founds a tier 1 town (Village); the "Upgrade Town" button in the
+#  Town Manager menu moves it up (Town, then Kingdom). Add more tiers with higher numbers.
+#
+#  Per tier:
+#    name             display name (colour codes allowed)
+#    treasury-limit   most money the town treasury can hold (0 = unlimited)
+#    bank-limit       most money each member can keep in their personal bank (0 = unlimited)
+#    member-slots     players that can be added besides the leader
+#    claim-radius     town core around the Town Manager, in chunks: 1 = 3x3, 2 = 5x5, 3 = 7x7
+#    upgrade          what it costs to reach this tier from the previous one:
+#      money          paid from the town treasury
+#      min-members    members the town needs (leader included)
+#      materials      up to 5 {material, amount}, delivered in batches like when founding
+# ============================================================================
+
+# Town roles that may deliver materials / press the upgrade button.
+deliver-roles: [MAYOR, ASSISTANT, RESIDENT]
+upgrade-roles: [MAYOR, ASSISTANT]
+# Sound played to all online members after an upgrade ("" = none).
+upgrade-sound: "minecraft:ui.toast.challenge_complete"
+
+tiers:
+  1:
+    name: "&aVillage"
+    treasury-limit: 10000
+    bank-limit: 50000
+    member-slots: 3
+    claim-radius: 1
+  2:
+    name: "&eTown"
+    treasury-limit: 100000
+    bank-limit: 250000
+    member-slots: 8
+    claim-radius: 2
+    upgrade:
+      money: 5000
+      min-members: 2
+      materials:
+        - {material: STONE_BRICKS, amount: 512}
+        - {material: OAK_PLANKS, amount: 512}
+        - {material: IRON_INGOT, amount: 128}
+        - {material: GOLD_INGOT, amount: 32}
+        - {material: GLASS, amount: 128}
+  3:
+    name: "&6Kingdom"
+    treasury-limit: 1000000
+    bank-limit: 1000000
+    member-slots: 20
+    claim-radius: 3
+    upgrade:
+      money: 50000
+      min-members: 5
+      materials:
+        - {material: STONE_BRICKS, amount: 2048}
+        - {material: IRON_BLOCK, amount: 32}
+        - {material: GOLD_BLOCK, amount: 16}
+        - {material: DIAMOND, amount: 32}
+        - {material: GLASS, amount: 512}

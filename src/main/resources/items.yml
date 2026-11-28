@@ -1,0 +1,70 @@
+# ============================================================================
+#  Custom armours, weapons and tools
+#  /dt item give <player> <id> [amount]
+#
+#  category:        WEAPON | ARMOR | TOOL | MISC
+#  material:        any material, incl. modded ones on Arclight (e.g. "create:wrench")
+#  attributes:      attribute name -> amount  OR  {amount, operation, slot}
+#                   names: attack_damage, attack_speed, armor, armor_toughness, max_health,
+#                          movement_speed, knockback_resistance, luck ...
+#                   operation: ADD_NUMBER | ADD_SCALAR | MULTIPLY_SCALAR_1
+#                   slot: mainhand | offhand | hand | head | chest | legs | feet | armor | any
+#                   NOTE: defining attributes replaces the item's vanilla attributes.
+#  stats:           plugin stat points while equipped/held (strength, intelligence, agility,
+#                   health-regen, mana-regen)
+#  required-level:  plugin level needed to use / wear it
+#  custom-model-data: for resource packs
+# ============================================================================
+items:
+  bronze_sword:
+    category: WEAPON
+    material: IRON_SWORD
+    name: "&6Bronze Sword"
+    lore:
+      - "&7A sturdy blade forged by town smiths."
+    custom-model-data: 1001
+    required-level: 5
+    attributes:
+      attack_damage: {amount: 7, operation: ADD_NUMBER, slot: mainhand}
+      attack_speed: {amount: -2.4, operation: ADD_NUMBER, slot: mainhand}
+    stats:
+      strength: 2
+    flags: [HIDE_ATTRIBUTES]
+
+  rangers_boots:
+    category: ARMOR
+    material: LEATHER_BOOTS
+    name: "&aRanger's Boots"
+    lore:
+      - "&7Light boots for long journeys."
+    custom-model-data: 1002
+    required-level: 3
+    attributes:
+      armor: {amount: 2, slot: feet}
+      movement_speed: {amount: 0.05, operation: ADD_SCALAR, slot: feet}
+    stats:
+      agility: 3
+
+  sage_helmet:
+    category: ARMOR
+    material: GOLDEN_HELMET
+    name: "&bSage's Circlet"
+    custom-model-data: 1003
+    required-level: 10
+    attributes:
+      armor: {amount: 2, slot: head}
+    stats:
+      intelligence: 5
+      mana-regen: 2
+    glow: true
+
+  prospector_pickaxe:
+    category: TOOL
+    material: IRON_PICKAXE
+    name: "&eProspector's Pickaxe"
+    lore:
+      - "&7Mines a little faster."
+    custom-model-data: 1004
+    enchantments:
+      efficiency: 3
+      unbreaking: 2
