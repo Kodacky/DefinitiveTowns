@@ -181,7 +181,7 @@ public final class Menus {
                         "slots", plugin().towns().memberLimit(town) - 1, "tier", tiers.displayName(tier))).build(), e -> members(p));
         gui.set(cfgSlot(base + "settings", 33), cfgIcon(base + "settings", Material.JUNGLE_DOOR).name(msg().get("gui.town.settings-name"))
                 .lore(msg().list("gui.town.settings-lore")).build(), e -> townSettings(p));
-        gui.fill(GuiItems.filler()).open(p);
+        gui.fill(GuiItems.filler(base + "filler", Material.BLACK_STAINED_GLASS_PANE)).open(p);
     }
 
     // ------------------------------------------------------------------ personal bank

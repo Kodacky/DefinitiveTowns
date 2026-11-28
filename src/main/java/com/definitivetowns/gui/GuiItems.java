@@ -11,8 +11,13 @@ public final class GuiItems {
     }
 
     public static ItemStack filler() {
+        return filler("gui.filler", Material.GRAY_STAINED_GLASS_PANE);
+    }
+
+    /** Background pane from a config path (material name), e.g. town-menu.filler. */
+    public static ItemStack filler(String path, Material fallback) {
         DefinitiveTowns p = DefinitiveTowns.get();
-        Material m = p.compat().material(p.configs().main().getString("gui.filler", "GRAY_STAINED_GLASS_PANE"), Material.GRAY_STAINED_GLASS_PANE);
+        Material m = p.compat().material(p.configs().main().getString(path, fallback.name()), fallback);
         return new ItemBuilder(m).name(" ").build();
     }
 

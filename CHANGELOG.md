@@ -2,6 +2,10 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.6.2 — bugfix
+- Town Manager menu background is black glass panes, as in the design (was grey). New setting
+  `town-menu.filler`; other menus still use `gui.filler`.
+
 ## 0.6.1 — bugfix
 - Town information sign showed "Members: 1/$10,000.00" and raw `%mayor%`, `%role%`, `%claims%` on servers
   whose messages.yml was created before 0.2.0: the sign reused the old `gui.town.info-lore` key with new
