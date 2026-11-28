@@ -2,6 +2,10 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.6.3 — bugfix
+- Town Manager menu matches the design: black glass-pane outline along the edges between the orange
+  corners (`town-menu.border`), grey glass panes inside (`town-menu.filler`). 0.6.2 wrongly made all of it black.
+
 ## 0.6.2 — bugfix
 - Town Manager menu background is black glass panes, as in the design (was grey). New setting
   `town-menu.filler`; other menus still use `gui.filler`.

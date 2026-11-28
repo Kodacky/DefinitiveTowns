@@ -207,8 +207,10 @@ bank:
 # Town Manager menu (after founding, also /dt menu). Double chest: slots 0-53.
 # Every element: slot, material and custom-model-data (for resource-pack graphics).
 town-menu:
-  # Background of every empty slot.
-  filler: BLACK_STAINED_GLASS_PANE
+  # Outline: empty slots on the edges (between the orange corners).
+  border: BLACK_STAINED_GLASS_PANE
+  # Every other empty slot inside.
+  filler: GRAY_STAINED_GLASS_PANE
   accent: {material: ORANGE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [0, 8, 22, 31, 45, 53]}
   info: {slot: 4, material: OAK_HANGING_SIGN, custom-model-data: 0}
   player: {slot: 13}

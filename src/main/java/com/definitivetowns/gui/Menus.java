@@ -181,7 +181,14 @@ public final class Menus {
                         "slots", plugin().towns().memberLimit(town) - 1, "tier", tiers.displayName(tier))).build(), e -> members(p));
         gui.set(cfgSlot(base + "settings", 33), cfgIcon(base + "settings", Material.JUNGLE_DOOR).name(msg().get("gui.town.settings-name"))
                 .lore(msg().list("gui.town.settings-lore")).build(), e -> townSettings(p));
-        gui.fill(GuiItems.filler(base + "filler", Material.BLACK_STAINED_GLASS_PANE)).open(p);
+        // black outline along the edges (between the orange corners), grey inside
+        ItemStack border = GuiItems.filler(base + "border", Material.BLACK_STAINED_GLASS_PANE);
+        for (int slot = 0; slot < gui.size(); slot++) {
+            int row = slot / 9, col = slot % 9;
+            boolean edge = row == 0 || row == gui.size() / 9 - 1 || col == 0 || col == 8;
+            if (edge && gui.getInventory().getItem(slot) == null) gui.set(slot, border);
+        }
+        gui.fill(GuiItems.filler(base + "filler", Material.GRAY_STAINED_GLASS_PANE)).open(p);
     }
 
     // ------------------------------------------------------------------ personal bank
