@@ -37,7 +37,8 @@ public final class TreasuryService {
 
     /** Most the treasury can hold at the town's tier (0 or less = unlimited). */
     public double limit(Town town) {
-        return plugin.tiers().of(town).treasuryLimit();
+        double tier = plugin.tiers().of(town).treasuryLimit();
+        return tier <= 0 ? tier : plugin.townUpgrades().effect(town, "treasury-limit", tier);
     }
 
     /** Money that still fits in the treasury. */

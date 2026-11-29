@@ -39,7 +39,16 @@ import com.definitivetowns.storage.Storage;
 import com.definitivetowns.town.FoundingListener;
 import com.definitivetowns.town.FoundingService;
 import com.definitivetowns.town.TierService;
+import com.definitivetowns.town.TownUpgradeService;
+import com.definitivetowns.town.ChunkShopService;
+import com.definitivetowns.town.PlotService;
+import com.definitivetowns.town.DiplomacyService;
+import com.definitivetowns.town.ChunkWandListener;
+import com.definitivetowns.economy.DividendService;
 import com.definitivetowns.economy.BankService;
+import com.definitivetowns.economy.AccountActions;
+import com.definitivetowns.economy.MoneyListener;
+import com.definitivetowns.gui.ChatPrompts;
 import com.definitivetowns.town.TownManager;
 import com.definitivetowns.upgrade.UpgradeService;
 import com.definitivetowns.util.Keys;
@@ -70,7 +79,14 @@ public final class DefinitiveTowns extends JavaPlugin {
     private TownManager towns;
     private FoundingService founding;
     private TierService tiers;
+    private TownUpgradeService townUpgrades;
+    private ChunkShopService chunkShop;
+    private PlotService plots;
+    private DiplomacyService diplomacy;
+    private DividendService dividends;
     private BankService bank;
+    private AccountActions accounts;
+    private ChatPrompts prompts;
     private ClaimManager claims;
     private TreasuryService treasury;
     private CashService cash;
@@ -108,7 +124,14 @@ public final class DefinitiveTowns extends JavaPlugin {
         towns = new TownManager(this);
         founding = new FoundingService(this);
         tiers = new TierService(this);
+        townUpgrades = new TownUpgradeService(this);
+        chunkShop = new ChunkShopService(this);
+        plots = new PlotService(this);
+        diplomacy = new DiplomacyService(this);
+        dividends = new DividendService(this);
         bank = new BankService(this);
+        accounts = new AccountActions(this);
+        prompts = new ChatPrompts(this);
         claims = new ClaimManager(this);
         treasury = new TreasuryService(this);
         cash = new CashService(this);
@@ -128,6 +151,8 @@ public final class DefinitiveTowns extends JavaPlugin {
         market.load();
         npcs.load();
         founding.load();
+        plots.load();
+        diplomacy.load();
 
         registerListeners();
         registerCommand();
@@ -162,6 +187,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         items.load();
         upgrades.load();
         tiers.load();
+        townUpgrades.load();
         quests.load();
     }
 
@@ -180,6 +206,8 @@ public final class DefinitiveTowns extends JavaPlugin {
         market.save(async);
         npcs.save(async);
         founding.save(async);
+        plots.save(async);
+        diplomacy.save(async);
         profiles.saveAll(async);
     }
 
@@ -189,6 +217,9 @@ public final class DefinitiveTowns extends JavaPlugin {
 
     private void registerListeners() {
         register(new GuiListener());
+        register(prompts);
+        register(new MoneyListener(this));
+        if (isEnabled(Feature.CHUNK_SHOP)) register(new ChunkWandListener(this));
         register(new ProfileListener(this));
         if (isEnabled(Feature.LEVELS)) {
             register(new VanillaXpListener(this));
@@ -234,6 +265,9 @@ public final class DefinitiveTowns extends JavaPlugin {
             BukkitTask t = treasury.startInterestTask();
             if (t != null) tasks.add(t);
         }
+        if (isEnabled(Feature.TOWN_UPGRADES)) tasks.add(dividends.start());
+        if (isEnabled(Feature.CHUNK_SHOP)) tasks.add(chunkShop.start());
+        if (isEnabled(Feature.PLOTS)) tasks.add(plots.start());
         if (isEnabled(Feature.JOURNEYMAP)) {
             BukkitTask t = journeyMap.start();
             if (t != null) tasks.add(t);
@@ -267,7 +301,14 @@ public final class DefinitiveTowns extends JavaPlugin {
     public TownManager towns() { return towns; }
     public FoundingService founding() { return founding; }
     public TierService tiers() { return tiers; }
+    public TownUpgradeService townUpgrades() { return townUpgrades; }
+    public ChunkShopService chunkShop() { return chunkShop; }
+    public PlotService plots() { return plots; }
+    public DiplomacyService diplomacy() { return diplomacy; }
+    public DividendService dividends() { return dividends; }
     public BankService bank() { return bank; }
+    public AccountActions accounts() { return accounts; }
+    public ChatPrompts prompts() { return prompts; }
     public ClaimManager claims() { return claims; }
     public TreasuryService treasury() { return treasury; }
     public CashService cash() { return cash; }

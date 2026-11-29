@@ -54,12 +54,13 @@ public final class TierService {
                         s.getDouble("treasury-limit", 0), s.getDouble("bank-limit", 0),
                         Math.max(0, s.getInt("member-slots", 3)), Math.max(0, s.getInt("claim-radius", 1)),
                         up == null ? 0 : Math.max(0, up.getDouble("money", 0)),
-                        up == null ? 0 : Math.max(0, up.getInt("min-members", 0)), mats));
+                        up == null ? 0 : Math.max(0, up.getInt("min-members", 0)), mats,
+                        s.getBoolean("available", true)));
             }
         }
         if (!tiers.containsKey(1)) {
             plugin.getLogger().warning("tiers.yml has no tier 1; using built-in defaults for it.");
-            tiers.put(1, new Tier(1, "Village", 10000, 50000, 3, 1, 0, 0, List.of()));
+            tiers.put(1, new Tier(1, "Village", 10000, 50000, 3, 1, 0, 0, List.of(), true));
         }
         plugin.getLogger().info("Loaded " + tiers.size() + " town tiers.");
     }
@@ -125,6 +126,13 @@ public final class TierService {
         return parts == 0 ? 100 : (int) Math.floor(sum / parts * 100);
     }
 
+    /** Everything for the next tier is in: materials delivered, money in the treasury, enough residents. */
+    public boolean readyToRise(Town town, Tier next) {
+        return materialsComplete(town, next)
+                && plugin.treasury().balance(town) >= next.upgradeMoney()
+                && town.members().size() >= next.upgradeMinMembers();
+    }
+
     public boolean materialsComplete(Town town, Tier next) {
         for (MaterialRequirement r : next.upgradeMaterials()) if (town.tierDelivered(r) < r.amount()) return false;
         return true;
@@ -138,12 +146,13 @@ public final class TierService {
             return;
         }
         int need = req.amount() - town.tierDelivered(req);
-        String name = Text.pretty(req.material().name());
+        String name = req.displayName(plugin);
         if (need <= 0) {
             plugin.messages().send(p, "founding.material-done", "material", name);
             return;
         }
-        int taken = MaterialDelivery.take(p, req.material(), Math.min(need, max), onlySlot);
+        int taken = req.money() ? MaterialDelivery.takeMoney(plugin, p, Math.min(need, max))
+                : MaterialDelivery.take(p, req, Math.min(need, max), onlySlot, null);
         if (taken <= 0) {
             plugin.messages().send(p, "founding.nothing-to-deliver", "material", name);
             return;
@@ -165,7 +174,7 @@ public final class TierService {
         for (MaterialRequirement r : next.upgradeMaterials()) {
             int need = r.amount() - town.tierDelivered(r);
             if (need <= 0) continue;
-            int taken = MaterialDelivery.take(p, r.material(), need, -1);
+            int taken = r.money() ? 0 : MaterialDelivery.take(p, r, need, -1, null);
             if (taken > 0) {
                 town.addTierDelivered(r.key(), taken);
                 total += taken;
@@ -183,7 +192,7 @@ public final class TierService {
         Tier next = next(town);
         if (next == null || clicked == null || clicked.getType().isAir() || slot < 0 || slot > 35) return;
         for (MaterialRequirement r : next.upgradeMaterials()) {
-            if (MaterialDelivery.plain(clicked, r.material())) {
+            if (r.accepts(clicked)) {
                 deliver(p, town, r, Integer.MAX_VALUE, slot);
                 return;
             }
@@ -197,7 +206,9 @@ public final class TierService {
         if (!plugin.isEnabled(Feature.TOWN_TIERS)) return Result.fail("module-disabled");
         Tier next = next(town);
         if (next == null) return Result.fail("tier.max", "tier", displayName(of(town)));
+        if (!next.available()) return Result.fail("tier.not-available", "tier", displayName(next));
         if (!canUpgrade(p, town)) return Result.fail("tier.no-permission");
+        if (!plugin.townUpgrades().tierComplete(town)) return Result.fail("town-upgrades.founding-locked");
         if (!materialsComplete(town, next)) return Result.fail("tier.materials-missing");
         if (town.members().size() < next.upgradeMinMembers()) {
             return Result.fail("tier.members-missing", "members", town.members().size(), "required", next.upgradeMinMembers());
@@ -205,7 +216,7 @@ public final class TierService {
         if (plugin.treasury().balance(town) < next.upgradeMoney()) {
             return Result.fail("tier.money-missing", "amount", plugin.economy().format(next.upgradeMoney()));
         }
-        boolean claims = plugin.isEnabled(Feature.CLAIMS) && town.centerWorld() != null && next.claimRadius() > of(town).claimRadius();
+        boolean claims = plugin.isEnabled(Feature.CLAIMS) && town.centerWorld() != null && next.claimRadius() > plugin.townUpgrades().claimRadius(town);
         if (claims) {
             Result area = plugin.claims().checkTownArea(town.centerWorld(), town.centerX(), town.centerZ(), next.claimRadius(),
                     town.mayor(), town.id());

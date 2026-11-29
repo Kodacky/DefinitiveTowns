@@ -257,6 +257,7 @@ public final class ClaimManager {
     public Result setTownFlag(Player player, Town town, ClaimFlag flag, boolean value) {
         TownRole role = town.role(player.getUniqueId());
         if (!bypass(player) && (role == null || !role.canManage())) return Result.fail("town.no-permission");
+        if (!plugin.townUpgrades().settingsUnlocked(town)) return Result.fail("town-upgrades.settings-locked");
         if (plugin.configs().main().getStringList("claims.locked-flags").contains(flag.configKey())) {
             return Result.fail("claim.flag-locked", "flag", flag.configKey());
         }
@@ -269,6 +270,21 @@ public final class ClaimManager {
     public boolean townFlag(Town town, ClaimFlag flag) {
         for (Claim c : claimsOfTown(town.id())) if (c.townLand()) return c.flag(flag);
         return defaultFlags().getOrDefault(flag, false);
+    }
+
+    /** One bought chunk becomes town land (copies the town's current settings). */
+    public void addTownLand(Town town, ChunkPos pos) {
+        if (claims.containsKey(pos)) return;
+        Map<ClaimFlag, Boolean> flags = defaultFlags();
+        for (Claim c : claimsOfTown(town.id())) {
+            if (c.townLand()) {
+                flags = new EnumMap<>(c.flags());
+                break;
+            }
+        }
+        claims.put(pos, new Claim(pos, town.mayor(), town.id(), System.currentTimeMillis(), flags, true));
+        save(true);
+        plugin.journeyMap().markDirty();
     }
 
     public void remove(Claim claim) {
@@ -342,6 +358,11 @@ public final class ClaimManager {
             // town land follows town roles, not the (mayor) owner stored on the claim
             if (claim.trusted().contains(p.getUniqueId())) return true;
             TownRole role = town == null ? null : town.role(p.getUniqueId());
+            var plot = plugin.plots().at(claim.pos());
+            if (plot != null && plot.owner() != null) {
+                // a resident's plot: only the owner, and the leader / assistants
+                return plot.owner().equals(p.getUniqueId()) || (role != null && role.canManage());
+            }
             return role != null && cfg.getStringList("claims.town-land.build-roles").contains(role.name());
         }
         if (claim.isTrusted(p.getUniqueId())) return true;

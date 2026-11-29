@@ -30,7 +30,7 @@ import java.util.Locale;
 /** {@code /dt} — every player and admin command. */
 public final class DtCommand implements TabExecutor {
     private static final java.util.Set<String> PLAYER_COMMANDS = java.util.Set.of(
-            "create", "bank", "town", "t", "claim", "c", "unclaim", "upgrades", "stats", "cash", "market", "m", "quests", "q", "menu");
+            "create", "bank", "chunkwand", "plot", "town", "t", "claim", "c", "unclaim", "upgrades", "stats", "cash", "market", "m", "quests", "q", "menu");
     private final DefinitiveTowns plugin;
 
     public DtCommand(DefinitiveTowns plugin) {
@@ -73,6 +73,31 @@ public final class DtCommand implements TabExecutor {
                 switch (sub) {
                     case "create" -> create(p, rest);
                     case "bank" -> bank(p, rest);
+                    case "plot" -> {
+                        String act = rest.length > 0 ? rest[0].toLowerCase(Locale.ROOT) : "info";
+                        switch (act) {
+                            case "sell" -> {
+                                if (rest.length < 2) { usage(p, "plot sell <price> [size]"); return true; }
+                                int size = 1;
+                                if (rest.length > 2) {
+                                    try { size = Integer.parseInt(rest[2]); } catch (NumberFormatException ex) { size = -1; }
+                                }
+                                plugin.plots().sell(p, parseAmount(rest[1]), size).send(p);
+                            }
+                            case "unsell" -> plugin.plots().unsell(p).send(p);
+                            case "buy" -> plugin.plots().buy(p).send(p);
+                            case "info" -> plugin.plots().info(p).send(p);
+                            default -> usage(p, "plot <info|buy|sell <price> [size]|unsell>");
+                        }
+                    }
+                    case "chunkwand" -> {
+                        String act = rest.length > 0 ? rest[0].toLowerCase(Locale.ROOT) : "";
+                        switch (act) {
+                            case "buy" -> plugin.chunkShop().buy(p).send(p);
+                            case "clear" -> plugin.chunkShop().clear(p).send(p);
+                            default -> plugin.chunkShop().giveWand(p).send(p);
+                        }
+                    }
                     case "town", "t" -> town(p, rest);
                     case "claim", "c" -> claim(p, rest);
                     case "unclaim" -> plugin.claims().unclaim(p, plugin.claims().at(p.getLocation())).send(p);
@@ -115,7 +140,8 @@ public final class DtCommand implements TabExecutor {
     private void bank(Player p, String[] a) {
         if (!perm(p, "definitivetowns.bank")) return;
         if (a.length == 0) { Menus.bank(p); return; }
-        if (a.length < 2) { usage(p, "bank [deposit|withdraw <amount>]"); return; }
+        if (a[0].equalsIgnoreCase("collect")) { plugin.dividends().collect(p).send(p); return; }
+        if (a.length < 2) { usage(p, "bank [deposit|withdraw <amount>|collect]"); return; }
         double amount = parseAmount(a[1]);
         switch (a[0].toLowerCase(Locale.ROOT)) {
             case "deposit" -> plugin.bank().deposit(p, amount).send(p);
@@ -161,6 +187,32 @@ public final class DtCommand implements TabExecutor {
                 if (a.length < 2) { usage(p, "town join <town>"); return; }
                 r = plugin.towns().join(p, a[1]);
             }
+            case "relation", "relations" -> {
+                String use = "town relation <town> <truce|trade|war|neutral> | accept <town> | decline <town> | list";
+                if (a.length < 2 || a[1].equalsIgnoreCase("list")) {
+                    Town own = plugin.towns().townOf(p.getUniqueId());
+                    if (own == null) { plugin.messages().send(p, "town.not-in-town"); return; }
+                    List<String> lines = plugin.diplomacy().describe(own);
+                    plugin.messages().send(p, lines.isEmpty() ? "diplomacy.list-empty" : "diplomacy.list-header", "town", own.name());
+                    lines.forEach(p::sendMessage);
+                    return;
+                }
+                if (a[1].equalsIgnoreCase("accept") || a[1].equalsIgnoreCase("decline")) {
+                    if (a.length < 3) { usage(p, use); return; }
+                    r = plugin.diplomacy().answer(p, a[2], a[1].equalsIgnoreCase("accept"));
+                } else {
+                    if (a.length < 3) { usage(p, use); return; }
+                    com.definitivetowns.town.DiplomacyService.Relation rel;
+                    try {
+                        rel = com.definitivetowns.town.DiplomacyService.Relation.valueOf(a[2].toUpperCase(Locale.ROOT));
+                    } catch (IllegalArgumentException ex) { usage(p, use); return; }
+                    r = plugin.diplomacy().propose(p, a[1], rel);
+                }
+            }
+            case "decline" -> {
+                if (a.length < 2) { usage(p, "town decline <town>"); return; }
+                r = plugin.towns().decline(p, a[1]);
+            }
             case "leave" -> r = plugin.towns().leave(p);
             case "kick" -> {
                 if (a.length < 2) { usage(p, "town kick <player>"); return; }
@@ -196,7 +248,7 @@ public final class DtCommand implements TabExecutor {
                 return;
             }
             case "bank", "treasury" -> { Menus.treasury(p); return; }
-            case "upgrade", "tier" -> { Menus.tierUpgrade(p); return; }
+            case "upgrade", "tier" -> { Menus.townFounding(p); return; }
             case "members" -> { Menus.members(p); return; }
             case "settings" -> { Menus.townSettings(p); return; }
             default -> { usage(p, "town <create|disband|invite|join|leave|kick|promote|demote|transfer|deposit|withdraw|info|list|bank|upgrade|members|settings>"); return; }
@@ -443,16 +495,18 @@ public final class DtCommand implements TabExecutor {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         List<String> options = new ArrayList<>();
         if (args.length == 1) {
-            options.addAll(List.of("help", "create", "bank", "menu", "town", "claim", "unclaim", "upgrades", "stats", "cash", "market", "quests", "version", "mods"));
+            options.addAll(List.of("help", "create", "bank", "chunkwand", "plot", "menu", "town", "claim", "unclaim", "upgrades", "stats", "cash", "market", "quests", "version", "mods"));
             if (sender.hasPermission("definitivetowns.admin")) options.addAll(List.of("reload", "item", "admin", "npc"));
         } else if (args.length == 2) {
             switch (args[0].toLowerCase(Locale.ROOT)) {
-                case "town", "t" -> options.addAll(List.of("create", "disband", "invite", "join", "leave", "kick", "promote", "demote",
+                case "town", "t" -> options.addAll(List.of("create", "disband", "invite", "join", "decline", "relation", "leave", "kick", "promote", "demote",
                         "transfer", "deposit", "withdraw", "info", "list", "bank", "upgrade", "members", "settings"));
                 case "claim", "c" -> options.addAll(List.of("menu", "remove", "trust", "untrust", "flag", "list"));
                 case "stats" -> options.add("add");
                 case "create" -> options.add("cancel");
-                case "bank" -> options.addAll(List.of("deposit", "withdraw"));
+                case "bank" -> options.addAll(List.of("deposit", "withdraw", "collect"));
+                case "chunkwand" -> options.addAll(List.of("buy", "clear"));
+                case "plot" -> options.addAll(List.of("info", "buy", "sell", "unsell"));
                 case "cash" -> options.addAll(List.of("withdraw", "deposit", "townwithdraw", "towndeposit"));
                 case "market", "m" -> options.addAll(List.of("open", "addchest", "removechest", "price", "unprice", "offers"));
                 case "item" -> options.addAll(List.of("list", "give"));

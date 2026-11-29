@@ -53,10 +53,10 @@ public final class CashService {
 
     public ItemStack createNote(double amount, String issuer) {
         var cfg = plugin.configs().main();
-        String formatted = plugin.economy().format(amount);
+        String formatted = billAmount(amount);
         ItemStack item = new ItemBuilder(plugin.compat().material(cfg.getString("cash.material", "PAPER"), Material.PAPER))
-                .name(Text.replace(cfg.getString("cash.name", "&a%amount% &7Town Cash"), "amount", formatted))
-                .lore(Text.replace(cfg.getStringList("cash.lore"), "amount", formatted, "issuer", issuer))
+                .name(plugin.messages().get("cash.bill-name", "amount", formatted, "issuer", issuer))
+                .lore(plugin.messages().list("cash.bill-lore", "amount", formatted, "issuer", issuer))
                 .modelData(cfg.getInt("cash.custom-model-data", 0))
                 .glow(cfg.getBoolean("cash.glow", true))
                 .flags(ItemFlag.HIDE_ATTRIBUTES)
@@ -70,6 +70,14 @@ public final class CashService {
         issued.put(serial, amount);
         save(true);
         return item;
+    }
+
+    /** "$1,000" for whole amounts, "$12.50" otherwise (the "$x Bill" name). */
+    public String billAmount(double amount) {
+        String symbol = plugin.configs().main().getString("economy.currency-symbol", "$");
+        java.text.DecimalFormat f = new java.text.DecimalFormat(amount == Math.rint(amount) ? "#,##0" : "#,##0.00",
+                java.text.DecimalFormatSymbols.getInstance(java.util.Locale.US));
+        return symbol + f.format(amount);
     }
 
     public boolean isCash(ItemStack item) {
@@ -87,7 +95,7 @@ public final class CashService {
         return item.getItemMeta().getPersistentDataContainer().get(plugin.keys().cashSerial, PersistentDataType.STRING);
     }
 
-    private Result checkAmount(double amount) {
+    public Result checkAmount(double amount) {
         var cfg = plugin.configs().main();
         double min = cfg.getDouble("cash.min-amount", 1);
         double max = cfg.getDouble("cash.max-amount", 100000);
@@ -97,7 +105,7 @@ public final class CashService {
         return null;
     }
 
-    private void give(Player p, ItemStack item) {
+    public void give(Player p, ItemStack item) {
         p.getInventory().addItem(item).values().forEach(left -> p.getWorld().dropItemNaturally(p.getLocation(), left));
     }
 

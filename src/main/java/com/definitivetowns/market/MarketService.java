@@ -311,12 +311,34 @@ public final class MarketService {
         return list;
     }
 
-    /** Aggregated listing of everything currently in stock, cheapest first per item. */
+    /**
+     * Can this viewer see / buy this seller's wares? A resident sees their own settlement's market, plus the
+     * markets of settlements it has a direct truce or trade agreement with (both need the "Politics" upgrade;
+     * a partner's partners are not included). Players without a settlement only see others without one.
+     * market.yml cross-town-requires-politics: false turns this off (everyone sees everything).
+     */
+    public boolean visible(UUID viewer, UUID seller) {
+        if (viewer == null || !plugin.isEnabled(Feature.TOWN_UPGRADES) || !cfg().getBoolean("cross-town-requires-politics", true)) return true;
+        Town own = plugin.towns().townOf(viewer);
+        Town other = plugin.towns().townOf(seller);
+        if (own == null || other == null) return own == other;
+        if (own.id().equals(other.id())) return true;
+        return plugin.diplomacy().marketPartners(own, other);
+    }
+
+    /** Everything in stock (no visibility rules). */
     public List<MarketEntry> listings() {
+        return listings(null);
+    }
+
+    /** Aggregated listing of everything in stock that the viewer may see, cheapest first per item. */
+    public List<MarketEntry> listings(UUID viewer) {
         for (MarketChest mc : new ArrayList<>(chests.values())) refreshChest(mc);
         Map<String, List<MarketOffer>> byKey = new LinkedHashMap<>();
         for (Map<String, MarketOffer> m : offers.values()) {
-            for (MarketOffer o : m.values()) byKey.computeIfAbsent(o.itemKey(), k -> new ArrayList<>()).add(o);
+            for (MarketOffer o : m.values()) {
+                if (visible(viewer, o.seller())) byKey.computeIfAbsent(o.itemKey(), k -> new ArrayList<>()).add(o);
+            }
         }
         boolean showEmpty = cfg().getBoolean("show-out-of-stock", false);
         List<MarketEntry> out = new ArrayList<>();
@@ -362,6 +384,7 @@ public final class MarketService {
         for (MarketOffer o : offersFor(itemKey)) {
             if (need <= 0) break;
             if (o.seller().equals(buyer.getUniqueId()) && !cfg().getBoolean("allow-self-buy", false)) continue;
+            if (!visible(buyer.getUniqueId(), o.seller())) continue; // other settlements' wares need Politics
             refreshSeller(o.seller());
             int q = Math.min(need, stock(o.seller(), itemKey));
             if (q <= 0) continue;

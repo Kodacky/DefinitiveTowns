@@ -31,7 +31,8 @@ upgrades:
     max-level: 3
     costs: [1000, 2500, 5000]
     description:
-      - "&7More personal claims for every resident."
+      - "&7Surveyors chart new ground: every"
+      - "&7resident may claim more land."
     effects-per-level:
       personal-claim-limit: 2
 
@@ -45,7 +46,7 @@ upgrades:
     requires:
       land_1: 3
     description:
-      - "&7Even more claims."
+      - "&7The maps grow wider still."
     effects-per-level:
       personal-claim-limit: 3
 
@@ -59,7 +60,8 @@ upgrades:
     requires:
       land_1: 1
     description:
-      - "&7Room for more residents."
+      - "&7New cottages rise along the road,"
+      - "&7with room for more residents."
     effects-per-level:
       member-limit: 5
 
@@ -70,7 +72,8 @@ upgrades:
     max-level: 3
     costs: [2000, 4000, 8000]
     description:
-      - "&7Residents can add more market chests."
+      - "&7Caravans arrive: residents may stock"
+      - "&7more market containers."
     effects-per-level:
       market-chest-limit: 2
 
@@ -84,7 +87,8 @@ upgrades:
     requires:
       commerce_1: 2
     description:
-      - "&7Lower market tax for residents."
+      - "&7The guild masters lower the market"
+      - "&7tax for your residents."
     effects-per-level:
       market-tax-reduction: 1.0
 
@@ -97,6 +101,7 @@ upgrades:
     requires:
       commerce_1: 1
     description:
-      - "&7The treasury earns interest."
+      - "&7Money lenders put the treasury"
+      - "&7to work - it earns interest."
     effects-per-level:
       treasury-interest: 0.5

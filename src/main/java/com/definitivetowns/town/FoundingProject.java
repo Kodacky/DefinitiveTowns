@@ -18,6 +18,9 @@ public final class FoundingProject {
     private int chunkX;
     private int chunkZ;
     private final Map<String, Integer> delivered = new LinkedHashMap<>();
+    /** Exactly what was handed in, for refunds: material name -> count, and money. */
+    private final Map<String, Integer> refundItems = new LinkedHashMap<>();
+    private double refundMoney;
 
     public FoundingProject(UUID owner, String townName, long createdAt) {
         this.owner = owner;
@@ -51,6 +54,13 @@ public final class FoundingProject {
     public void addDelivered(String key, int amount) {
         delivered.merge(key, amount, Integer::sum);
     }
+
+    public Map<String, Integer> refundItems() {
+        return refundItems;
+    }
+
+    public double refundMoney() { return refundMoney; }
+    public void addRefundMoney(double amount) { refundMoney += amount; }
 
     public Map<String, Integer> deliveredMap() {
         return Collections.unmodifiableMap(delivered);

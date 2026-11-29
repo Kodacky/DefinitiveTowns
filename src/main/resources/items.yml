@@ -21,7 +21,8 @@ items:
     material: IRON_SWORD
     name: "&6Bronze Sword"
     lore:
-      - "&7A sturdy blade forged by town smiths."
+      - "&7Forged in the village smithy and"
+      - "&7tempered in the blood of wolves."
     custom-model-data: 1001
     required-level: 5
     attributes:
@@ -36,7 +37,8 @@ items:
     material: LEATHER_BOOTS
     name: "&aRanger's Boots"
     lore:
-      - "&7Light boots for long journeys."
+      - "&7Worn soft by a thousand miles of"
+      - "&7forest trail. Your feet barely touch the ground."
     custom-model-data: 1002
     required-level: 3
     attributes:
@@ -49,6 +51,9 @@ items:
     category: ARMOR
     material: GOLDEN_HELMET
     name: "&bSage's Circlet"
+    lore:
+      - "&7Its owner heard the whispers of the"
+      - "&7arcane long before casting a spell."
     custom-model-data: 1003
     required-level: 10
     attributes:
@@ -63,7 +68,8 @@ items:
     material: IRON_PICKAXE
     name: "&eProspector's Pickaxe"
     lore:
-      - "&7Mines a little faster."
+      - "&7Old Garrick swore it could smell"
+      - "&7iron through solid stone."
     custom-model-data: 1004
     enchantments:
       efficiency: 3

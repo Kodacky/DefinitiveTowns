@@ -43,6 +43,8 @@ public final class MobListener implements Listener {
         Player killer = e.getEntity().getKiller();
         if (level <= 0 || killer == null) return;
         double money = plugin.mobs().moneyReward(level);
+        com.definitivetowns.town.Town town = plugin.towns().townOf(killer.getUniqueId());
+        if (town != null) money *= 1 + plugin.townUpgrades().effect(town, "bounty-bonus", 0) / 100.0; // Better Bounties
         if (money > 0 && plugin.economy().deposit(killer, money)) {
             plugin.messages().send(killer, "mobs.money-reward", "amount", plugin.economy().format(money), "level", level);
         }

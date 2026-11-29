@@ -67,6 +67,9 @@ public final class FoundingService {
                     if (s.getString("npc") != null) p.place(s.getString("npc"), s.getString("world"), s.getInt("x"), s.getInt("z"));
                     ConfigurationSection d = s.getConfigurationSection("delivered");
                     if (d != null) for (String m : d.getKeys(false)) p.addDelivered(m, d.getInt(m));
+                    ConfigurationSection ri = s.getConfigurationSection("refund.items");
+                    if (ri != null) for (String m : ri.getKeys(false)) p.refundItems().put(m, ri.getInt(m));
+                    p.addRefundMoney(s.getDouble("refund.money"));
                     projects.put(owner, p);
                 } catch (IllegalArgumentException e) {
                     plugin.getLogger().warning("Skipping corrupt town founding " + key + ": " + e.getMessage());
@@ -90,6 +93,8 @@ public final class FoundingService {
                 c.set(k + "z", p.chunkZ());
             }
             for (Map.Entry<String, Integer> e : p.deliveredMap().entrySet()) c.set(k + "delivered." + e.getKey(), e.getValue());
+            for (Map.Entry<String, Integer> e : p.refundItems().entrySet()) c.set(k + "refund.items." + e.getKey(), e.getValue());
+            if (p.refundMoney() > 0) c.set(k + "refund.money", p.refundMoney());
         }
         file.save(async);
     }
@@ -97,7 +102,13 @@ public final class FoundingService {
     // ------------------------------------------------------------------ lookups
 
     public List<MaterialRequirement> requirements() {
-        return MaterialRequirement.parse(plugin, cfg().getMapList("requirements"), MaterialDelivery.MAX_ROWS, "town-founding.requirements");
+        return MaterialRequirement.parse(plugin, cfg().getMapList("village-requirements"), rows().size(), "town-founding.village-requirements");
+    }
+
+    /** GUI rows (1-4 by default) that show one requirement each (config town-founding.menu.rows). */
+    public List<Integer> rows() {
+        List<Integer> rows = cfg().getIntegerList("menu.rows");
+        return rows.isEmpty() ? List.of(1, 2, 3, 4) : rows;
     }
 
     /** Chunks claimed around the Town Manager in every direction: the first tier's claim radius (1 = 3x3). */
@@ -319,6 +330,8 @@ public final class FoundingService {
         Town town = plugin.towns().byManagerNpc(npc.id());
         if (town == null) {
             plugin.messages().send(player, "founding.manager-unlinked");
+        } else if (town.isMember(player.getUniqueId()) && plugin.plots().landless(player.getUniqueId(), town)) {
+            plugin.messages().send(player, "plot.npc-needs-land", "days", plugin.plots().daysLeft(player.getUniqueId(), town));
         } else if (town.isMember(player.getUniqueId())) {
             Menus.town(player);
         } else {
@@ -327,62 +340,61 @@ public final class FoundingService {
     }
 
     /**
-     * Moves up to {@code max} of a required material from the player's storage slots into the project.
-     * {@code onlySlot} >= 0 limits it to that one inventory slot. Sends the outcome and founds the town
-     * once everything is in.
+     * Deposits up to {@code max} of a requirement: items from the storage slots ({@code onlySlot} >= 0 limits it
+     * to that slot) or money from the wallet. Once everything is in, the GUI's finish button turns green.
      */
     public void deliver(Player player, FoundingProject p, MaterialRequirement req, int max, int onlySlot) {
         if (!p.owner().equals(player.getUniqueId())) {
             plugin.messages().send(player, "founding.owner-only");
             return;
         }
+        String name = req.displayName(plugin);
         int need = req.amount() - p.delivered(req);
         if (need <= 0) {
-            plugin.messages().send(player, "founding.material-done", "material", Text.pretty(req.material().name()));
+            plugin.messages().send(player, "founding.material-done", "material", name);
             return;
         }
-        int taken = MaterialDelivery.take(player, req.material(), Math.min(need, max), onlySlot);
-        if (taken <= 0) {
-            plugin.messages().send(player, "founding.nothing-to-deliver", "material", Text.pretty(req.material().name()));
-            return;
+        int taken;
+        if (req.money()) {
+            if (!plugin.economy().available()) {
+                plugin.messages().send(player, "economy-unavailable");
+                return;
+            }
+            taken = MaterialDelivery.takeMoney(plugin, player, Math.min(need, max));
+            if (taken <= 0) {
+                plugin.messages().send(player, "founding.no-money", "amount", plugin.economy().format(Math.min(need, max)));
+                return;
+            }
+            p.addRefundMoney(taken);
+        } else {
+            taken = MaterialDelivery.take(player, req, Math.min(need, max), onlySlot, p.refundItems());
+            if (taken <= 0) {
+                plugin.messages().send(player, "founding.nothing-to-deliver", "material", name);
+                return;
+            }
         }
         p.addDelivered(req.key(), taken);
         save(true);
-        plugin.messages().send(player, "founding.delivered", "amount", taken, "material", Text.pretty(req.material().name()),
-                "delivered", p.delivered(req), "required", req.amount());
-        if (complete(p)) tryFound(player, p);
+        if (req.money()) {
+            plugin.messages().send(player, "founding.paid", "amount", plugin.economy().format(taken),
+                    "delivered", plugin.economy().format(p.delivered(req)), "required", plugin.economy().format(req.amount()));
+        } else {
+            plugin.messages().send(player, "founding.delivered", "amount", taken, "material", name,
+                    "delivered", p.delivered(req), "required", req.amount());
+        }
+        if (complete(p)) plugin.messages().send(player, "founding.ready", "town", p.townName());
     }
 
-    /** Delivers everything the player carries that the project still needs. */
-    public void deliverAll(Player player, FoundingProject p) {
-        if (!p.owner().equals(player.getUniqueId())) {
-            plugin.messages().send(player, "founding.owner-only");
-            return;
-        }
-        int total = 0;
-        for (MaterialRequirement req : requirements()) {
-            int need = req.amount() - p.delivered(req);
-            if (need <= 0) continue;
-            int taken = MaterialDelivery.take(player, req.material(), need, -1);
-            if (taken > 0) {
-                p.addDelivered(req.key(), taken);
-                total += taken;
-            }
-        }
-        if (total == 0) {
-            plugin.messages().send(player, "founding.nothing-at-all");
-            return;
-        }
-        save(true);
-        plugin.messages().send(player, "founding.delivered-all", "amount", total, "percent", percent(p));
-        if (complete(p)) tryFound(player, p);
+    /** Left click on a hopper: everything. Right click: one batch (64 items / $1000, config town-founding.right-click). */
+    public int batch(MaterialRequirement req) {
+        return req.money() ? Math.max(1, cfg().getInt("right-click.money", 1000)) : Math.max(1, cfg().getInt("right-click.items", 64));
     }
 
     /** Clicking a stack in the own inventory while the founding GUI is open delivers that stack. */
     public void deliverSlot(Player player, FoundingProject p, int slot, ItemStack clicked) {
         if (clicked == null || clicked.getType().isAir() || slot < 0 || slot > 35) return;
         for (MaterialRequirement req : requirements()) {
-            if (MaterialDelivery.plain(clicked, req.material())) {
+            if (req.accepts(clicked)) {
                 deliver(player, p, req, Integer.MAX_VALUE, slot);
                 return;
             }
@@ -401,14 +413,14 @@ public final class FoundingService {
             Result area = plugin.claims().checkTownArea(p.world(), p.chunkX(), p.chunkZ(), radius(), player.getUniqueId(), null);
             if (!area.success()) {
                 area.send(player);
-                plugin.messages().send(player, "founding.found-failed");
+                plugin.messages().send(player, "founding.found-retry");
                 return;
             }
         }
         Result created = plugin.towns().create(player, p.townName());
         created.send(player);
         if (!created.success()) {
-            plugin.messages().send(player, "founding.found-failed");
+            plugin.messages().send(player, "founding.found-retry");
             return;
         }
         Town town = plugin.towns().townOf(player.getUniqueId());
@@ -430,8 +442,9 @@ public final class FoundingService {
         if (p == null) return Result.fail("founding.none");
         if (p.npcId() != null) plugin.npcs().remove(p.npcId());
         double percent = Math.max(0, Math.min(100, cfg().getDouble("cancel-refund-percent", 100))) / 100.0;
+        Map<String, Integer> items = p.refundItems().isEmpty() && p.refundMoney() <= 0 ? p.deliveredMap() : p.refundItems();
         int refunded = 0;
-        for (Map.Entry<String, Integer> e : p.deliveredMap().entrySet()) {
+        for (Map.Entry<String, Integer> e : items.entrySet()) {
             Material m = Material.matchMaterial(e.getKey());
             int amount = (int) Math.floor(e.getValue() * percent);
             if (m == null || amount <= 0) continue;
@@ -443,6 +456,11 @@ public final class FoundingService {
                     player.getWorld().dropItemNaturally(player.getLocation(), left);
                 }
             }
+        }
+        double money = p.refundMoney() * percent;
+        if (money > 0) {
+            plugin.economy().deposit(player, money);
+            plugin.messages().send(player, "founding.cancel-money", "amount", plugin.economy().format(money));
         }
         save(true);
         return Result.ok("founding.cancelled", "town", p.townName(), "amount", refunded);

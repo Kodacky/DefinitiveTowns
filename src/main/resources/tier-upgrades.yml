@@ -1,0 +1,46 @@
+# ============================================================================
+#  Settlement upgrades per tier (Village Upgrades GUI = hopper minecart in the Village Management Menu).
+#  Each upgrade is bought once. ALL upgrades of a tier must be owned before the town can found the next
+#  tier (anvil "Town Founding"). Names / descriptions: messages.yml town-upgrades.<id>.
+#  The GUI shows them in order: upgrades-menu.slots in config.yml (top left to bottom right).
+#
+#  effects (the highest value of all owned upgrades counts, never lower than the tier's own value):
+#    claim-radius       town core around the Town Manager: 2 = 5x5, 4 = 9x9, 5 = 11x11 chunks
+#    bank-limit         personal account limit
+#    treasury-limit     town treasury limit
+#    unlock-settings    1 = the protection settings (griefing, fire spread...) can be changed
+#    dividend-percent   daily dividend for the town leader: percent of the town treasury, collected from chat
+#    savings-dividend-percent  daily dividend for every member: percent of their own personal account
+#    unlock-npcs        1 = the NPC's menu (piglin head) opens
+#    real-estate        1 = plots can be sold; max-plot-size = biggest plot side in chunks
+#    bounty-bonus       percent more money for killing mobs
+#    max-members        members a settlement may hold (leader included)
+#    politics           1 = agreements with other settlements (war / truce / trade); truce and trade partners
+#                       see each other's market wares (direct partners only)
+#    buy-chunks         1 = /dt chunkwand: buy single chunks around the town (prices: config.yml chunk-shop)
+#  requires: upgrades that must be owned first (the Village upgrades must be bought in order 1 to 6).
+# ============================================================================
+
+# Who pays: TREASURY, WALLET (the buyer) or TREASURY_THEN_WALLET (treasury pays what it holds, the buyer
+# the rest - needed because some prices are higher than a Village treasury can hold).
+pay-from: TREASURY_THEN_WALLET
+# Town roles that may buy upgrades.
+purchase-roles: [MAYOR, ASSISTANT]
+
+tiers:
+  1:  # Village
+    - {id: expand_land, price: 5000, effects: {claim-radius: 2}}
+    - {id: above_the_limits, price: 10000, requires: [expand_land], effects: {bank-limit: 100000, treasury-limit: 25000}}
+    - {id: unlock_safety, price: 10000, requires: [above_the_limits], effects: {unlock-settings: 1}}
+    - {id: big_village, price: 15000, requires: [unlock_safety], effects: {claim-radius: 4}}
+    - {id: printing_money, price: 15000, requires: [big_village], effects: {dividend-percent: 5}}
+    - {id: final_expansion, price: 25000, requires: [printing_money], effects: {claim-radius: 5}}
+  2:  # Town (bought in order 1 to 8)
+    - {id: hall_of_townsfolk, price: 25000, effects: {unlock-npcs: 1}}
+    - {id: real_estate, price: 25000, requires: [hall_of_townsfolk], effects: {real-estate: 1, max-plot-size: 3}}
+    - {id: need_more_terrain, price: 30000, requires: [real_estate], effects: {claim-radius: 7}}
+    - {id: politics, price: 35000, requires: [need_more_terrain], effects: {politics: 1}}
+    - {id: personal_investment, price: 50000, requires: [politics], effects: {savings-dividend-percent: 1}}
+    - {id: better_bounties, price: 75000, requires: [personal_investment], effects: {bounty-bonus: 25}}
+    - {id: looks_crowded, price: 50000, requires: [better_bounties], effects: {max-members: 15}}
+    - {id: unlimited_chunks, price: 100000, requires: [looks_crowded], effects: {buy-chunks: 1}}

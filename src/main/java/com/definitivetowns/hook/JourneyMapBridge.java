@@ -120,6 +120,7 @@ public final class JourneyMapBridge implements Listener {
      */
     Relation relationTo(Town own, Town other) {
         if (own != null && own.id().equals(other.id())) return Relation.OWN;
+        if (plugin.diplomacy().relation(own, other) == com.definitivetowns.town.DiplomacyService.Relation.WAR) return Relation.ENEMY;
         return Relation.OTHER;
     }
 

@@ -5,6 +5,7 @@ import com.definitivetowns.Feature;
 import com.definitivetowns.claim.Claim;
 import com.definitivetowns.claim.ClaimFlag;
 import com.definitivetowns.config.Messages;
+import com.definitivetowns.economy.AccountActions;
 import com.definitivetowns.market.MarketEntry;
 import com.definitivetowns.market.MarketOffer;
 import com.definitivetowns.player.PlayerProfile;
@@ -69,6 +70,16 @@ public final class Menus {
 
     // ------------------------------------------------------------------ town (Town Manager menu)
 
+    /**
+     * Accent pane of a menu for the viewer's settlement tier: {@code <base>accent-tier-<n>} when config.yml has
+     * it (e.g. orange for Towns), else {@code <base>accent}. The slots always come from {@code <base>accent.slots}.
+     */
+    private static ItemStack accentPane(String base, Town town) {
+        String tiered = base + "accent-tier-" + (town == null ? 1 : town.tier());
+        String path = plugin().configs().main().isConfigurationSection(tiered) ? tiered : base + "accent";
+        return cfgIcon(path, Material.BLUE_STAINED_GLASS_PANE).name(" ").build();
+    }
+
     /** Icon whose slot / material / custom model data come from config.yml {@code <path>}. */
     private static ItemBuilder cfgIcon(String path, Material fallback) {
         var cfg = plugin().configs().main();
@@ -100,9 +111,11 @@ public final class Menus {
     }
 
     /**
-     * The Town Manager menu (also {@code /dt menu}). Layout from config.yml {@code town-menu}: town
-     * information sign, the viewer's head with level and stats, personal bank, town treasury,
-     * tier upgrade, members and settings.
+     * Village Management Menu (design 2026-11-29; Town Manager after founding, also {@code /dt menu}).
+     * Layout in config.yml {@code village-menu}: nether-star corners, blue accent panes, black panes on
+     * every other empty slot, the welcome sign (4), the lectern with the village information (22), and the
+     * buttons: player head = invitations (28), hopper minecart = village upgrades (30), gold ingot =
+     * treasury (32), anvil (34).
      */
     public static void town(Player p) {
         if (!guard(p, Feature.TOWNS)) return;
@@ -114,246 +127,616 @@ public final class Menus {
             gui.fill(GuiItems.filler()).open(p);
             return;
         }
-        String base = "town-menu.";
+        // tier 1 = Village layout and texts, tier 2+ = Town (orange) when config.yml has town-main-menu
+        boolean townTier = town.tier() >= 2 && plugin().configs().main().isConfigurationSection("town-main-menu");
+        String base = townTier ? "town-main-menu." : "village-menu.";
+        String mt = townTier ? "gui.town-main-menu." : "gui.village-menu.";
+        var cfg = plugin().configs().main();
         var tiers = plugin().tiers();
         Tier tier = tiers.of(town);
-        Tier next = tiers.next(town);
         double limit = plugin().treasury().limit(town);
-        Gui gui = new Gui(msg().get("gui.town.title", "town", town.name()));
+        Gui gui = new Gui(msg().get(mt + "title", "town", town.name()));
 
-        ItemStack accent = cfgIcon(base + "accent", Material.ORANGE_STAINED_GLASS_PANE).name(" ").build();
-        for (int slot : plugin().configs().main().getIntegerList(base + "accent.slots")) gui.set(slot, accent);
+        ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "corner.slots")) gui.set(slot, corner);
+        ItemStack accent = cfgIcon(base + "accent", Material.BLUE_STAINED_GLASS_PANE).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
 
-        // town information (not clickable)
-        String progress = next == null ? msg().get("gui.town.progress-max")
-                : msg().get("gui.town.progress", "percent", tiers.percent(town), "next", tiers.displayName(next));
-        gui.set(cfgSlot(base + "info", 4), cfgIcon(base + "info", Material.OAK_HANGING_SIGN)
-                .name(msg().get("gui.town.info-name", "town", town.name()))
-                // own key (not the pre-0.2.0 "info-lore"): servers keep their old messages.yml, and the old text
-                // used other placeholders; the old names are still filled in for customised copies
-                .lore(msg().list("gui.town.sign-lore",
+        // welcome sign (not clickable)
+        gui.set(cfgSlot(base + "sign", 4), cfgIcon(base + "sign", Material.OAK_HANGING_SIGN)
+                .name(msg().get(mt + "sign-name", "town", town.name()))
+                .lore(msg().list(mt + "sign-lore", "town", town.name())).build());
+
+        // lectern: village information
+        int townLand = 0;
+        for (Claim c : plugin().claims().claimsOfTown(town.id())) if (c.townLand()) townLand++;
+        int side = plugin().townUpgrades().claimRadius(town) * 2 + 1;
+        gui.set(cfgSlot(base + "info", 22), cfgIcon(base + "info", Material.LECTERN)
+                .name(msg().get(mt + "info-name", "town", town.name()))
+                .lore(msg().list(mt + "info-lore",
                         "town", town.name(),
                         "tier", tiers.displayName(tier),
-                        "balance", money(plugin().treasury().balance(town)),
-                        "treasury_limit", Tier.unlimited(limit) ? msg().get("gui.unlimited") : money(limit),
-                        "progress", progress,
                         "leader", name(town.mayor()),
-                        "mayor", name(town.mayor()),
-                        "role", Text.pretty(town.role(p.getUniqueId()).name()),
                         "members", town.members().size(),
                         "member_limit", plugin().towns().memberLimit(town),
-                        "limit", plugin().towns().memberLimit(town),
-                        "claims", plugin().claims().claimsOfTown(town.id()).size()))
-                .build());
+                        "balance", money(plugin().treasury().balance(town)),
+                        "treasury_limit", Tier.unlimited(limit) ? msg().get("gui.unlimited") : money(limit),
+                        "claims", townLand,
+                        "claim_limit", side * side))
+                .build(), e -> townSettings(p));
 
-        // the viewer: level and character stats (not clickable)
-        PlayerProfile prof = plugin().profiles().get(p);
-        var st = plugin().stats();
-        gui.set(cfgSlot(base + "player", 13), head(p, msg().get("gui.town.player-name", "player", p.getName()),
-                msg().list("gui.town.player-lore",
-                        "level", prof.level(),
-                        "xp", Text.num(Math.floor(prof.xp())),
-                        "needed", Text.num(Math.ceil(plugin().levels().xpRequired(prof.level()))),
-                        "points", prof.unspentPoints(),
-                        "strength", st.effective(p, Stat.STRENGTH),
-                        "intelligence", st.effective(p, Stat.INTELLIGENCE),
-                        "agility", st.effective(p, Stat.AGILITY),
-                        "health_regen", st.effective(p, Stat.HEALTH_REGEN),
-                        "mana_regen", st.effective(p, Stat.MANA_REGEN))));
-
-        if (plugin().isEnabled(Feature.PERSONAL_BANK)) {
-            gui.set(cfgSlot(base + "bank", 20), cfgIcon(base + "bank", Material.CHEST).name(msg().get("gui.town.bank-name"))
-                    .lore(msg().list("gui.town.bank-lore", "balance", money(plugin().bank().balance(p)),
-                            "limit", money(Math.max(0, plugin().bank().limit(p))))).build(), e -> bank(p));
-        }
-        if (plugin().isEnabled(Feature.TREASURY)) {
-            gui.set(cfgSlot(base + "treasury", 29), cfgIcon(base + "treasury", Material.ENDER_CHEST).name(msg().get("gui.town.treasury-name"))
-                    .lore(msg().list("gui.town.treasury-lore", "balance", money(plugin().treasury().balance(town)),
-                            "limit", Tier.unlimited(limit) ? msg().get("gui.unlimited") : money(limit))).build(), e -> treasury(p));
-        }
+        // player head: invitations
+        gui.set(cfgSlot(base + "invite", 28), head(p, msg().get(mt + "invite-name"),
+                msg().list(mt + "invite-lore", "members", town.members().size(),
+                        "member_limit", plugin().towns().memberLimit(town))), e -> members(p));
+        // hopper minecart: village upgrades
         if (plugin().isEnabled(Feature.TOWN_TIERS)) {
-            gui.set(cfgSlot(base + "upgrade", 40), cfgIcon(base + "upgrade", Material.EXPERIENCE_BOTTLE).name(msg().get("gui.town.upgrade-name"))
-                    .lore(msg().list("gui.town.upgrade-lore", "tier", tiers.displayName(tier), "progress", progress)).build(),
-                    e -> tierUpgrade(p));
+            Tier next = tiers.next(town);
+            String progress = next == null ? msg().get("gui.town.progress-max")
+                    : msg().get("gui.town.progress", "percent", tiers.percent(town), "next", tiers.displayName(next));
+            var ups = plugin().townUpgrades();
+            long owned = ups.ofTier(town.tier()).stream().filter(u -> ups.owned(town, u)).count();
+            gui.set(cfgSlot(base + "upgrades", 30), cfgIcon(base + "upgrades", Material.HOPPER_MINECART)
+                    .name(msg().get(mt + "upgrades-name"))
+                    .lore(msg().list(mt + "upgrades-lore", "tier", tiers.displayName(tier), "progress", progress,
+                            "owned", owned, "total", ups.ofTier(town.tier()).size())).build(),
+                    e -> villageUpgrades(p));
         }
-        gui.set(cfgSlot(base + "members", 24), cfgIcon(base + "members", Material.TOTEM_OF_UNDYING).name(msg().get("gui.town.members-name"))
-                .lore(msg().list("gui.town.members-lore", "used", town.members().size() - 1,
-                        "slots", plugin().towns().memberLimit(town) - 1, "tier", tiers.displayName(tier))).build(), e -> members(p));
-        gui.set(cfgSlot(base + "settings", 33), cfgIcon(base + "settings", Material.JUNGLE_DOOR).name(msg().get("gui.town.settings-name"))
-                .lore(msg().list("gui.town.settings-lore")).build(), e -> townSettings(p));
-        // black outline along the edges (between the orange corners), grey inside
-        ItemStack border = GuiItems.filler(base + "border", Material.BLACK_STAINED_GLASS_PANE);
-        for (int slot = 0; slot < gui.size(); slot++) {
-            int row = slot / 9, col = slot % 9;
-            boolean edge = row == 0 || row == gui.size() / 9 - 1 || col == 0 || col == 8;
-            if (edge && gui.getInventory().getItem(slot) == null) gui.set(slot, border);
+        // gold ingot: treasury
+        if (plugin().isEnabled(Feature.TREASURY)) {
+            gui.set(cfgSlot(base + "treasury", 32), cfgIcon(base + "treasury", Material.GOLD_INGOT)
+                    .name(msg().get(mt + "treasury-name"))
+                    .lore(msg().list(mt + "treasury-lore", "balance", money(plugin().treasury().balance(town)),
+                            "treasury_limit", Tier.unlimited(limit) ? msg().get("gui.unlimited") : money(limit))).build(),
+                    e -> treasury(p));
         }
-        gui.fill(GuiItems.filler(base + "filler", Material.GRAY_STAINED_GLASS_PANE)).open(p);
+        // anvil: Town Founding (Village -> Town)
+        gui.set(cfgSlot(base + "anvil", 34), cfgIcon(base + "anvil", Material.ANVIL)
+                .name(msg().get(mt + "anvil-name")).lore(msg().list(mt + "anvil-lore")).build(),
+                e -> townFounding(p));
+
+        // piglin head: NPC's (Town only; locked until an upgrade with the unlock-npcs effect is owned)
+        if (cfg.isConfigurationSection(base + "npcs")) {
+            boolean unlocked = plugin().townUpgrades().effect(town, "unlock-npcs", 0) > 0;
+            gui.set(cfgSlot(base + "npcs", 40), cfgIcon(base + "npcs", Material.PIGLIN_HEAD)
+                    .name(msg().get(mt + "npcs-name"))
+                    .lore(msg().list(unlocked ? mt + "npcs-lore" : mt + "npcs-lore-locked")).build(), e -> {
+                if (plugin().townUpgrades().effect(town, "unlock-npcs", 0) > 0) npcMenu(p);
+                else msg().send(p, "town-upgrades.npcs-locked");
+            });
+        }
+
+        // every other empty slot: black panes
+        gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }
 
-    // ------------------------------------------------------------------ personal bank
+    // ------------------------------------------------------------------ NPC's (piglin head, Town)
 
-    /** Personal bank: same layout as the treasury (balance, deposit row, withdraw row). */
-    public static void bank(Player p) {
-        if (!guard(p, Feature.PERSONAL_BANK)) return;
-        var cfg = plugin().configs().main();
-        var bank = plugin().bank();
-        double limit = bank.limit(p);
-        Gui gui = new Gui(msg().get("gui.bank.title"));
-        gui.set(4, new ItemBuilder(Material.CHEST).name(msg().get("gui.bank.balance-name"))
-                .lore(msg().list("gui.bank.balance-lore",
-                        "bank", money(bank.balance(p)),
-                        "limit", limit <= 0 ? msg().get(plugin().towns().townOf(p.getUniqueId()) == null ? "gui.bank.no-town" : "gui.unlimited") : money(limit),
-                        "balance", money(plugin().economy().balance(p))))
-                .build());
-        int slot = 10;
-        for (double amount : cfg.getDoubleList("bank.deposit-amounts")) {
-            if (slot > 16) break;
-            gui.set(slot++, new ItemBuilder(Material.LIME_DYE).name(msg().get("gui.bank.deposit", "amount", money(amount))).build(),
-                    e -> after(p, bank.deposit(p, amount), () -> bank(p)));
-        }
-        slot = 19;
-        for (double amount : cfg.getDoubleList("bank.withdraw-amounts")) {
-            if (slot > 25) break;
-            gui.set(slot++, new ItemBuilder(Material.RED_DYE).name(msg().get("gui.bank.withdraw", "amount", money(amount))).build(),
-                    e -> after(p, bank.withdraw(p, amount), () -> bank(p)));
-        }
-        gui.set(45, GuiItems.back(), e -> town(p));
-        gui.set(53, GuiItems.close(), e -> p.closeInventory());
-        gui.fill(GuiItems.filler()).open(p);
-    }
-
-    // ------------------------------------------------------------------ members
-
-    /** Members (shift-right-click to remove) and online townless players (click to invite). */
-    public static void members(Player p) {
+    /** NPC's menu of a Town. Empty until its design arrives. */
+    public static void npcMenu(Player p) {
         if (!guard(p, Feature.TOWNS)) return;
         Town town = requireTown(p);
         if (town == null) return;
-        int limit = plugin().towns().memberLimit(town);
-        boolean manage = town.role(p.getUniqueId()).canManage();
-        Gui gui = new Gui(msg().get("gui.members.title", "town", town.name(), "used", town.members().size() - 1, "slots", limit - 1));
-        int slot = 0;
-        for (Map.Entry<UUID, com.definitivetowns.town.TownRole> m : town.roles().entrySet()) {
-            if (slot > 17) break;
-            OfflinePlayer op = Bukkit.getOfflinePlayer(m.getKey());
-            List<String> lore = new ArrayList<>(msg().list("gui.members.member-lore", "role", Text.pretty(m.getValue().name())));
-            boolean removable = manage && !m.getKey().equals(p.getUniqueId()) && m.getValue() != com.definitivetowns.town.TownRole.MAYOR;
-            if (removable) lore.addAll(msg().list("gui.members.remove-hint"));
-            gui.set(slot++, head(op, msg().get("gui.members.member-name", "player", name(m.getKey())), lore), removable ? e -> {
-                if (e.isShiftClick() && e.isRightClick()) after(p, plugin().towns().kick(p, op), () -> members(p));
-            } : null);
+        new Gui(msg().get("gui.npc-menu.title", "town", town.name())).open(p);
+    }
+
+    // ------------------------------------------------------------------ village upgrades (hopper minecart)
+
+    /**
+     * Village Upgrades (design 2026-11-29), layout in config.yml {@code upgrades-menu}: the current tier's
+     * upgrades (tier-upgrades.yml) in the slots listed under {@code upgrades-menu.slots} (top left to bottom
+     * right). Hopper minecart = not bought yet (click to buy), chest minecart = bought.
+     */
+    public static void villageUpgrades(Player p) {
+        if (!guard(p, Feature.TOWN_UPGRADES)) return;
+        Town town = requireTown(p);
+        if (town == null) return;
+        // tier 1 = Village Upgrades (blue), tier 2+ = Town Upgrades (orange) when config.yml has town-upgrades-menu
+        boolean townTier = town.tier() >= 2 && plugin().configs().main().isConfigurationSection("town-upgrades-menu");
+        String base = townTier ? "town-upgrades-menu." : "upgrades-menu.";
+        String mt = townTier ? "gui.town-upgrades-menu." : "gui.upgrades-menu.";
+        var cfg = plugin().configs().main();
+        var ups = plugin().townUpgrades();
+        Gui gui = new Gui(msg().get(mt + "title", "town", town.name()));
+
+        ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "corner.slots")) gui.set(slot, corner);
+        ItemStack accent = cfgIcon(base + "accent", Material.BLUE_STAINED_GLASS_PANE).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
+        gui.set(cfgSlot(base + "sign", 4), cfgIcon(base + "sign", Material.OAK_HANGING_SIGN)
+                .name(msg().get(mt + "sign-name")).lore(msg().list(mt + "sign-lore")).build());
+        gui.set(cfgSlot(base + "back", 49), cfgIcon(base + "back", Material.ARROW).name(msg().get("gui.back")).build(), e -> town(p));
+
+        List<Integer> slots = cfg.getIntegerList(base + "slots");
+        List<com.definitivetowns.town.TownUpgradeService.Upgrade> list = ups.ofTier(town.tier());
+        boolean canBuy = ups.canBuy(p, town);
+        for (int i = 0; i < list.size() && i < slots.size(); i++) {
+            var u = list.get(i);
+            boolean owned = ups.owned(town, u);
+            String missing = ups.missingRequirement(town, u);
+            List<String> lore = new ArrayList<>(msg().list("town-upgrades." + u.id() + ".lore"));
+            lore.add("");
+            lore.add(msg().get("gui.upgrades-menu.price", "price", money(u.price())));
+            String status = owned ? "gui.upgrades-menu.status-owned"
+                    : missing != null ? "gui.upgrades-menu.status-requires"
+                    : canBuy ? "gui.upgrades-menu.status-buy" : "gui.upgrades-menu.status-no-permission";
+            lore.add(msg().get(status, "upgrade", missing == null ? "" : ups.name(ups.get(missing))));
+            String icon = owned ? "owned" : "available";
+            gui.set(slots.get(i), cfgIcon(base + icon, owned ? Material.CHEST_MINECART : Material.HOPPER_MINECART)
+                            .name(ups.name(u)).lore(lore).glow(owned).build(),
+                    owned ? null : e -> after(p, ups.buy(p, town, u), () -> villageUpgrades(p)));
         }
-        ItemStack accent = cfgIcon("town-menu.accent", Material.ORANGE_STAINED_GLASS_PANE).name(" ").build();
-        for (int i = 18; i < 27; i++) gui.set(i, accent);
-        gui.set(22, new ItemBuilder(Material.TOTEM_OF_UNDYING).name(msg().get("gui.members.info-name"))
-                .lore(msg().list(manage ? "gui.members.info-lore" : "gui.members.info-lore-member",
-                        "used", town.members().size() - 1, "slots", limit - 1, "tier", plugin().tiers().displayName(plugin().tiers().of(town))))
-                .build());
-        if (manage) {
-            slot = 27;
-            for (Player other : Bukkit.getOnlinePlayers()) {
-                if (slot > 44) break;
-                if (other.equals(p) || plugin().towns().townOf(other.getUniqueId()) != null) continue;
-                gui.set(slot++, head(other, msg().get("gui.members.invite-name", "player", other.getName()), msg().list("gui.members.invite-lore")),
-                        e -> after(p, plugin().towns().invite(p, other), () -> members(p)));
+        gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
+    }
+
+    // ------------------------------------------------------------------ town founding (Village -> Town)
+
+    /**
+     * Town Founding (design 2026-11-29; anvil in the Village Management Menu, /dt town upgrade): raising the
+     * village to the next tier. Opens only once every upgrade of the current tier is owned. Layout in
+     * config.yml {@code town-founding-menu}: like the village founding GUI with orange accents; one row per
+     * requirement of tiers.yml (materials, then the money that must be in the town treasury): item, 5 panes
+     * (20% each, red -> green), hopper (left: everything still needed, right: one batch). The money hopper
+     * pays from your wallet into the town treasury. Red dye turns green dye when everything is met; clicking
+     * it founds the Town. Arrow = back.
+     */
+    public static void townFounding(Player p) {
+        if (!guard(p, Feature.TOWN_TIERS)) return;
+        Town town = requireTown(p);
+        if (town == null) return;
+        var tiers = plugin().tiers();
+        Tier next = tiers.next(town);
+        if (next == null) {
+            msg().send(p, "tier.max", "tier", tiers.displayName(tiers.of(town)));
+            return;
+        }
+        if (!next.available()) {
+            msg().send(p, "tier.not-available", "tier", tiers.displayName(next));
+            return;
+        }
+        if (!plugin().townUpgrades().tierComplete(town)) {
+            msg().send(p, "town-upgrades.founding-locked");
+            return;
+        }
+        String base = "town-founding-menu.";
+        var cfg = plugin().configs().main();
+        boolean deliver = tiers.canDeliver(p, town);
+        Runnable reopen = () -> townFounding(p);
+        Gui gui = new Gui(msg().get("gui.town-founding.title", "town", town.name(), "next", tiers.displayName(next)));
+
+        ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "corner.slots")) gui.set(slot, corner);
+        ItemStack accent = cfgIcon(base + "border-accent", Material.ORANGE_STAINED_GLASS_PANE).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "border-accent.slots")) gui.set(slot, accent);
+        gui.set(cfgSlot(base + "info", 4), cfgIcon(base + "info", Material.OAK_HANGING_SIGN)
+                .name(msg().get("gui.town-founding.info-name", "town", town.name(), "next", tiers.displayName(next)))
+                .lore(msg().list("gui.town-founding.info-lore", "town", town.name(), "next", tiers.displayName(next),
+                        "percent", tiers.percent(town))).build());
+        gui.set(cfgSlot(base + "back", 47), cfgIcon(base + "back", Material.ARROW).name(msg().get("gui.back")).build(), e -> town(p));
+
+        // rows: every material, then the treasury money
+        List<Integer> rows = cfg.getIntegerList(base + "rows");
+        if (rows.isEmpty()) rows = List.of(1, 2, 3, 4);
+        int row = 0;
+        for (MaterialRequirement req : next.upgradeMaterials()) {
+            if (row >= rows.size()) break;
+            int need = req.amount();
+            int have = Math.min(need, town.tierDelivered(req));
+            String batch = String.valueOf(plugin().founding().batch(req));
+            townFoundingRow(gui, rows.get(row++) * 9, req.icon(), req.displayName(plugin()), have, need,
+                    String.valueOf(have), String.valueOf(need), String.valueOf(need - have), batch, false, deliver,
+                    e -> {
+                        int max = e.isRightClick() ? plugin().founding().batch(req) : Integer.MAX_VALUE;
+                        tiers.deliver(p, town, req, max, -1);
+                        Bukkit.getScheduler().runTask(plugin(), reopen);
+                    });
+        }
+        if (next.upgradeMoney() > 0 && row < rows.size()) {
+            double need = next.upgradeMoney();
+            double have = Math.min(need, plugin().treasury().balance(town));
+            double batch = cfg.getDouble("town-founding.right-click.money", 1000);
+            townFoundingRow(gui, rows.get(row) * 9, plugin().compat().material(cfg.getString(base + "money-icon"), Material.PAPER),
+                    msg().get("gui.town-founding.money-name"), have, need, money(have), money(need), money(need - have), money(batch), true,
+                    plugin().isEnabled(Feature.TREASURY), e -> {
+                        double still = need - plugin().treasury().balance(town);
+                        if (still <= 0) {
+                            msg().send(p, "gui.town-founding.money-done");
+                            return;
+                        }
+                        double amount = Math.min(still, e.isRightClick() ? batch : still);
+                        amount = Math.min(amount, Math.floor(plugin().economy().balance(p) * 100) / 100);
+                        if (amount <= 0) {
+                            msg().send(p, "treasury-menu.nothing-to-deposit");
+                            return;
+                        }
+                        after(p, plugin().accounts().run(p, AccountActions.Account.TREASURY, AccountActions.Action.DEPOSIT, amount), reopen);
+                    });
+        }
+        if (deliver) {
+            gui.onPlayerInventoryClick(e -> {
+                tiers.deliverSlot(p, town, e.getSlot(), e.getCurrentItem());
+                Bukkit.getScheduler().runTask(plugin(), reopen);
+            });
+        }
+
+        // finish: red dye until everything is met, then green dye
+        boolean ready = tiers.readyToRise(town, next);
+        String finish = ready ? "finish" : "finish-locked";
+        gui.set(cfgSlot(base + finish, 49), cfgIcon(base + finish, ready ? Material.GREEN_DYE : Material.RED_DYE)
+                .name(msg().get("gui.town-founding." + finish + "-name", "town", town.name(), "next", tiers.displayName(next)))
+                .lore(msg().list("gui.town-founding." + finish + "-lore", "town", town.name(), "next", tiers.displayName(next),
+                        "percent", tiers.percent(town), "money", money(next.upgradeMoney())))
+                .build(), e -> {
+            if (!tiers.readyToRise(town, next)) {
+                msg().send(p, "gui.town-founding.not-ready", "percent", tiers.percent(town));
+                return;
             }
-            if (slot == 27) gui.set(31, new ItemBuilder(Material.BARRIER).name(msg().get("gui.members.nobody")).build());
+            after(p, tiers.upgrade(p, town), () -> {
+                if (tiers.next(town) == next) townFounding(p); // still not risen (error): stay here
+                else town(p);
+            });
+        });
+
+        // black outline on the remaining edge slots, grey for anything left inside
+        ItemStack border = cfgIcon(base + "border", Material.BLACK_STAINED_GLASS_PANE).name(" ").build();
+        for (int slot = 0; slot < gui.size(); slot++) {
+            int r = slot / 9, c = slot % 9;
+            boolean edge = r == 0 || r == gui.size() / 9 - 1 || c == 0 || c == 8;
+            if (edge && gui.getInventory().getItem(slot) == null) gui.set(slot, border);
         }
-        gui.set(45, GuiItems.back(), e -> town(p));
-        gui.set(53, GuiItems.close(), e -> p.closeInventory());
-        gui.fill(GuiItems.filler()).open(p);
+        gui.fill(cfgIcon(base + "filler", Material.GRAY_STAINED_GLASS_PANE).name(" ").build()).open(p);
+    }
+
+    /** One requirement row: icon (column 2), 5 panes of 20% (columns 3-7), hopper (column 8). */
+    private static void townFoundingRow(Gui gui, int row, Material icon, String name, double have, double need,
+                                        String shown, String required, String remaining, String batch, boolean isMoney,
+                                        boolean canDeliver, java.util.function.Consumer<org.bukkit.event.inventory.InventoryClickEvent> click) {
+        String base = "town-founding-menu.";
+        boolean done = have >= need;
+        int percent = need <= 0 ? 100 : (int) Math.floor(have * 100 / need);
+        Object[] pairs = {"material", name, "delivered", shown, "required", required, "remaining", remaining,
+                "percent", percent, "batch", batch};
+        gui.set(row + 1, new ItemBuilder(icon)
+                .name(msg().get(done ? "gui.founding-menu.requirement-name-done" : "gui.founding-menu.requirement-name", pairs))
+                .lore(msg().list(isMoney ? "gui.town-founding.money-lore" : "gui.founding-menu.requirement-lore", pairs))
+                .glow(done).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build());
+        int green = need <= 0 ? FOUNDING_BAR : (int) Math.floor(have * FOUNDING_BAR / need);
+        for (int c = 0; c < FOUNDING_BAR; c++) {
+            boolean filled = c < green;
+            gui.set(row + 2 + c, cfgIcon(base + (filled ? "bar-filled" : "bar-empty"),
+                    filled ? Material.GREEN_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE)
+                    .name(msg().get("gui.founding-menu.bar-name", pairs)).build());
+        }
+        List<String> lore = msg().list(done ? "gui.founding-menu.deliver-lore-done"
+                : isMoney ? "gui.town-founding.deliver-lore-money" : "gui.founding-menu.deliver-lore", pairs);
+        gui.set(row + 7, cfgIcon(base + "deliver", Material.HOPPER)
+                        .name(msg().get(isMoney ? "gui.town-founding.deliver-money-name" : "gui.founding-menu.deliver-name", pairs))
+                        .lore(canDeliver ? lore : msg().list("gui.town-founding.deliver-no-permission")).build(),
+                canDeliver ? click : null);
+    }
+
+    // ------------------------------------------------------------------ members (player head in the Village Management Menu)
+
+    /** Opens the members view (default). */
+    public static void members(Player p) {
+        members(p, false, 0);
+    }
+
+    /**
+     * Members GUI (design 2026-11-29), layout in config.yml {@code members-menu}. The lectern switches the
+     * heads between the village's members and online players without a village (invite mode).
+     * Members mode: right-click a head to kick that player (yourself: leave the village) after typing the
+     * confirm word in chat. Invite mode: right-click a head to send an invitation. Golden arrows page through
+     * the heads; the arrow returns to the Village Management Menu.
+     */
+    public static void members(Player p, boolean invite, int page) {
+        if (!guard(p, Feature.TOWNS)) return;
+        Town town = requireTown(p);
+        if (town == null) return;
+        String base = "members-menu.";
+        var cfg = plugin().configs().main();
+        int limit = plugin().towns().memberLimit(town);
+        Gui gui = new Gui(msg().get(invite ? "gui.members-menu.title-invite" : "gui.members-menu.title",
+                "town", town.name(), "members", town.members().size(), "limit", limit));
+
+        ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "corner.slots")) gui.set(slot, corner);
+        ItemStack accent = cfgIcon(base + "accent", Material.BLUE_STAINED_GLASS_PANE).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
+        gui.set(cfgSlot(base + "sign", 4), cfgIcon(base + "sign", Material.OAK_HANGING_SIGN)
+                .name(msg().get("gui.members-menu.sign-name", "town", town.name()))
+                .lore(msg().list("gui.members-menu.sign-lore")).build());
+        gui.set(cfgSlot(base + "back", 49), cfgIcon(base + "back", Material.ARROW).name(msg().get("gui.back")).build(), e -> town(p));
+
+        // lectern: switch members / invite
+        gui.set(cfgSlot(base + "mode", 31), cfgIcon(base + "mode", Material.LECTERN)
+                .name(msg().get(invite ? "gui.members-menu.mode-invite-name" : "gui.members-menu.mode-members-name"))
+                .lore(msg().list(invite ? "gui.members-menu.mode-invite-lore" : "gui.members-menu.mode-members-lore",
+                        "members", town.members().size(), "limit", limit)).build(),
+                e -> members(p, !invite, 0));
+
+        // who is shown
+        List<OfflinePlayer> people = new ArrayList<>();
+        if (invite) {
+            for (Player other : Bukkit.getOnlinePlayers()) {
+                if (!other.equals(p) && plugin().towns().townOf(other.getUniqueId()) == null) people.add(other);
+            }
+        } else {
+            for (UUID m : town.members()) people.add(Bukkit.getOfflinePlayer(m));
+        }
+        List<Integer> slots = cfg.getIntegerList(base + "head-slots");
+        int per = Math.max(1, slots.size());
+        int pages = Math.max(1, (people.size() + per - 1) / per);
+        int current = Math.max(0, Math.min(page, pages - 1));
+        boolean manage = town.role(p.getUniqueId()).canManage();
+        for (int i = 0; i < per && current * per + i < people.size(); i++) {
+            OfflinePlayer who = people.get(current * per + i);
+            boolean self = who.getUniqueId().equals(p.getUniqueId());
+            List<String> lore = new ArrayList<>(headLore(who));
+            lore.add("");
+            if (invite) {
+                lore.add(msg().get(manage ? "gui.members-menu.hint-invite" : "gui.members-menu.hint-no-permission"));
+            } else {
+                com.definitivetowns.town.TownRole role = town.role(who.getUniqueId());
+                lore.add(1, msg().get("gui.members-menu.rank", "role", Text.pretty(role == null ? "RESIDENT" : role.name())));
+                lore.add(msg().get(self ? "gui.members-menu.hint-leave"
+                        : manage ? "gui.members-menu.hint-kick" : "gui.members-menu.hint-no-permission"));
+            }
+            String whoName = who.getName() == null ? who.getUniqueId().toString().substring(0, 8) : who.getName();
+            gui.set(slots.get(i), head(who, msg().get("gui.members-menu.head-name", "player", whoName), lore), e -> {
+                if (!e.isRightClick()) return;
+                if (invite) {
+                    if (who instanceof Player target && target.isOnline()) after(p, plugin().towns().invite(p, target), () -> members(p, true, current));
+                    return;
+                }
+                if (self) {
+                    plugin().prompts().ask(p, "town.leave-prompt", text -> {
+                        if (text.equalsIgnoreCase(confirmWord())) plugin().towns().leave(p).send(p);
+                        else msg().send(p, "town.confirm-aborted");
+                    }, "town", town.name(), "word", confirmWord());
+                } else {
+                    plugin().prompts().ask(p, "town.kick-prompt", text -> {
+                        if (text.equalsIgnoreCase(confirmWord())) plugin().towns().kick(p, who).send(p);
+                        else msg().send(p, "town.confirm-aborted");
+                    }, "player", whoName, "word", confirmWord());
+                }
+            });
+        }
+        if (people.isEmpty()) {
+            gui.set(slots.isEmpty() ? 13 : slots.get(Math.min(3, slots.size() - 1)), new ItemBuilder(Material.BARRIER)
+                    .name(msg().get(invite ? "gui.members-menu.nobody-invite" : "gui.members-menu.nobody")).build());
+        }
+        if (current > 0) {
+            gui.set(cfgSlot(base + "previous", 27), cfgIcon(base + "previous", Material.SPECTRAL_ARROW)
+                    .name(msg().get("gui.previous")).build(), e -> members(p, invite, current - 1));
+        }
+        if (current < pages - 1) {
+            gui.set(cfgSlot(base + "next", 35), cfgIcon(base + "next", Material.SPECTRAL_ARROW)
+                    .name(msg().get("gui.next")).build(), e -> members(p, invite, current + 1));
+        }
+        // the golden arrows stay visible (inactive) on the first / last page, as in the design
+        if (gui.getInventory().getItem(cfgSlot(base + "previous", 27)) == null) {
+            gui.set(cfgSlot(base + "previous", 27), cfgIcon(base + "previous", Material.SPECTRAL_ARROW).name(msg().get("gui.members-menu.page", "page", current + 1, "pages", pages)).build());
+        }
+        if (gui.getInventory().getItem(cfgSlot(base + "next", 35)) == null) {
+            gui.set(cfgSlot(base + "next", 35), cfgIcon(base + "next", Material.SPECTRAL_ARROW).name(msg().get("gui.members-menu.page", "page", current + 1, "pages", pages)).build());
+        }
+        gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
+    }
+
+    /** Level, powers, purse and village of any player (online or offline). */
+    private static List<String> headLore(OfflinePlayer who) {
+        PlayerProfile prof = plugin().profiles().get(who.getUniqueId());
+        Player online = who.getPlayer();
+        var st = plugin().stats();
+        Town t = plugin().towns().townOf(who.getUniqueId());
+        java.util.function.Function<Stat, Integer> stat = s -> online != null ? st.effective(online, s) : prof.stat(s);
+        return msg().list("gui.members-menu.head-lore",
+                "level", prof.level(),
+                "strength", stat.apply(Stat.STRENGTH),
+                "intelligence", stat.apply(Stat.INTELLIGENCE),
+                "agility", stat.apply(Stat.AGILITY),
+                "health_regen", stat.apply(Stat.HEALTH_REGEN),
+                "mana_regen", stat.apply(Stat.MANA_REGEN),
+                "wallet", money(plugin().economy().balance(who)),
+                "town", t == null ? msg().get("gui.members-menu.no-town") : t.name(),
+                "status", msg().get(online != null ? "gui.members-menu.online" : "gui.members-menu.offline"));
     }
 
     // ------------------------------------------------------------------ town settings
 
-    /** Town settings: flags for all town land, and disband (mayor) / leave (others). */
+    /**
+     * Village Settings (design 2026-11-29; lectern in the Village Management Menu), layout in config.yml
+     * {@code settings-menu}: the seven protection laws (sword = PvP, zombie head = mob spawning, flint and
+     * steel = fire spread, TNT = explosions, bricks = public building, door = public interaction, chest =
+     * public containers; locked until the "Unlock Safety" upgrade), name tag = rename the village (typed in
+     * chat), barrier = disband (type "confirm" in chat), arrow = back.
+     */
     public static void townSettings(Player p) {
         if (!guard(p, Feature.TOWNS)) return;
         Town town = requireTown(p);
         if (town == null) return;
-        boolean manage = town.role(p.getUniqueId()).canManage();
-        Gui gui = new Gui(msg().get("gui.settings.title", "town", town.name()));
-        gui.set(4, new ItemBuilder(Material.JUNGLE_DOOR).name(msg().get("gui.settings.info-name"))
-                .lore(msg().list(manage ? "gui.settings.info-lore" : "gui.settings.info-lore-member")).build());
+        String base = "settings-menu.";
+        var cfg = plugin().configs().main();
+        com.definitivetowns.town.TownRole role = town.role(p.getUniqueId());
+        boolean manage = role.canManage();
+        boolean leader = role == com.definitivetowns.town.TownRole.MAYOR;
+        boolean unlocked = plugin().townUpgrades().settingsUnlocked(town);
+        Gui gui = new Gui(msg().get("gui.settings-menu.title", "town", town.name()));
+
+        ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "corner.slots")) gui.set(slot, corner);
+        ItemStack accent = accentPane(base, town);
+        for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
+        gui.set(cfgSlot(base + "sign", 4), cfgIcon(base + "sign", Material.OAK_HANGING_SIGN)
+                .name(msg().get("gui.settings-menu.sign-name", "town", town.name()))
+                .lore(msg().list("gui.settings-menu.sign-lore")).build());
+        gui.set(cfgSlot(base + "back", 49), cfgIcon(base + "back", Material.ARROW).name(msg().get("gui.back")).build(), e -> town(p));
+
+        // protection laws
         if (plugin().isEnabled(Feature.CLAIMS)) {
-            int slot = 19;
             for (ClaimFlag flag : ClaimFlag.values()) {
-                if (slot > 25) break;
+                String key = flag.configKey();
+                int slot = cfg.getInt(base + "flags." + key + ".slot", -1);
+                if (slot < 0) continue;
                 boolean on = plugin().claims().townFlag(town, flag);
-                gui.set(slot++, new ItemBuilder(flag.icon()).name(msg().get("gui.claim.flag-name", "flag", Text.pretty(flag.name())))
-                                .lore(msg().list(on ? "gui.claim.flag-on" : "gui.claim.flag-off"))
-                                .glow(on).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
-                        manage ? e -> after(p, plugin().claims().setTownFlag(p, town, flag, !on), () -> townSettings(p)) : null);
+                List<String> lore = new ArrayList<>(msg().list("gui.settings-menu.flags." + key + ".lore"));
+                lore.add("");
+                lore.add(msg().get(on ? "gui.settings-menu.state-on" : "gui.settings-menu.state-off"));
+                lore.add(msg().get(!unlocked ? "gui.settings-menu.hint-locked"
+                        : manage ? "gui.settings-menu.hint-toggle" : "gui.settings-menu.hint-no-permission"));
+                Material icon = plugin().compat().material(cfg.getString(base + "flags." + key + ".material"), flag.icon());
+                gui.set(slot, new ItemBuilder(icon).name(msg().get("gui.settings-menu.flags." + key + ".name"))
+                                .lore(lore).glow(on).modelData(cfg.getInt(base + "flags." + key + ".custom-model-data", 0))
+                                .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
+                        e -> after(p, plugin().claims().setTownFlag(p, town, flag, !on), () -> townSettings(p)));
             }
         }
-        boolean mayor = town.role(p.getUniqueId()) == com.definitivetowns.town.TownRole.MAYOR;
-        gui.set(40, new ItemBuilder(Material.TNT).name(msg().get(mayor ? "gui.settings.disband-name" : "gui.settings.leave-name"))
-                .lore(msg().list(mayor ? "gui.settings.disband-lore" : "gui.settings.leave-lore")).build(), e -> {
-            if (!e.isShiftClick()) return;
-            Result r = mayor ? plugin().towns().disband(p) : plugin().towns().leave(p);
-            r.send(p);
-            p.closeInventory();
+
+        // name tag: rename (typed in chat)
+        gui.set(cfgSlot(base + "rename", 39), cfgIcon(base + "rename", Material.NAME_TAG)
+                .name(msg().get("gui.settings-menu.rename-name"))
+                .lore(msg().list(leader ? "gui.settings-menu.rename-lore" : "gui.settings-menu.rename-lore-member", "town", town.name())).build(), e -> {
+            if (!leader) {
+                msg().send(p, "town.mayor-only");
+                return;
+            }
+            plugin().prompts().ask(p, "town.rename-prompt", text -> {
+                plugin().towns().rename(p, text).send(p);
+                townSettings(p);
+            }, "town", town.name());
         });
-        gui.set(45, GuiItems.back(), e -> town(p));
-        gui.set(53, GuiItems.close(), e -> p.closeInventory());
-        gui.fill(GuiItems.filler()).open(p);
+
+        // barrier: disband after typing the confirm word
+        gui.set(cfgSlot(base + "disband", 41), cfgIcon(base + "disband", Material.BARRIER)
+                .name(msg().get("gui.settings-menu.disband-name"))
+                .lore(msg().list(leader ? "gui.settings-menu.disband-lore" : "gui.settings-menu.disband-lore-member",
+                        "town", town.name(), "word", confirmWord())).build(), e -> {
+            if (!leader) {
+                msg().send(p, "town.mayor-only");
+                return;
+            }
+            plugin().prompts().ask(p, "town.disband-prompt", text -> {
+                if (text.equalsIgnoreCase(confirmWord())) plugin().towns().disband(p).send(p);
+                else msg().send(p, "town.disband-aborted", "town", town.name());
+            }, "town", town.name(), "word", confirmWord());
+        });
+
+        gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }
 
-    // ------------------------------------------------------------------ treasury / cash
+    private static String confirmWord() {
+        return plugin().configs().main().getString("towns.confirm-word", "confirm");
+    }
 
+    // ------------------------------------------------------------------ treasury (personal account + town treasury)
+
+    /**
+     * Treasury GUI (design 2026-11-29), layout in config.yml {@code treasury-menu}. Left: the player's
+     * personal account (ender chest, iron), right: the town treasury (chest, gold). Each side: nugget $100,
+     * ingot $1000, block $10000, sign = amount typed in chat, hopper = as much as possible, and a 4-pane bar
+     * in the outer column (bottom to top, red -> green per 25% of the limit used).
+     * Left click deposits, right click withdraws, shift + right click withdraws as a cash bill.
+     */
     public static void treasury(Player p) {
-        if (!guard(p, Feature.TREASURY)) return;
-        Town town = plugin().towns().townOf(p.getUniqueId());
-        if (town == null) {
-            msg().send(p, "town.not-in-town");
-            p.closeInventory();
-            return;
-        }
+        if (!guard(p, Feature.TREASURY) && !plugin().isEnabled(Feature.PERSONAL_BANK)) return;
+        String base = "treasury-menu.";
         var cfg = plugin().configs().main();
-        Gui gui = new Gui(msg().get("gui.treasury.title", "town", town.name()));
-        gui.set(4, new ItemBuilder(Material.GOLD_BLOCK).name(msg().get("gui.treasury.balance-name"))
-                .lore(msg().list("gui.treasury.balance-lore",
-                        "town_balance", money(plugin().treasury().balance(town)),
-                        "town_limit", Tier.unlimited(plugin().treasury().limit(town)) ? msg().get("gui.unlimited") : money(plugin().treasury().limit(town)),
-                        "balance", money(plugin().economy().balance(p))))
-                .build());
-        int slot = 10;
-        for (double amount : cfg.getDoubleList("treasury.deposit-amounts")) {
-            if (slot > 16) break;
-            gui.set(slot++, new ItemBuilder(Material.LIME_DYE).name(msg().get("gui.treasury.deposit", "amount", money(amount))).build(),
-                    e -> after(p, plugin().treasury().deposit(p, amount), () -> treasury(p)));
+        Town town = plugin().towns().townOf(p.getUniqueId());
+        Gui gui = new Gui(msg().get("gui.treasury-menu.title", "town", town == null ? "" : town.name()));
+
+        ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "corner.slots")) gui.set(slot, corner);
+        ItemStack accent = accentPane(base, town);
+        for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
+        gui.set(cfgSlot(base + "sign", 4), cfgIcon(base + "sign", Material.OAK_HANGING_SIGN)
+                .name(msg().get("gui.treasury-menu.sign-name")).lore(msg().list("gui.treasury-menu.sign-lore")).build());
+        gui.set(cfgSlot(base + "back", 49), cfgIcon(base + "back", Material.ARROW).name(msg().get("gui.back")).build(), e -> town(p));
+
+        if (plugin().isEnabled(Feature.PERSONAL_BANK)) {
+            accountSide(gui, p, AccountActions.Account.PERSONAL, base + "personal.", "personal",
+                    new Material[]{Material.ENDER_CHEST, Material.IRON_NUGGET, Material.IRON_INGOT, Material.IRON_BLOCK},
+                    new int[]{11, 19, 20, 21, 29, 38}, new int[]{36, 27, 18, 9});
         }
-        if (plugin().treasury().canWithdraw(p, town)) {
-            slot = 19;
-            for (double amount : cfg.getDoubleList("treasury.withdraw-amounts")) {
-                if (slot > 25) break;
-                gui.set(slot++, new ItemBuilder(Material.RED_DYE).name(msg().get("gui.treasury.withdraw", "amount", money(amount))).build(),
-                        e -> after(p, plugin().treasury().withdraw(p, amount), () -> treasury(p)));
-            }
+        if (plugin().isEnabled(Feature.TREASURY) && town != null) {
+            accountSide(gui, p, AccountActions.Account.TREASURY, base + "treasury.", "treasury",
+                    new Material[]{Material.CHEST, Material.GOLD_NUGGET, Material.GOLD_INGOT, Material.GOLD_BLOCK},
+                    new int[]{15, 23, 24, 25, 33, 42}, new int[]{44, 35, 26, 17});
         }
-        if (plugin().isEnabled(Feature.CASH)) {
-            slot = 28;
-            boolean townCash = plugin().treasury().canWithdraw(p, town);
-            for (double amount : cfg.getDoubleList("cash.denominations")) {
-                if (slot > 34) break;
-                gui.set(slot++, new ItemBuilder(Material.PAPER).name(msg().get("gui.cash.note", "amount", money(amount)))
-                                .lore(msg().list(townCash ? "gui.cash.note-lore-town" : "gui.cash.note-lore")).build(),
-                        e -> {
-                            Result r = e.getClick() == ClickType.RIGHT && townCash
-                                    ? plugin().cash().withdrawFromTown(p, amount)
-                                    : plugin().cash().withdraw(p, amount);
-                            after(p, r, () -> treasury(p));
-                        });
-            }
-            gui.set(39, new ItemBuilder(Material.CHEST).name(msg().get("gui.cash.deposit-personal")).build(),
-                    e -> after(p, plugin().cash().deposit(p), () -> treasury(p)));
-            gui.set(41, new ItemBuilder(Material.ENDER_CHEST).name(msg().get("gui.cash.deposit-town")).build(),
-                    e -> after(p, plugin().cash().depositToTown(p), () -> treasury(p)));
+        gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
+    }
+
+    /** Personal bank: the left side of the treasury GUI. */
+    public static void bank(Player p) {
+        treasury(p);
+    }
+
+    /**
+     * One side of the treasury GUI. {@code mats}: header, small, medium, large; {@code slots}: header, small,
+     * medium, large, custom, max (defaults when config.yml has none); {@code bar}: bottom to top.
+     */
+    private static void accountSide(Gui gui, Player p, AccountActions.Account account, String path, String msgKey,
+                                    Material[] mats, int[] slots, int[] barDefault) {
+        var cfg = plugin().configs().main();
+        var actions = plugin().accounts();
+        double balance = actions.balance(p, account);
+        double limit = actions.limit(p, account);
+        String limitText = limit <= 0 ? msg().get(account == AccountActions.Account.PERSONAL
+                && plugin().towns().townOf(p.getUniqueId()) == null ? "gui.bank.no-town" : "gui.unlimited") : money(limit);
+        int percent = limit <= 0 ? 0 : (int) Math.min(100, Math.floor(balance * 100 / limit));
+        Object[] info = {"balance", money(balance), "limit", limitText, "percent", percent,
+                "wallet", money(plugin().economy().balance(p))};
+
+        gui.set(cfgSlot(path + "header", slots[0]), cfgIcon(path + "header", mats[0])
+                .name(msg().get("gui.treasury-menu." + msgKey + "-name"))
+                .lore(msg().list("gui.treasury-menu." + msgKey + "-lore", info)).build());
+
+        // fixed amounts: nugget, ingot, block
+        String[] sizes = {"small", "medium", "large"};
+        double[] defaults = {100, 1000, 10000};
+        for (int i = 0; i < 3; i++) {
+            String key = path + sizes[i];
+            double amount = cfg.getDouble(key + ".amount", defaults[i]);
+            gui.set(cfgSlot(key, slots[i + 1]), cfgIcon(key, mats[i + 1])
+                            .name(msg().get("gui.treasury-menu.amount-name", "amount", money(amount)))
+                            .lore(msg().list("gui.treasury-menu.button-lore", "amount", money(amount))).build(),
+                    e -> after(p, actions.run(p, account, clickAction(e), amount), () -> treasury(p)));
         }
-        gui.set(45, GuiItems.back(), e -> town(p));
-        gui.set(53, GuiItems.close(), e -> p.closeInventory());
-        gui.fill(GuiItems.filler()).open(p);
+        // sign: amount typed in chat
+        gui.set(cfgSlot(path + "custom", slots[4]), cfgIcon(path + "custom", Material.OAK_SIGN)
+                        .name(msg().get("gui.treasury-menu.custom-name"))
+                        .lore(msg().list("gui.treasury-menu.button-lore", "amount", msg().get("gui.treasury-menu.custom-amount"))).build(),
+                e -> {
+                    AccountActions.Action act = clickAction(e);
+                    plugin().prompts().ask(p, "treasury-menu.ask-amount", text -> {
+                        double amount = ChatPrompts.parseMoney(text);
+                        if (amount <= 0) msg().send(p, "invalid-amount");
+                        else actions.run(p, account, act, amount).send(p);
+                        treasury(p);
+                    }, "action", msg().get("gui.treasury-menu.action-" + act.name().toLowerCase(java.util.Locale.ROOT)));
+                });
+        // hopper: as much as possible
+        gui.set(cfgSlot(path + "max", slots[5]), cfgIcon(path + "max", Material.HOPPER)
+                        .name(msg().get("gui.treasury-menu.max-name"))
+                        .lore(msg().list("gui.treasury-menu.button-lore", "amount", msg().get("gui.treasury-menu.max-amount"))).build(),
+                e -> after(p, actions.run(p, account, clickAction(e), AccountActions.MAX), () -> treasury(p)));
+
+        // bar: each pane is 25% of the limit, filled bottom to top
+        List<Integer> bar = cfg.getIntegerList(path + "bar");
+        if (bar.isEmpty()) for (int s : barDefault) bar.add(s);
+        int green = limit <= 0 ? 0 : (int) Math.min(bar.size(), Math.floor(balance * bar.size() / limit));
+        for (int i = 0; i < bar.size(); i++) {
+            boolean filled = i < green;
+            gui.set(bar.get(i), cfgIcon("treasury-menu." + (filled ? "bar-filled" : "bar-empty"),
+                    filled ? Material.GREEN_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE)
+                    .name(msg().get("gui.treasury-menu." + msgKey + "-bar", info)).build());
+        }
+    }
+
+    /** Left click deposits, right click withdraws, shift + right click withdraws as cash. */
+    private static AccountActions.Action clickAction(org.bukkit.event.inventory.InventoryClickEvent e) {
+        if (!e.isRightClick()) return AccountActions.Action.DEPOSIT;
+        return e.isShiftClick() ? AccountActions.Action.CASH : AccountActions.Action.WITHDRAW;
     }
 
     // ------------------------------------------------------------------ upgrades
@@ -501,7 +884,7 @@ public final class Menus {
     public static void market(Player p, int page) {
         if (!guard(p, Feature.MARKET)) return;
         var mcfg = plugin().configs().market();
-        List<MarketEntry> entries = plugin().market().listings();
+        List<MarketEntry> entries = plugin().market().listings(p.getUniqueId());
         int perPage = 45;
         int pages = Math.max(1, (entries.size() + perPage - 1) / perPage);
         int current = Math.max(0, Math.min(page, pages - 1));
@@ -590,68 +973,18 @@ public final class Menus {
         gui.fill(GuiItems.filler()).open(p);
     }
 
-    // ------------------------------------------------------------------ material rows (founding, tier upgrade)
-
-    /** Cells of a material progress bar (one row: material, 7 cells, deliver button). */
-    public static final int BAR_LENGTH = 7;
-
-    /** GUI icon whose material / custom model data come from config.yml {@code <path>}. */
-    private static ItemStack icon(String path, Material fallback, String nameKey, List<String> lore, Object... pairs) {
-        return cfgIcon(path, fallback).name(msg().get(nameKey, pairs)).lore(lore).build();
-    }
-
-    /**
-     * Draws one row per material in rows 0-4: the material (left), a progress bar of {@link #BAR_LENGTH}
-     * cells (filled / partial / empty) and a deliver button (right). Left-click delivers everything the
-     * player carries, right-click one stack.
-     */
-    private static void materialRows(Gui gui, List<MaterialRequirement> reqs, java.util.function.ToIntFunction<MaterialRequirement> delivered,
-                                     boolean canDeliver, java.util.function.BiConsumer<MaterialRequirement, Integer> deliver) {
-        for (int row = 0; row < reqs.size() && row < 5; row++) {
-            MaterialRequirement req = reqs.get(row);
-            int need = req.amount();
-            int have = Math.min(need, delivered.applyAsInt(req));
-            double frac = need <= 0 ? 1 : (double) have / need;
-            boolean done = have >= need;
-            Object[] pairs = {"material", Text.pretty(req.material().name()), "delivered", have, "required", need,
-                    "remaining", need - have, "percent", (int) Math.floor(frac * 100)};
-            int base = row * 9;
-            java.util.function.Consumer<org.bukkit.event.inventory.InventoryClickEvent> click =
-                    e -> deliver.accept(req, e.isRightClick() ? req.material().getMaxStackSize() : Integer.MAX_VALUE);
-
-            List<String> lore = new ArrayList<>(msg().list("gui.materials.material-lore", pairs));
-            if (canDeliver && !done) lore.addAll(msg().list("gui.materials.material-hint", pairs));
-            gui.set(base, new ItemBuilder(req.material()).amount(Math.max(1, Math.min(64, need - have)))
-                    .name(msg().get(done ? "gui.materials.material-name-done" : "gui.materials.material-name", pairs))
-                    .lore(lore).glow(done).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
-                    canDeliver && !done ? click : null);
-
-            double cells = frac * BAR_LENGTH;
-            int full = (int) Math.floor(cells);
-            List<String> barLore = msg().list("gui.materials.bar-lore", pairs);
-            for (int i = 0; i < BAR_LENGTH; i++) {
-                String state = i < full ? "bar-filled" : (i == full && cells > full) ? "bar-partial" : "bar-empty";
-                Material fallback = switch (state) {
-                    case "bar-filled" -> Material.LIME_STAINED_GLASS_PANE;
-                    case "bar-partial" -> Material.YELLOW_STAINED_GLASS_PANE;
-                    default -> Material.RED_STAINED_GLASS_PANE;
-                };
-                gui.set(base + 1 + i, icon("gui.materials." + state, fallback, "gui.materials.bar-name", barLore, pairs));
-            }
-            if (canDeliver) {
-                gui.set(base + 8, icon(done ? "gui.materials.deliver-done" : "gui.materials.deliver", done ? Material.LIME_DYE : Material.HOPPER,
-                        done ? "gui.materials.deliver-done-name" : "gui.materials.deliver-name",
-                        msg().list(done ? "gui.materials.deliver-done-lore" : "gui.materials.deliver-lore", pairs), pairs),
-                        done ? null : click);
-            }
-        }
-    }
-
     // ------------------------------------------------------------------ town founding (Town Manager before the town exists)
 
+    /** Founding GUI: bar cells per requirement row (columns 3-7), each one is 20%. */
+    public static final int FOUNDING_BAR = 5;
+
     /**
-     * Building-material GUI of a town under construction. Bottom row: progress, cancel, "deliver
-     * everything" (or "build" once complete) and close. Clicking own stacks delivers them.
+     * Founding GUI (design 2026-11-29), layout in config.yml {@code town-founding.menu}:
+     * nether stars in the corners, blue panes next to them, black panes on the rest of the edge, the
+     * hanging sign (slot 4) with the welcome text, and the finish button (slot 49: red dye until every
+     * requirement is met, then green dye; clicking it founds the village). Each requirement row:
+     * item (column 2), 5 panes that turn from red to green per 20% deposited (columns 3-7) and a hopper
+     * (column 8): left click deposits everything, right click one batch (64 items / $1000).
      */
     public static void founding(Player p, FoundingProject proj) {
         if (!guard(p, Feature.TOWN_FOUNDING)) return;
@@ -665,101 +998,92 @@ public final class Menus {
             if (fs.projectOf(proj.owner()) == proj) founding(p, proj);
             else p.closeInventory();
         };
-        Gui gui = new Gui(msg().get("gui.founding.title", "town", proj.townName()));
-        materialRows(gui, fs.requirements(), proj::delivered, owner, (req, max) -> {
-            fs.deliver(p, proj, req, max, -1);
-            Bukkit.getScheduler().runTask(plugin(), reopen);
-        });
-
-        String base = "town-founding.gui.";
+        String base = "town-founding.menu.";
+        var cfg = plugin().configs().main();
         int size = fs.radius() * 2 + 1;
-        gui.set(45, icon(base + "info", Material.BEACON, "gui.founding.info-name", msg().list("gui.founding.info-lore",
-                "town", proj.townName(), "owner", name(proj.owner()), "percent", fs.percent(proj), "size", size),
-                "town", proj.townName()));
-        if (owner) {
-            gui.set(47, icon(base + "cancel", Material.TNT, "gui.founding.cancel-name", msg().list("gui.founding.cancel-lore")), e -> {
-                if (!e.isShiftClick()) return;
-                fs.cancel(p).send(p);
-                p.closeInventory();
-            });
+        Gui gui = new Gui(msg().get("gui.founding-menu.title", "town", proj.townName()));
+
+        ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "corner.slots")) gui.set(slot, corner);
+        ItemStack accent = cfgIcon(base + "border-accent", Material.BLUE_STAINED_GLASS_PANE).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "border-accent.slots")) gui.set(slot, accent);
+
+        gui.set(cfgSlot(base + "info", 4), cfgIcon(base + "info", Material.OAK_HANGING_SIGN)
+                .name(msg().get("gui.founding-menu.info-name", "town", proj.townName()))
+                .lore(msg().list("gui.founding-menu.info-lore", "town", proj.townName(), "size", size,
+                        "percent", fs.percent(proj)))
+                .build());
+        // finish button: red while something is missing, green once everything is in; the green one founds the village
+        boolean complete = fs.complete(proj);
+        String finish = complete ? "finish" : "finish-locked";
+        gui.set(cfgSlot(base + finish, 49), cfgIcon(base + finish, complete ? Material.GREEN_DYE : Material.RED_DYE)
+                .name(msg().get("gui.founding-menu." + finish + "-name", "town", proj.townName(), "size", size))
+                .lore(msg().list("gui.founding-menu." + finish + "-lore", "town", proj.townName(), "size", size,
+                        "percent", fs.percent(proj)))
+                .build(), owner ? e -> {
             if (fs.complete(proj)) {
-                gui.set(49, icon(base + "build", Material.EMERALD_BLOCK, "gui.founding.build-name",
-                        msg().list("gui.founding.build-lore", "town", proj.townName(), "size", size)), e -> {
-                    fs.tryFound(p, proj);
-                    Bukkit.getScheduler().runTask(plugin(), reopen);
-                });
+                fs.tryFound(p, proj);
+                Bukkit.getScheduler().runTask(plugin(), reopen);
             } else {
-                gui.set(49, icon(base + "deliver-all", Material.CHEST, "gui.founding.deliver-all-name",
-                        msg().list("gui.founding.deliver-all-lore")), e -> {
-                    fs.deliverAll(p, proj);
-                    Bukkit.getScheduler().runTask(plugin(), reopen);
-                });
+                msg().send(p, "founding.not-ready", "percent", fs.percent(proj));
             }
+        } : null);
+
+        List<MaterialRequirement> reqs = fs.requirements();
+        List<Integer> rows = fs.rows();
+        for (int i = 0; i < reqs.size() && i < rows.size(); i++) {
+            MaterialRequirement req = reqs.get(i);
+            int row = rows.get(i) * 9;
+            int need = req.amount();
+            int have = Math.min(need, proj.delivered(req));
+            boolean done = have >= need;
+            int percent = need <= 0 ? 100 : (int) Math.floor(have * 100.0 / need);
+            String shown = req.money() ? money(have) : String.valueOf(have);
+            String required = req.money() ? money(need) : String.valueOf(need);
+            String batch = req.money() ? money(fs.batch(req)) : String.valueOf(fs.batch(req));
+            Object[] pairs = {"material", req.displayName(plugin()), "delivered", shown, "required", required,
+                    "remaining", req.money() ? money(need - have) : String.valueOf(need - have), "percent", percent, "batch", batch};
+
+            // the requirement (column 2)
+            gui.set(row + 1, new ItemBuilder(req.icon())
+                    .name(msg().get(done ? "gui.founding-menu.requirement-name-done" : "gui.founding-menu.requirement-name", pairs))
+                    .lore(msg().list(req.money() ? "gui.founding-menu.requirement-lore-money" : "gui.founding-menu.requirement-lore", pairs))
+                    .glow(done).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build());
+
+            // progress: each pane is 20% (red -> green)
+            int green = need <= 0 ? FOUNDING_BAR : (int) Math.floor((double) have * FOUNDING_BAR / need);
+            for (int c = 0; c < FOUNDING_BAR; c++) {
+                boolean filled = c < green;
+                gui.set(row + 2 + c, cfgIcon(base + (filled ? "bar-filled" : "bar-empty"),
+                        filled ? Material.GREEN_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE)
+                        .name(msg().get("gui.founding-menu.bar-name", pairs)).build());
+            }
+
+            // hopper (column 8)
+            List<String> hopperLore = msg().list(done ? "gui.founding-menu.deliver-lore-done"
+                    : req.money() ? "gui.founding-menu.deliver-lore-money" : "gui.founding-menu.deliver-lore", pairs);
+            gui.set(row + 7, cfgIcon(base + "deliver", Material.HOPPER)
+                            .name(msg().get("gui.founding-menu.deliver-name", pairs)).lore(owner ? hopperLore : List.of()).build(),
+                    owner ? e -> {
+                        int max = e.isRightClick() ? fs.batch(req) : Integer.MAX_VALUE;
+                        fs.deliver(p, proj, req, max, -1);
+                        Bukkit.getScheduler().runTask(plugin(), reopen);
+                    } : null);
+        }
+        if (owner) {
             gui.onPlayerInventoryClick(e -> {
                 fs.deliverSlot(p, proj, e.getSlot(), e.getCurrentItem());
                 Bukkit.getScheduler().runTask(plugin(), reopen);
             });
         }
-        gui.set(53, GuiItems.close(), e -> p.closeInventory());
-        gui.fill(GuiItems.filler()).open(p);
-    }
-
-    // ------------------------------------------------------------------ tier upgrade (experience bottle)
-
-    /** Requirements for the next tier: materials (delivered in batches), treasury money and members. */
-    public static void tierUpgrade(Player p) {
-        if (!guard(p, Feature.TOWN_TIERS)) return;
-        Town town = requireTown(p);
-        if (town == null) return;
-        var tiers = plugin().tiers();
-        Tier current = tiers.of(town);
-        Tier next = tiers.next(town);
-        String base = "town-tiers-gui.";
-        Gui gui;
-        if (next == null) {
-            gui = new Gui(msg().get("gui.tier.title-max", "town", town.name()));
-            gui.set(22, new ItemBuilder(Material.NETHER_STAR).name(msg().get("gui.tier.max-name", "tier", tiers.displayName(current)))
-                    .lore(msg().list("gui.tier.max-lore", "town", town.name())).build());
-        } else {
-            gui = new Gui(msg().get("gui.tier.title", "town", town.name(), "next", tiers.displayName(next)));
-            boolean deliver = tiers.canDeliver(p, town);
-            Runnable reopen = () -> tierUpgrade(p);
-            materialRows(gui, next.upgradeMaterials(), town::tierDelivered, deliver, (req, max) -> {
-                tiers.deliver(p, town, req, max, -1);
-                Bukkit.getScheduler().runTask(plugin(), reopen);
-            });
-            double treasury = plugin().treasury().balance(town);
-            boolean moneyOk = treasury >= next.upgradeMoney();
-            boolean membersOk = town.members().size() >= next.upgradeMinMembers();
-            gui.set(46, icon(base + "info", Material.EXPERIENCE_BOTTLE, "gui.tier.info-name", msg().list("gui.tier.info-lore",
-                    "tier", tiers.displayName(current), "next", tiers.displayName(next), "percent", tiers.percent(town),
-                    "size", next.claimRadius() * 2 + 1, "treasury_limit", money(next.treasuryLimit()),
-                    "bank_limit", money(next.bankLimit()), "slots", next.memberSlots()), "next", tiers.displayName(next)));
-            gui.set(47, icon(base + "money", Material.GOLD_INGOT, moneyOk ? "gui.tier.money-name-ok" : "gui.tier.money-name",
-                    msg().list("gui.tier.money-lore", "treasury", money(treasury), "required", money(next.upgradeMoney()))));
-            gui.set(48, icon(base + "members", Material.PLAYER_HEAD, membersOk ? "gui.tier.members-name-ok" : "gui.tier.members-name",
-                    msg().list("gui.tier.members-lore", "members", town.members().size(), "required", next.upgradeMinMembers())));
-            if (tiers.materialsComplete(town, next)) {
-                gui.set(49, icon(base + "upgrade", Material.EMERALD_BLOCK, "gui.tier.upgrade-name",
-                        msg().list(tiers.canUpgrade(p, town) ? "gui.tier.upgrade-lore" : "gui.tier.upgrade-lore-member",
-                                "next", tiers.displayName(next)), "next", tiers.displayName(next)),
-                        e -> after(p, tiers.upgrade(p, town), reopen));
-            } else if (deliver) {
-                gui.set(49, icon(base + "deliver-all", Material.CHEST, "gui.founding.deliver-all-name",
-                        msg().list("gui.founding.deliver-all-lore")), e -> {
-                    tiers.deliverAll(p, town);
-                    Bukkit.getScheduler().runTask(plugin(), reopen);
-                });
-            }
-            if (deliver) {
-                gui.onPlayerInventoryClick(e -> {
-                    tiers.deliverSlot(p, town, e.getSlot(), e.getCurrentItem());
-                    Bukkit.getScheduler().runTask(plugin(), reopen);
-                });
-            }
+        // black outline on the remaining edge slots, grey for anything left inside
+        ItemStack border = cfgIcon(base + "border", Material.BLACK_STAINED_GLASS_PANE).name(" ").build();
+        for (int slot = 0; slot < gui.size(); slot++) {
+            int r = slot / 9, c = slot % 9;
+            boolean edge = r == 0 || r == gui.size() / 9 - 1 || c == 0 || c == 8;
+            if (edge && gui.getInventory().getItem(slot) == null) gui.set(slot, border);
         }
-        gui.set(45, GuiItems.back(), e -> town(p));
-        gui.set(53, GuiItems.close(), e -> p.closeInventory());
-        gui.fill(GuiItems.filler()).open(p);
+        gui.fill(cfgIcon(base + "filler", Material.GRAY_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }
+
 }

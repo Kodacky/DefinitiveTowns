@@ -87,6 +87,10 @@ public final class ProfileManager {
         p.setUnspentPoints(c.getInt("points"));
         p.setMana(c.getDouble("mana"));
         p.setBank(c.getDouble("bank"));
+        p.setDividendPending(c.getDouble("dividend.pending"));
+        p.setDividendLast(c.getLong("dividend.last"));
+        p.setRefundPending(c.getDouble("refund.pending"));
+        p.setRefundTown(c.getString("refund.town", ""));
         for (Stat s : Stat.values()) p.setStat(s, c.getInt("stats." + s.key()));
         ConfigurationSection active = c.getConfigurationSection("quests.active");
         if (active != null) {
@@ -106,6 +110,10 @@ public final class ProfileManager {
         c.set("points", p.unspentPoints());
         c.set("mana", p.mana());
         c.set("bank", p.bank());
+        c.set("dividend.pending", p.dividendPending());
+        c.set("dividend.last", p.dividendLast());
+        c.set("refund.pending", p.refundPending());
+        c.set("refund.town", p.refundTown());
         for (Stat s : Stat.values()) c.set("stats." + s.key(), p.stat(s));
         for (Map.Entry<String, int[]> e : p.activeQuests().entrySet()) {
             c.set("quests.active." + e.getKey(), Arrays.stream(e.getValue()).boxed().toList());

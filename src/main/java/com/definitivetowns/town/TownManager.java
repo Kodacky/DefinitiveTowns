@@ -54,7 +54,10 @@ public final class TownManager {
                 t.setLedgerBalance(s.getDouble("balance"));
                 ConfigurationSection members = s.getConfigurationSection("members");
                 if (members != null) {
+                    ConfigurationSection joined = s.getConfigurationSection("joined");
                     for (String m : members.getKeys(false)) {
+                        // members from before the land rule get a fresh deadline from now
+                        t.setJoinedAt(UUID.fromString(m), joined != null ? joined.getLong(m, System.currentTimeMillis()) : System.currentTimeMillis());
                         TownRole role = TownRole.valueOf(members.getString(m, "RESIDENT"));
                         if (role != TownRole.MAYOR) t.putMember(UUID.fromString(m), role);
                     }
@@ -84,7 +87,10 @@ public final class TownManager {
             cfg.set(p + "mayor", t.mayor().toString());
             cfg.set(p + "created", t.createdAt());
             cfg.set(p + "balance", t.ledgerBalance());
-            for (Map.Entry<UUID, TownRole> e : t.roles().entrySet()) cfg.set(p + "members." + e.getKey(), e.getValue().name());
+            for (Map.Entry<UUID, TownRole> e : t.roles().entrySet()) {
+                cfg.set(p + "members." + e.getKey(), e.getValue().name());
+                cfg.set(p + "joined." + e.getKey(), t.joinedAt(e.getKey()));
+            }
             for (Map.Entry<String, Integer> e : t.upgrades().entrySet()) cfg.set(p + "upgrades." + e.getKey(), e.getValue());
             cfg.set(p + "tier", t.tier());
             for (Map.Entry<String, Integer> e : t.tierDeliveredMap().entrySet()) cfg.set(p + "tier-delivered." + e.getKey(), e.getValue());
@@ -133,7 +139,8 @@ public final class TownManager {
 
     /** The leader plus the tier's member slots plus the "member-limit" upgrade effect. */
     public int memberLimit(Town town) {
-        return 1 + plugin.tiers().of(town).memberSlots() + (int) plugin.upgrades().effect(town, "member-limit");
+        int base = 1 + plugin.tiers().of(town).memberSlots() + (int) plugin.upgrades().effect(town, "member-limit");
+        return (int) Math.max(base, plugin.townUpgrades().effect(town, "max-members", 0));
     }
 
     // ------------------------------------------------------------------ actions
@@ -168,10 +175,37 @@ public final class TownManager {
         if (cost > 0 && !plugin.economy().withdraw(player, cost)) return Result.fail("economy-error");
 
         Town town = new Town(UUID.randomUUID(), name, player.getUniqueId(), System.currentTimeMillis());
+        town.setJoinedAt(player.getUniqueId(), System.currentTimeMillis());
         index(town);
         plugin.treasury().onTownCreated(town);
         save(true);
         return Result.ok("town.created", "town", name, "cost", plugin.economy().format(cost));
+    }
+
+    /** The leader renames the village (same rules as a new name). */
+    public Result rename(Player player, String newName) {
+        Town town = townOf(player.getUniqueId());
+        if (town == null) return Result.fail("town.not-in-town");
+        if (town.role(player.getUniqueId()) != TownRole.MAYOR) return Result.fail("town.mayor-only");
+        String name = newName.trim();
+        if (name.equalsIgnoreCase(town.name()) && !name.equals(town.name())) {
+            // only the letter case changes: allowed even though the name is "taken" by this town
+            byName.remove(town.name().toLowerCase(Locale.ROOT));
+        } else {
+            Result bad = checkName(name);
+            if (bad != null) return bad;
+            for (FoundingProject fp : plugin.founding().all()) {
+                if (fp.townName().equalsIgnoreCase(name)) return Result.fail("town.name-taken", "town", name);
+            }
+            byName.remove(town.name().toLowerCase(Locale.ROOT));
+        }
+        String old = town.name();
+        town.setName(name);
+        byName.put(name.toLowerCase(Locale.ROOT), town.id());
+        save(true);
+        plugin.journeyMap().markDirty();
+        broadcast(town, "town.renamed-broadcast", "old", old, "town", name, "player", player.getName());
+        return Result.ok("town.renamed", "old", old, "town", name);
     }
 
     public Result disband(Player player) {
@@ -184,6 +218,9 @@ public final class TownManager {
 
     /** Removes a town with all its claims. Remaining treasury goes to the mayor if configured. */
     public void disbandTown(Town town) {
+        refundPersonalAccounts(town);
+        plugin.plots().removeTown(town.id());
+        plugin.diplomacy().removeTown(town.id());
         plugin.claims().removeTownClaims(town.id());
         if (town.managerNpc() != null && plugin.configs().main().getBoolean("town-founding.remove-manager-on-disband", true)) {
             plugin.npcs().remove(town.managerNpc());
@@ -198,6 +235,28 @@ public final class TownManager {
         plugin.journeyMap().markDirty();
     }
 
+    /**
+     * The village's vaults close: every member's personal account is paid into their wallet. Online
+     * members get it at once; offline members get a [COLLECT] message in chat when they next join.
+     */
+    private void refundPersonalAccounts(Town town) {
+        for (UUID m : town.members()) {
+            com.definitivetowns.player.PlayerProfile prof = plugin.profiles().get(m);
+            double amount = prof.bank();
+            if (amount <= 0) continue;
+            prof.setBank(0);
+            Player online = Bukkit.getPlayer(m);
+            if (online != null && plugin.economy().available() && plugin.economy().deposit(online, amount)) {
+                plugin.messages().send(online, "bank.disband-refunded", "town", town.name(),
+                        "amount", plugin.economy().format(amount));
+            } else {
+                prof.setRefundPending(prof.refundPending() + amount);
+                prof.setRefundTown(town.name());
+            }
+            plugin.profiles().save(prof);
+        }
+    }
+
     public Result invite(Player inviter, Player target) {
         Town town = townOf(inviter.getUniqueId());
         if (town == null) return Result.fail("town.not-in-town");
@@ -206,7 +265,13 @@ public final class TownManager {
         if (town.members().size() >= memberLimit(town)) return Result.fail("town.member-limit", "limit", memberLimit(town));
         long ttl = plugin.configs().main().getLong("towns.invite-expire-seconds", 120) * 1000L;
         invites.put(target.getUniqueId(), new Invite(town.id(), System.currentTimeMillis() + ttl));
-        plugin.messages().send(target, "town.invite-received", "town", town.name(), "player", inviter.getName());
+        com.definitivetowns.util.ChatButtons.send(target,
+                plugin.messages().get("town.invite-message", "town", town.name(), "player", inviter.getName()),
+                java.util.Map.of(
+                        "accept", new com.definitivetowns.util.ChatButtons.Button(plugin.messages().raw("town.invite-accept"),
+                                "/dt town join " + town.name(), plugin.messages().raw("town.invite-accept-hover").replace("%town%", town.name())),
+                        "decline", new com.definitivetowns.util.ChatButtons.Button(plugin.messages().raw("town.invite-decline"),
+                                "/dt town decline " + town.name(), plugin.messages().raw("town.invite-decline-hover").replace("%town%", town.name()))));
         return Result.ok("town.invite-sent", "player", target.getName());
     }
 
@@ -221,11 +286,31 @@ public final class TownManager {
         if (town.members().size() >= memberLimit(town)) return Result.fail("town.member-limit", "limit", memberLimit(town));
         invites.remove(player.getUniqueId());
         town.putMember(player.getUniqueId(), TownRole.RESIDENT);
+        town.setJoinedAt(player.getUniqueId(), System.currentTimeMillis());
         playerTown.put(player.getUniqueId(), town.id());
         save(true);
         plugin.journeyMap().markDirty();
         broadcast(town, "town.member-joined", "player", player.getName());
+        if (plugin.plots().needsLand(player.getUniqueId(), town)) {
+            plugin.messages().send(player, "plot.deadline-joined", "town", town.name(),
+                    "days", plugin.configs().main().getLong("towns.land-deadline-days", 7));
+        }
         return Result.ok("town.joined", "town", town.name());
+    }
+
+    /** [Decline] on an invitation: forgets it and tells the inviting village. */
+    public Result decline(Player player, String townName) {
+        Town town = byName(townName);
+        Invite inv = invites.get(player.getUniqueId());
+        if (town == null || inv == null || !inv.townId().equals(town.id())) return Result.fail("town.no-invite", "town", townName);
+        invites.remove(player.getUniqueId());
+        for (UUID m : town.members()) {
+            Player online = Bukkit.getPlayer(m);
+            if (online != null && town.role(m).canManage()) {
+                plugin.messages().send(online, "town.invite-declined-notice", "player", player.getName());
+            }
+        }
+        return Result.ok("town.invite-declined", "town", town.name());
     }
 
     public Result leave(Player player) {
@@ -256,12 +341,35 @@ public final class TownManager {
         if (!town.isMember(target.getUniqueId()) || target.getUniqueId().equals(player.getUniqueId())) {
             return Result.fail("town.target-not-member", "player", String.valueOf(target.getName()));
         }
+        // at most towns.max-managers leaders + assistants (a new leader turns the old one into an assistant)
+        int max = plugin.configs().main().getInt("towns.max-managers", 3);
+        boolean targetManages = town.role(target.getUniqueId()).canManage();
+        if (role.canManage() && !targetManages && managers(town) + 1 > max) {
+            return Result.fail("town.manager-limit", "max", max);
+        }
         town.putMember(target.getUniqueId(), role);
         save(true);
         return Result.ok("town.role-changed", "player", String.valueOf(target.getName()), "role", role.name());
     }
 
+    /** Leader + assistants. */
+    public int managers(Town town) {
+        int n = 0;
+        for (TownRole r : town.roles().values()) if (r.canManage()) n++;
+        return n;
+    }
+
+    /** A resident who did not buy land in time is removed (towns.land-deadline-days). */
+    public void removeLandless(Town town, UUID player) {
+        String name = String.valueOf(Bukkit.getOfflinePlayer(player).getName());
+        removeMember(town, player);
+        broadcast(town, "plot.removed-landless-broadcast", "player", name);
+        Player online = Bukkit.getPlayer(player);
+        if (online != null) plugin.messages().send(online, "plot.removed-landless", "town", town.name());
+    }
+
     private void removeMember(Town town, UUID player) {
+        plugin.plots().release(player, town);
         town.removeMember(player);
         playerTown.remove(player);
         plugin.claims().handleMemberLeft(player, town);

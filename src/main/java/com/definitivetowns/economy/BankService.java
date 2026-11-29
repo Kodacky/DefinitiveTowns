@@ -28,7 +28,12 @@ public final class BankService {
     public double limit(OfflinePlayer player) {
         Town town = plugin.towns().townOf(player.getUniqueId());
         return town == null ? plugin.configs().main().getDouble("bank.limit-without-town", 0)
-                : plugin.tiers().of(town).bankLimit();
+                : bankLimit(town);
+    }
+
+    private double bankLimit(Town town) {
+        double tier = plugin.tiers().of(town).bankLimit();
+        return tier <= 0 ? tier : plugin.townUpgrades().effect(town, "bank-limit", tier);
     }
 
     /** Money that still fits. In a town, a limit of 0 or less means unlimited; without a town it means no deposits. */
@@ -67,5 +72,18 @@ public final class BankService {
         }
         plugin.profiles().save(prof);
         return Result.ok("bank.withdrawn", "amount", plugin.economy().format(amount), "balance", plugin.economy().format(prof.bank()));
+    }
+
+    /** Personal account to a cash bill. */
+    public Result withdrawCash(Player player, double amount) {
+        if (!plugin.isEnabled(Feature.PERSONAL_BANK) || !plugin.isEnabled(Feature.CASH)) return Result.fail("module-disabled");
+        Result bad = plugin.cash().checkAmount(amount);
+        if (bad != null) return bad;
+        PlayerProfile prof = plugin.profiles().get(player);
+        if (prof.bank() < amount) return Result.fail("bank.insufficient", "amount", plugin.economy().format(amount));
+        prof.setBank(prof.bank() - amount);
+        plugin.profiles().save(prof);
+        plugin.cash().give(player, plugin.cash().createNote(amount, player.getName()));
+        return Result.ok("bank.withdrawn-cash", "amount", plugin.cash().billAmount(amount), "balance", plugin.economy().format(prof.bank()));
     }
 }

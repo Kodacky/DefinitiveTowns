@@ -19,9 +19,11 @@ quests:
     repeatable: true
     cooldown-seconds: 3600
     description:
-      - "&7Wolves are attacking the herds."
+      - "&7Howls echo through the night and the"
+      - "&7shepherds count fewer sheep each dawn."
+      - "&7Hunt the wolves before the herds are gone."
     objectives:
-      - {type: KILL_ENTITY, target: WOLF, amount: 5, description: "Kill wolves"}
+      - {type: KILL_ENTITY, target: WOLF, amount: 5, description: "Slay wolves"}
     rewards:
       money: 150
       xp: 60
@@ -34,10 +36,11 @@ quests:
     required-level: 1
     repeatable: false
     description:
+      - "&7The mine foreman needs fresh hands."
       - "&7Prove you can swing a pickaxe."
     objectives:
-      - {type: BREAK_BLOCK, target: STONE, amount: 64, description: "Mine stone"}
-      - {type: COLLECT_ITEM, target: IRON_INGOT, amount: 8, description: "Bring iron ingots"}
+      - {type: BREAK_BLOCK, target: STONE, amount: 64, description: "Hew stone"}
+      - {type: COLLECT_ITEM, target: IRON_INGOT, amount: 8, description: "Deliver iron ingots to the foreman"}
     rewards:
       money: 250
       xp: 120
@@ -50,7 +53,8 @@ quests:
     required-level: 1
     repeatable: false
     description:
-      - "&7Grow stronger."
+      - "&7Every legend starts small. Train,"
+      - "&7fight and grow stronger."
     objectives:
       - {type: REACH_LEVEL, amount: 5, description: "Reach level 5"}
     rewards:

@@ -9,12 +9,14 @@ import java.util.UUID;
 
 public final class Town {
     private final UUID id;
-    private final String name;
+    private String name;
     private final long createdAt;
     private UUID mayor;
     /** Internal ledger balance (used when treasury.use-vault-bank is false). */
     private double balance;
     private final Map<UUID, TownRole> members = new LinkedHashMap<>();
+    /** When each member joined (millis), for the land deadline. */
+    private final Map<UUID, Long> joined = new HashMap<>();
     private final Map<String, Integer> upgrades = new HashMap<>();
     /** Town Manager NPC and the chunk the town core was built around (null for towns created without founding). */
     private String managerNpc;
@@ -35,6 +37,7 @@ public final class Town {
 
     public UUID id() { return id; }
     public String name() { return name; }
+    void setName(String name) { this.name = name; }
     public long createdAt() { return createdAt; }
     public UUID mayor() { return mayor; }
     public double ledgerBalance() { return balance; }
@@ -64,7 +67,16 @@ public final class Town {
         members.put(player, role);
     }
 
+    public long joinedAt(UUID player) {
+        return joined.getOrDefault(player, 0L);
+    }
+
+    public void setJoinedAt(UUID player, long time) {
+        joined.put(player, time);
+    }
+
     void removeMember(UUID player) {
+        joined.remove(player);
         members.remove(player);
     }
 

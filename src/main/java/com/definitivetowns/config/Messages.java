@@ -21,6 +21,11 @@ public final class Messages {
         return value != null ? value : "&cMissing message: " + key;
     }
 
+    /** True when messages.yml (or the bundled default) has this key. */
+    public boolean has(String key) {
+        return plugin.configs().messages().contains(key);
+    }
+
     public String get(String key, Object... pairs) {
         String prefix = plugin.configs().messages().getString("prefix");
         if (prefix == null) prefix = "";

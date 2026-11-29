@@ -4,6 +4,11 @@
 #           /dt market price <price per item>. Stock = what is inside your chests.
 #  Buyers:  /dt market or a Market NPC.
 # ============================================================================
+# Residents see / buy from their own settlement's market, plus settlements they have a direct truce or
+# trade agreement with ("Politics" upgrade, /dt town relation). Players without a settlement only see
+# each other. false = everyone sees everything.
+cross-town-requires-politics: true
+
 # Percent taken from every sale. The "market-tax-reduction" upgrade effect lowers it.
 tax-percent: 5.0
 # SELLER_TOWN = tax goes to the seller's town treasury, NONE = removed from the economy.

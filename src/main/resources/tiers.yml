@@ -31,19 +31,23 @@ tiers:
     name: "&eTown"
     treasury-limit: 100000
     bank-limit: 250000
-    member-slots: 8
-    claim-radius: 2
+    # players besides the leader: 9 = 10 players in total
+    member-slots: 9
+    # keeps the 11x11 a Village reaches with all its upgrades
+    claim-radius: 5
+    # Town Founding (anvil): every Village upgrade must be owned first.
     upgrade:
-      money: 5000
-      min-members: 2
+      # must be in the TOWN TREASURY; it is paid from there when the Town is founded
+      money: 25000
+      min-members: 0
       materials:
-        - {material: STONE_BRICKS, amount: 512}
-        - {material: OAK_PLANKS, amount: 512}
-        - {material: IRON_INGOT, amount: 128}
-        - {material: GOLD_INGOT, amount: 32}
-        - {material: GLASS, amount: 128}
+        - {id: STONE_BRICKS, item: STONE_BRICKS, amount: 1024}
+        - {id: GOLD_BLOCK, item: GOLD_BLOCK, amount: 64}
+        - {id: OBSIDIAN, item: OBSIDIAN, amount: 128}
   3:
     name: "&6Kingdom"
+    # not reachable yet (its requirements come later)
+    available: false
     treasury-limit: 1000000
     bank-limit: 1000000
     member-slots: 20

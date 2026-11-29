@@ -2,6 +2,37 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.7.0 — Village & Town GUIs, upgrades, plots, politics
+**Update note:** delete `messages.yml`, `items.yml`, `quests.yml`, `upgrades.yml` and `tiers.yml` from
+`plugins/DefinitiveTowns/` once, so the new texts and Town rules load.
+
+- **All GUIs redesigned** from the design screenshots (nether-star corners, blue accents for Villages,
+  orange for Towns), every slot / material / custom-model-data configurable:
+  - Village founding: 512 logs (any type), 512 cobblestone, 128 bread, $5,000; 5 panes per row turn green
+    per 20%; hopper left = everything, right = 64 items / $1,000; red dye turns green dye, click = found.
+  - Village / Town Management Menu (sign, lectern info, invitations, upgrades, treasury, founding, NPC's).
+  - Treasury: personal account (left) + town treasury (right), $100 / $1,000 / $10,000, amount typed in
+    chat, max; left deposit, right withdraw, shift-right withdraw as a "$x Bill"; 25% bars.
+  - Members: residents / travellers (lectern), player heads with level, stats, purse, village; kick / leave
+    after typing `confirm`; invitations with [Accept] / [Decline].
+  - Settings: the 7 protection laws, rename (chat), disband after typing `confirm`.
+  - Village Upgrades (6, in order), Town Founding (1,024 stone bricks, 64 gold blocks, 128 obsidian,
+    $25,000 in the treasury), Town Upgrades (8, in order).
+- **Village upgrades:** 5x5 / 9x9 / 11x11 land, $100K account / $25K treasury, protection settings unlock,
+  daily 5% treasury dividend for the leader ([COLLECT] in chat).
+- **Town:** $250K accounts, $100K treasury, 10 players. Upgrades: Hall of Townsfolk (NPC's menu), Real
+  Estate (plots up to 3x3), 15x15 land, Politics, Personal Investment (1% daily savings dividend), Better
+  Bounties (+25% mob money), Looks Crowded (15 players), Unlimited Chunks (Surveyor's Rod `/dt chunkwand`:
+  basket, distance pricing, particle borders, [BUY] / [CLEAR]).
+- **Plots** (`/dt plot`): managers sell plots of town land, residents must buy one within 7 days of joining
+  or are removed; without land no town NPCs. Plot owners build on their plot only.
+- **Politics** (`/dt town relation`): truce / trade / war offers with [Accept] / [Decline]; truce and trade
+  partners see each other's market (direct partners only); war shows red on JourneyMap.
+- **Rules:** at most 3 managers per settlement; dying loses 50% of the wallet (`death-penalty`); disbanding
+  refunds every personal account ([COLLECT] for offline members).
+- **Requirements** accept item tags (`#minecraft:logs_that_burn`) and money.
+- **All texts rewritten in an RPG style.**
+
 ## 0.6.3 — bugfix
 - Town Manager menu matches the design: black glass-pane outline along the edges between the orange
   corners (`town-menu.border`), grey glass panes inside (`town-menu.filler`). 0.6.2 wrongly made all of it black.

@@ -22,6 +22,14 @@ modules:
   town-tiers: true
   # Personal bank (chest in the Town Manager menu, /dt bank).
   personal-bank: true
+  # Settlement upgrades per tier (tier-upgrades.yml): bigger land, limits, settings, dividend.
+  town-upgrades: true
+  # /dt chunkwand: buying single chunks around a town ("Unlimited Chunks" upgrade).
+  chunk-shop: true
+  # Plots: managers sell pieces of town land, residents must buy one (/dt plot).
+  plots: true
+  # Dying loses part of the wallet (money in the personal account / treasury is safe).
+  death-penalty: true
   claims: true
   upgrades: true
   treasury: true
@@ -56,6 +64,15 @@ towns:
   creation-cost: 0.0
   # Member limit = leader + the tier's member-slots (tiers.yml) + the "member-limit" upgrade effect.
   invite-expire-seconds: 120
+  # Most managers a settlement may have (the leader + assistants).
+  max-managers: 3
+  # Residents (everyone but the managers) must buy a plot of land inside the settlement (/dt plot buy).
+  land-required: true
+  # Days after joining to buy a plot; afterwards the resident is removed. Without a plot they can't use
+  # the settlement's NPCs.
+  land-deadline-days: 7
+  # Word to type in chat to confirm disbanding, kicking a member or leaving the village (GUIs).
+  confirm-word: confirm
 
 claims:
   # Players must be in a town to claim. If false, townless players get personal claims too.
@@ -116,13 +133,8 @@ treasury:
     max-per-interval: 1000
 
 cash:
+  # Bill name / lore: messages.yml cash.bill-name / cash.bill-lore.
   material: PAPER
-  name: "&a%amount% &7Town Cash"
-  lore:
-    - "&7Physical money for trades in person."
-    - "&7Issued by: &f%issuer%"
-    - ""
-    - "&eRight-click a Banker or use /dt cash deposit"
   custom-model-data: 0
   glow: true
   min-amount: 1
@@ -182,20 +194,39 @@ town-founding:
     material: VILLAGER_SPAWN_EGG
     custom-model-data: 0
     glow: true
-  # Building materials (up to 5; one GUI row each). Any item material, modded keys allowed (e.g. "create:andesite_alloy").
-  # Only plain items count (renamed / enchanted / custom items are refused).
-  requirements:
-    - {material: OAK_LOG, amount: 128}
-    - {material: COBBLESTONE, amount: 256}
-    - {material: IRON_INGOT, amount: 32}
-    - {material: GLASS, amount: 64}
-    - {material: WHEAT, amount: 64}
-  # Bottom-row icons of the founding GUI (material + custom-model-data for resource packs).
-  gui:
-    deliver-all: {material: CHEST, custom-model-data: 0}
-    build: {material: EMERALD_BLOCK, custom-model-data: 0}
-    cancel: {material: TNT, custom-model-data: 0}
-    info: {material: BEACON, custom-model-data: 0}
+  # What the village costs (one GUI row each, up to 4). Delivered in any number of batches.
+  #   item:  a material, a modded key ("create:andesite_alloy") or an item tag ("#minecraft:logs_that_burn"
+  #          = every wood log type). Only plain items count (renamed / enchanted / custom items are refused).
+  #   money: paid from the player's wallet.   icon: item shown in the GUI.
+  #   Names shown in the GUI: messages.yml requirement-names.<id>.
+  village-requirements:
+    - {id: LOGS, item: "#minecraft:logs_that_burn", icon: OAK_LOG, amount: 512}
+    - {id: COBBLESTONE, item: COBBLESTONE, amount: 512}
+    - {id: BREAD, item: BREAD, amount: 128}
+    - {id: MONEY, money: 5000, icon: PAPER}
+  # Hopper: left click deposits everything, right click one batch (never more than still needed).
+  right-click:
+    items: 64
+    money: 1000
+  # Founding GUI (double chest, slots 0-53). Every element: material + custom-model-data (resource packs).
+  menu:
+    corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
+    border-accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 17, 36, 44, 46, 52]}
+    # every other empty edge slot
+    border: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
+    # anything left empty inside
+    filler: {material: GRAY_STAINED_GLASS_PANE, custom-model-data: 0}
+    info: {slot: 4, material: OAK_HANGING_SIGN, custom-model-data: 0}
+    # Finish button: "finish-locked" while requirements are missing, "finish" once they are all met
+    # (clicking it founds the village). Cancelling is /dt create cancel.
+    finish-locked: {slot: 49, material: RED_DYE, custom-model-data: 0}
+    finish: {slot: 49, material: GREEN_DYE, custom-model-data: 0}
+    # GUI rows with one requirement each: item in column 2, 5 progress panes (20% each) in columns 3-7,
+    # hopper in column 8.
+    rows: [1, 2, 3, 4]
+    bar-filled: {material: GREEN_STAINED_GLASS_PANE, custom-model-data: 0}
+    bar-empty: {material: RED_STAINED_GLASS_PANE, custom-model-data: 0}
+    deliver: {material: HOPPER, custom-model-data: 0}
 
 bank:
   # Personal bank limits come from the town tier (tiers.yml bank-limit).
@@ -204,21 +235,203 @@ bank:
   deposit-amounts: [100, 1000, 10000]
   withdraw-amounts: [100, 1000, 10000]
 
-# Town Manager menu (after founding, also /dt menu). Double chest: slots 0-53.
+# Village Management Menu (Town Manager after founding, also /dt menu). Double chest: slots 0-53.
 # Every element: slot, material and custom-model-data (for resource-pack graphics).
-town-menu:
-  # Outline: empty slots on the edges (between the orange corners).
-  border: BLACK_STAINED_GLASS_PANE
-  # Every other empty slot inside.
-  filler: GRAY_STAINED_GLASS_PANE
-  accent: {material: ORANGE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [0, 8, 22, 31, 45, 53]}
+village-menu:
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
+  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 17, 20, 21, 23, 24, 36, 38, 39, 40, 41, 42, 44, 46, 52]}
+  # every other empty slot
+  filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
+  sign: {slot: 4, material: OAK_HANGING_SIGN, custom-model-data: 0}
+  info: {slot: 22, material: LECTERN, custom-model-data: 0}
+  # the player head always shows the viewer
+  invite: {slot: 28}
+  upgrades: {slot: 30, material: HOPPER_MINECART, custom-model-data: 0}
+  treasury: {slot: 32, material: GOLD_INGOT, custom-model-data: 0}
+  anvil: {slot: 34, material: ANVIL, custom-model-data: 0}
+
+# Treasury GUI (gold ingot in the Village Management Menu, Banker NPC, /dt bank, /dt town bank).
+# Left: personal account, right: town treasury. Limits come from tiers.yml (bank-limit, treasury-limit).
+# Left click deposits, right click withdraws, shift + right click withdraws as a cash bill.
+treasury-menu:
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
+  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 3, 5, 7, 13, 22, 31, 40, 46, 48, 50, 52]}
+  # Towns (tier 2) use orange accents in the same slots
+  accent-tier-2: {material: ORANGE_STAINED_GLASS_PANE, custom-model-data: 0}
+  # every other empty slot
+  filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
+  sign: {slot: 4, material: OAK_HANGING_SIGN, custom-model-data: 0}
+  # back to the Village Management Menu
+  back: {slot: 49, material: ARROW, custom-model-data: 0}
+  # bars: one pane per 25% of the account limit, filled bottom to top
+  bar-filled: {material: GREEN_STAINED_GLASS_PANE, custom-model-data: 0}
+  bar-empty: {material: RED_STAINED_GLASS_PANE, custom-model-data: 0}
+  personal:
+    header: {slot: 11, material: ENDER_CHEST, custom-model-data: 0}
+    small: {slot: 19, material: IRON_NUGGET, custom-model-data: 0, amount: 100}
+    medium: {slot: 20, material: IRON_INGOT, custom-model-data: 0, amount: 1000}
+    large: {slot: 21, material: IRON_BLOCK, custom-model-data: 0, amount: 10000}
+    # amount typed in chat
+    custom: {slot: 29, material: OAK_SIGN, custom-model-data: 0}
+    # as much as possible
+    max: {slot: 38, material: HOPPER, custom-model-data: 0}
+    bar: [36, 27, 18, 9]
+  treasury:
+    header: {slot: 15, material: CHEST, custom-model-data: 0}
+    small: {slot: 23, material: GOLD_NUGGET, custom-model-data: 0, amount: 100}
+    medium: {slot: 24, material: GOLD_INGOT, custom-model-data: 0, amount: 1000}
+    large: {slot: 25, material: GOLD_BLOCK, custom-model-data: 0, amount: 10000}
+    custom: {slot: 33, material: OAK_SIGN, custom-model-data: 0}
+    max: {slot: 42, material: HOPPER, custom-model-data: 0}
+    bar: [44, 35, 26, 17]
+
+# Town Management Menu: the main menu once the settlement is a Town (tier 2+). Same buttons as the
+# Village menu with orange accents, plus the piglin head "NPC's" (locked until an upgrade with the
+# unlock-npcs effect is owned).
+town-main-menu:
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
+  accent: {material: ORANGE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 17, 20, 21, 23, 24, 36, 38, 39, 41, 42, 44, 46, 49, 52]}
+  # every other empty slot
+  filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
+  sign: {slot: 4, material: OAK_HANGING_SIGN, custom-model-data: 0}
+  info: {slot: 22, material: LECTERN, custom-model-data: 0}
+  invite: {slot: 28}
+  upgrades: {slot: 30, material: HOPPER_MINECART, custom-model-data: 0}
+  treasury: {slot: 32, material: GOLD_INGOT, custom-model-data: 0}
+  anvil: {slot: 34, material: ANVIL, custom-model-data: 0}
+  npcs: {slot: 40, material: PIGLIN_HEAD, custom-model-data: 0}
+
+# Town Founding GUI (anvil in the Village Management Menu): Village -> Town. Requirements: tiers.yml tier 2.
+town-founding-menu:
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
+  border-accent: {material: ORANGE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 17, 36, 44, 46, 52]}
+  # every other empty edge slot
+  border: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
+  # anything left empty inside
+  filler: {material: GRAY_STAINED_GLASS_PANE, custom-model-data: 0}
   info: {slot: 4, material: OAK_HANGING_SIGN, custom-model-data: 0}
-  player: {slot: 13}
-  bank: {slot: 20, material: CHEST, custom-model-data: 0}
-  members: {slot: 24, material: TOTEM_OF_UNDYING, custom-model-data: 0}
-  treasury: {slot: 29, material: ENDER_CHEST, custom-model-data: 0}
-  settings: {slot: 33, material: JUNGLE_DOOR, custom-model-data: 0}
-  upgrade: {slot: 40, material: EXPERIENCE_BOTTLE, custom-model-data: 0}
+  back: {slot: 47, material: ARROW, custom-model-data: 0}
+  # red until everything is met, then green; clicking the green one founds the Town
+  finish-locked: {slot: 49, material: RED_DYE, custom-model-data: 0}
+  finish: {slot: 49, material: GREEN_DYE, custom-model-data: 0}
+  # rows: the materials in order, then the treasury money
+  rows: [1, 2, 3, 4]
+  money-icon: PAPER
+  bar-filled: {material: GREEN_STAINED_GLASS_PANE, custom-model-data: 0}
+  bar-empty: {material: RED_STAINED_GLASS_PANE, custom-model-data: 0}
+  deliver: {material: HOPPER, custom-model-data: 0}
+
+# Village Upgrades GUI (hopper minecart in the Village Management Menu). Upgrades: tier-upgrades.yml.
+upgrades-menu:
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
+  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 11, 12, 13, 14, 15, 17, 19, 25, 28, 34, 36, 38, 39, 40, 41, 42, 44, 46, 52]}
+  # every other empty slot
+  filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
+  sign: {slot: 4, material: OAK_HANGING_SIGN, custom-model-data: 0}
+  back: {slot: 49, material: ARROW, custom-model-data: 0}
+  # the tier's upgrades in order (top left to bottom right)
+  slots: [21, 22, 23, 30, 31, 32]
+  available: {material: HOPPER_MINECART, custom-model-data: 0}
+  owned: {material: CHEST_MINECART, custom-model-data: 0}
+
+# Village Settings GUI (lectern in the Village Management Menu).
+# Protection laws are locked until the "Unlock Safety" upgrade (tier-upgrades.yml); rename and disband always work.
+settings-menu:
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
+  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 17, 19, 21, 23, 25, 29, 33, 36, 44, 46, 52]}
+  # Towns (tier 2) use orange accents in the same slots
+  accent-tier-2: {material: ORANGE_STAINED_GLASS_PANE, custom-model-data: 0}
+  # every other empty slot
+  filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
+  sign: {slot: 4, material: OAK_HANGING_SIGN, custom-model-data: 0}
+  back: {slot: 49, material: ARROW, custom-model-data: 0}
+  # name tag: rename the village (typed in chat)
+  rename: {slot: 39, material: NAME_TAG, custom-model-data: 0}
+  # barrier: disband the village (type towns.confirm-word in chat)
+  disband: {slot: 41, material: BARRIER, custom-model-data: 0}
+  # protection laws (apply to all village land); material defaults to the law's usual icon
+  flags:
+    pvp: {slot: 10, material: IRON_SWORD, custom-model-data: 0}
+    mob-spawning: {slot: 12, material: ZOMBIE_HEAD, custom-model-data: 0}
+    fire-spread: {slot: 14, material: FLINT_AND_STEEL, custom-model-data: 0}
+    explosions: {slot: 16, material: TNT, custom-model-data: 0}
+    public-build: {slot: 20, material: BRICKS, custom-model-data: 0}
+    public-interact: {slot: 22, material: OAK_DOOR, custom-model-data: 0}
+    public-containers: {slot: 24, material: CHEST, custom-model-data: 0}
+
+# Members GUI (player head in the Village Management Menu). The lectern switches the heads between the
+# village's members and online players without a village (invite mode). Right-click a head: kick (yourself:
+# leave) after typing towns.confirm-word, or invite. Golden arrows page through the heads.
+members-menu:
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
+  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 17, 28, 29, 30, 32, 33, 34, 36, 38, 42, 44, 46, 52]}
+  # every other empty slot
+  filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
+  sign: {slot: 4, material: OAK_HANGING_SIGN, custom-model-data: 0}
+  back: {slot: 49, material: ARROW, custom-model-data: 0}
+  mode: {slot: 31, material: LECTERN, custom-model-data: 0}
+  previous: {slot: 27, material: SPECTRAL_ARROW, custom-model-data: 0}
+  next: {slot: 35, material: SPECTRAL_ARROW, custom-model-data: 0}
+  head-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25]
+
+# Town Upgrades GUI (hopper minecart in the Town Management Menu, tier 2+). Upgrades: tier-upgrades.yml.
+town-upgrades-menu:
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
+  accent: {material: ORANGE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 11, 12, 13, 14, 15, 17, 19, 25, 28, 34, 36, 38, 39, 40, 41, 42, 44, 46, 52]}
+  # every other empty slot
+  filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
+  sign: {slot: 4, material: OAK_HANGING_SIGN, custom-model-data: 0}
+  back: {slot: 49, material: ARROW, custom-model-data: 0}
+  # the tier's upgrades in order (top left to bottom right)
+  slots: [20, 21, 22, 23, 24, 30, 31, 32]
+  available: {material: HOPPER_MINECART, custom-model-data: 0}
+  owned: {material: CHEST_MINECART, custom-model-data: 0}
+
+# Buying single chunks with the Surveyor's Rod (/dt chunkwand). Bought chunks must touch the town's land.
+# Price of a chunk = base-price + price-per-distance * distance ^ distance-exponent
+# (distance in chunks from the Town Manager's chunk).
+chunk-shop:
+  base-price: 1000
+  price-per-distance: 250
+  distance-exponent: 1.0
+  # most chunks in one basket
+  max-basket: 64
+  wand: {material: BLAZE_ROD, custom-model-data: 0}
+  # chunk borders shown around the player while the rod is held
+  particles:
+    interval-ticks: 10
+    radius-chunks: 3
+    spacing: 2.0
+    size: 1.2
+    colors:
+      selected: "#00FF00"   # in your basket
+      available: "#FFFF00"  # can be bought
+      own: "#00AAFF"        # already your town's
+      other: "#FF0000"      # claimed by another village / town / kingdom
+
+# Agreements between settlements ("Politics" upgrade): /dt town relation <town> <truce|trade|war|neutral>.
+diplomacy:
+  # How long a proposal can be accepted.
+  proposal-expire-seconds: 300
+
+# Daily dividend ("Printing money" upgrade): collected from chat with [COLLECT] (/dt bank collect).
+dividend:
+  # Real-life hours between payouts.
+  period-hours: 24
+  # How often online players are checked.
+  check-minutes: 10
+  # Days that can pile up while a player is away (1 = no stacking).
+  max-stacked-days: 1
+
+# Typing an amount (or other input) in chat after clicking a GUI button.
+chat-input:
+  timeout-seconds: 30
+  cancel-word: cancel
+
+death-penalty:
+  # Percent of the wallet lost on death.
+  wallet-percent: 50
+  bypass-permission: definitivetowns.deathpenalty.bypass
 
 # Bottom-row icons of the tier upgrade GUI.
 town-tiers-gui:

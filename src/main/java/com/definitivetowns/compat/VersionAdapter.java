@@ -58,6 +58,35 @@ public final class VersionAdapter {
         return key == null ? null : Registry.MATERIAL.get(key);
     }
 
+    /**
+     * A material spec: "OAK_LOG", "minecraft:oak_log", a modded key, or an item tag "#minecraft:logs_that_burn"
+     * (every item in the tag, modded ones included). Empty when nothing matches.
+     */
+    public java.util.Set<Material> materials(String spec) {
+        if (spec == null || spec.isBlank()) return java.util.Set.of();
+        String s = spec.trim();
+        if (s.startsWith("#")) {
+            NamespacedKey key = NamespacedKey.fromString(s.substring(1).toLowerCase(Locale.ROOT));
+            if (key == null) return java.util.Set.of();
+            org.bukkit.Tag<Material> tag = org.bukkit.Bukkit.getTag(org.bukkit.Tag.REGISTRY_ITEMS, key, Material.class);
+            return tag == null ? java.util.Set.of() : java.util.Set.copyOf(tag.getValues());
+        }
+        Material m = material(s);
+        return m == null ? java.util.Set.of() : java.util.Set.of(m);
+    }
+
+    /** Coloured dust particle: "DUST" since 1.20.5, "REDSTONE" before. */
+    public org.bukkit.Particle dustParticle() {
+        for (String n : new String[]{"DUST", "REDSTONE"}) {
+            try {
+                return org.bukkit.Particle.valueOf(n);
+            } catch (IllegalArgumentException ignored) {
+                // try the older name
+            }
+        }
+        return null;
+    }
+
     public Material material(String name, Material fallback) {
         Material m = material(name);
         return m == null ? fallback : m;
