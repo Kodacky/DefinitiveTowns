@@ -27,9 +27,10 @@ public final class ConfigManager {
     public static final String MARKET = "market.yml";
     public static final String TIERS = "tiers.yml";
     public static final String TIER_UPGRADES = "tier-upgrades.yml";
+    public static final String TOWN_NPCS = "town-npcs.yml";
 
     private static final Set<String> SETTINGS = Set.of(MAIN, MESSAGES, LEVELS, MOBS, MARKET);
-    private static final String[] ALL = {MAIN, MESSAGES, LEVELS, MOBS, ITEMS, UPGRADES, QUESTS, MARKET, TIERS, TIER_UPGRADES};
+    private static final String[] ALL = {MAIN, MESSAGES, LEVELS, MOBS, ITEMS, UPGRADES, QUESTS, MARKET, TIERS, TIER_UPGRADES, TOWN_NPCS};
 
     private final JavaPlugin plugin;
     private final Map<String, YamlConfiguration> configs = new HashMap<>();

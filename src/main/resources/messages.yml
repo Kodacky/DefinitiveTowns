@@ -308,6 +308,59 @@ town-upgrades:
   founding-locked: "%prefix%&cA village must master every upgrade before it can rise into a town."
   npcs-locked: "%prefix%&cNo townsfolk answer your call yet. Buy the &dHall of Townsfolk &cupgrade."
 
+# Town NPCs (town-npcs.yml): name, description and the title of their (later) service menu.
+town-npcs:
+  banker:
+    name: "&a&lMordecai &7the Banker"
+    title: "&8Mordecai the Banker"
+    lore:
+      - "&7Counts every coin twice and trusts"
+      - "&7no one who counts them only once."
+  real_estate:
+    name: "&6&lSteve &7the Real Estate Manager"
+    title: "&8Steve the Real Estate Manager"
+    lore:
+      - "&7Knows the worth of every plot from"
+      - "&7the river bank to the town walls."
+  miner:
+    name: "&8&lJerry &7the Miner"
+    title: "&8Jerry the Miner"
+    lore:
+      - "&7Spent more years underground than"
+      - "&7under the sun. Smells of coal."
+  lumberjack:
+    name: "&2&lJohn &7the Lumberjack"
+    title: "&8John the Lumberjack"
+    lore:
+      - "&7Fells an oak with three swings and"
+      - "&7plants two saplings for every tree."
+  wizard:
+    name: "&5&lXardas &7the Wizard"
+    title: "&8Xardas the Wizard"
+    lore:
+      - "&7Speaks with the winds and reads the"
+      - "&7stars. Rarely leaves his tower."
+  general:
+    name: "&c&lGeneral Gerard"
+    title: "&8General Gerard"
+    lore:
+      - "&7Veteran of a hundred battles. His"
+      - "&7soldiers would follow him anywhere."
+  armorer:
+    name: "&b&lSara &7the Armorer"
+    title: "&8Sara the Armorer"
+    lore:
+      - "&7Forges plate that turns the sharpest"
+      - "&7blade. Her hammer never rests."
+  no-permission: "%prefix%&cOnly the leader and assistants may hire or move the townsfolk."
+  already-hired: "%prefix%&7%npc% &7already serves your town."
+  not-hired: "%prefix%&c%npc% &cdoesn't serve your town yet."
+  not-on-town-land: "%prefix%&cStand on your town's land to choose where they will stay."
+  hired: "%prefix%&aYou hired %npc% &afor &6%price%&a. They have settled where you stand."
+  hired-broadcast: "%prefix%&e%player% &7hired %npc% &7to serve the town!"
+  moved: "%prefix%&a%npc% &amoves to where you stand."
+  residents-only: "%prefix%&7%npc% &7only serves the residents of &e%town%&7."
+
 plot:
   no-permission: "%prefix%&cOnly the leader and assistants may sell the settlement's land."
   size-needs-real-estate: "%prefix%&cWithout the &6Real Estate &cupgrade, plots are a single chunk."
@@ -1107,6 +1160,18 @@ gui:
       - "&cthem to your Town."
   npc-menu:
     title: "&8NPC's of %town%"
+    sign-name: "&6&lTownsfolk of %town%"
+    sign-lore:
+      - "&7A great town is built by great people."
+      - "&7Hire bankers, craftsfolk and warriors"
+      - "&7to serve your residents. Each one will"
+      - "&7offer their skills, tasks and trade."
+    price: "&7Hire for: &6%price% &8(town treasury)"
+    status-free: "&cNot hired &7(%price%)"
+    status-hired: "&a✔ Serving your town"
+    hint-hire: "&eClick to hire them where you stand"
+    hint-move: "&eClick to move them to where you stand"
+    hint-no-permission: "&7Only the leader and assistants may hire townsfolk"
   town-upgrades-menu:
     title: "&8Town Upgrades"
     sign-name: "&6&lTown Upgrades"

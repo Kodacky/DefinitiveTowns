@@ -1,0 +1,75 @@
+# ============================================================================
+#  Town NPCs (piglin head "NPC's" in the Town Management Menu; needs the "Hall of Townsfolk" upgrade).
+#  Each NPC is hired once per town (price paid from the town treasury), appears where the manager stands
+#  (on the town's land) and can be moved from the menu. Names / descriptions: messages.yml town-npcs.<id>.
+#  Only residents who own land (and the managers) can use them.
+#
+#  Per NPC:
+#    icon / slot        item and slot in the NPC's menu; status-slot = the red / green pane under it
+#    price              hiring cost (town treasury)
+#    entity             Easy NPC entity: easy_npc:humanoid or easy_npc:humanoid_slim (falls back to a villager
+#                       when Easy NPC is not installed)
+#    variant            Easy NPC built-in look: humanoid STEVE, ALEX, ARI, EFE, KAI, MAKENA, NOOR, SUNNY, ZURI,
+#                       JAYJASONBO, FARMER_01, KNIGHT_01, KNIGHT_02, PROFESSOR_01, SECURITY_01;
+#                       humanoid_slim also KAWORRU, MAGE_01
+#    skin               optional own skin instead of the variant:
+#                         {type: PLAYER, value: "<Minecraft player name>"}  or  {type: URL, value: "https://...png"}
+#    services           what the NPC will offer (item upgrades, quests, buying items) - reserved, GUIs come later
+# ============================================================================
+npcs:
+  banker:
+    icon: EMERALD
+    slot: 19
+    status-slot: 28
+    price: 50000
+    entity: "easy_npc:humanoid"
+    variant: PROFESSOR_01
+    services: []
+  real_estate:
+    icon: OAK_FENCE
+    slot: 20
+    status-slot: 29
+    price: 50000
+    entity: "easy_npc:humanoid"
+    variant: STEVE
+    services: []
+  miner:
+    icon: NETHERITE_PICKAXE
+    slot: 21
+    status-slot: 30
+    price: 50000
+    entity: "easy_npc:humanoid"
+    variant: KAI
+    services: []
+  lumberjack:
+    icon: NETHERITE_AXE
+    slot: 22
+    status-slot: 31
+    price: 50000
+    entity: "easy_npc:humanoid"
+    variant: FARMER_01
+    services: []
+  wizard:
+    icon: BREEZE_ROD
+    slot: 23
+    status-slot: 32
+    price: 50000
+    entity: "easy_npc:humanoid_slim"
+    variant: MAGE_01
+    services: []
+  general:
+    icon: NETHERITE_SWORD
+    slot: 24
+    status-slot: 33
+    price: 50000
+    entity: "easy_npc:humanoid"
+    variant: KNIGHT_01
+    services: []
+  armorer:
+    icon: NETHERITE_CHESTPLATE
+    slot: 25
+    status-slot: 34
+    price: 50000
+    entity: "easy_npc:humanoid"
+    variant: KNIGHT_02
+    services: []

@@ -212,12 +212,51 @@ public final class Menus {
 
     // ------------------------------------------------------------------ NPC's (piglin head, Town)
 
-    /** NPC's menu of a Town. Empty until its design arrives. */
+    /**
+     * NPC's menu (design 2026-11-29; piglin head in the Town Management Menu), layout in config.yml
+     * {@code npc-menu}, NPCs in town-npcs.yml. Click an NPC: hire it where you stand (paid from the treasury);
+     * once hired, click to move it to where you stand. The pane under each NPC is red until it is hired, then
+     * green. Arrow = back.
+     */
     public static void npcMenu(Player p) {
-        if (!guard(p, Feature.TOWNS)) return;
+        if (!guard(p, Feature.NPCS)) return;
         Town town = requireTown(p);
         if (town == null) return;
-        new Gui(msg().get("gui.npc-menu.title", "town", town.name())).open(p);
+        var tn = plugin().townNpcs();
+        if (!tn.unlocked(town) && !plugin().cheat(p)) {
+            msg().send(p, "town-upgrades.npcs-locked");
+            return;
+        }
+        String base = "npc-menu.";
+        var cfg = plugin().configs().main();
+        boolean manage = town.role(p.getUniqueId()).canManage();
+        Gui gui = new Gui(msg().get("gui.npc-menu.title", "town", town.name()));
+        ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "corner.slots")) gui.set(slot, corner);
+        ItemStack accent = cfgIcon(base + "accent", Material.ORANGE_STAINED_GLASS_PANE).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
+        gui.set(cfgSlot(base + "sign", 4), cfgIcon(base + "sign", Material.OAK_HANGING_SIGN)
+                .name(msg().get("gui.npc-menu.sign-name", "town", town.name())).lore(msg().list("gui.npc-menu.sign-lore")).build());
+        gui.set(cfgSlot(base + "back", 49), cfgIcon(base + "back", Material.ARROW).name(msg().get("gui.back")).build(), e -> town(p));
+
+        for (var d : tn.all()) {
+            if (d.slot() < 0) continue;
+            boolean hired = tn.hired(town, d) != null;
+            List<String> lore = new ArrayList<>(msg().list("town-npcs." + d.id() + ".lore"));
+            lore.add("");
+            lore.add(msg().get(hired ? "gui.npc-menu.status-hired" : "gui.npc-menu.price", "price", money(d.price())));
+            lore.add(msg().get(!manage ? "gui.npc-menu.hint-no-permission" : hired ? "gui.npc-menu.hint-move" : "gui.npc-menu.hint-hire"));
+            gui.set(d.slot(), new ItemBuilder(d.icon()).name(tn.name(d)).lore(lore).glow(hired)
+                            .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
+                    e -> after(p, hired ? tn.move(p, town, d) : tn.hire(p, town, d), () -> npcMenu(p)));
+            if (d.statusSlot() >= 0) {
+                gui.set(d.statusSlot(), cfgIcon(base + (hired ? "status-hired" : "status-free"),
+                        hired ? Material.GREEN_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE)
+                        .name(msg().get(hired ? "gui.npc-menu.status-hired" : "gui.npc-menu.status-free", "npc", tn.name(d),
+                                "price", money(d.price()))).build());
+            }
+        }
+        gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }
 
     // ------------------------------------------------------------------ village upgrades (hopper minecart)

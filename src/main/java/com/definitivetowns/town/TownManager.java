@@ -221,6 +221,7 @@ public final class TownManager {
         refundPersonalAccounts(town);
         plugin.plots().removeTown(town.id());
         plugin.diplomacy().removeTown(town.id());
+        plugin.townNpcs().removeTown(town);
         plugin.claims().removeTownClaims(town.id());
         if (town.managerNpc() != null && plugin.configs().main().getBoolean("town-founding.remove-manager-on-disband", true)) {
             plugin.npcs().remove(town.managerNpc());

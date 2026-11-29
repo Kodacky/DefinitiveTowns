@@ -92,7 +92,7 @@ public final class NpcManager {
     public NpcData create(NpcType type, Location loc, String name, String questGroup) {
         String id = type.name().toLowerCase(Locale.ROOT) + "_" + UUID.randomUUID().toString().substring(0, 8);
         var cfg = plugin.configs().main();
-        EntityType et = desiredType(type);
+        EntityType et = type == NpcType.TOWN_NPC ? plugin.townNpcs().entityType(questGroup) : desiredType(type);
         String display = name != null ? name : cfg.getString("npcs.default-names." + type.name(), Text.pretty(type.name()));
         NpcData data = new NpcData(id, type, display, loc.getWorld().getName(), loc.getX(), loc.getY(), loc.getZ(),
                 loc.getYaw(), loc.getPitch(), et, questGroup == null ? "default" : questGroup);
@@ -189,10 +189,30 @@ public final class NpcManager {
         }
     }
 
+    /** Entity type of an NPC: town NPCs have their own (town-npcs.yml), the rest follow config.yml npcs. */
+    private EntityType typeFor(NpcData data) {
+        return data.type() == NpcType.TOWN_NPC ? plugin.townNpcs().entityType(data.questGroup()) : desiredType(data.type());
+    }
+
+    /** Moves an NPC: the data changes and the entity is spawned anew at the new place. */
+    public void relocate(String id, Location loc) {
+        NpcData old = npcs.get(id);
+        if (old == null) return;
+        Location prev = old.location();
+        if (prev != null && prev.getWorld().isChunkLoaded(old.chunkX(), old.chunkZ())) {
+            for (Entity e : prev.getChunk().getEntities()) if (id.equals(idOf(e))) e.remove();
+        }
+        NpcData moved = new NpcData(id, old.type(), old.name(), loc.getWorld().getName(), loc.getX(), loc.getY(), loc.getZ(),
+                loc.getYaw(), loc.getPitch(), old.entityType(), old.questGroup());
+        npcs.put(id, moved);
+        spawn(moved);
+        save(true);
+    }
+
     private void spawn(NpcData data) {
         Location loc = data.location();
         if (loc == null) return;
-        EntityType et = desiredType(data.type());
+        EntityType et = typeFor(data);
         Class<? extends Entity> type = et.getEntityClass();
         if (modded(et) || type == null) {
             summon(data, loc, et);
@@ -209,8 +229,9 @@ public final class NpcManager {
     private void summon(NpcData data, Location loc, EntityType et) {
         String marker = "dtnpc_" + data.id();
         String nbt = String.format(Locale.ROOT,
-                "{Tags:[\"%s\",\"%s\"],NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b,NoGravity:1b,Rotation:[%.1ff,%.1ff]}",
-                NPC_TAG, marker, loc.getYaw(), loc.getPitch());
+                "{Tags:[\"%s\",\"%s\"],NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b,NoGravity:1b,Rotation:[%.1ff,%.1ff]%s}",
+                NPC_TAG, marker, loc.getYaw(), loc.getPitch(),
+                data.type() == NpcType.TOWN_NPC ? plugin.townNpcs().extraNbt(data) : ""); // Easy NPC look
         String cmd = String.format(Locale.ROOT, "execute in %s run summon %s %.3f %.3f %.3f %s",
                 loc.getWorld().getKey(), et.getKey(), loc.getX(), loc.getY(), loc.getZ(), nbt);
         plugin.getServer().dispatchCommand(plugin.getServer().getConsoleSender(), cmd);
@@ -243,7 +264,7 @@ public final class NpcManager {
             NpcData known = npcs.get(id);
             if (known == null || !present.add(id)) {
                 e.remove(); // deleted NPC or duplicate
-            } else if (e.getType() != desiredType(known.type())) {
+            } else if (e.getType() != typeFor(known)) {
                 e.remove(); // entity type changed in config (e.g. villager -> Easy NPC): respawn below
                 present.remove(id);
             }
@@ -318,6 +339,7 @@ public final class NpcManager {
             case STATS -> Menus.stats(player);
             case CLAIM -> Menus.claim(player);
             case TOWN_MANAGER -> plugin.founding().openManager(player, npc);
+            case TOWN_NPC -> plugin.townNpcs().open(player, npc);
         }
     }
 }

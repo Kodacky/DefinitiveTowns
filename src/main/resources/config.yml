@@ -321,6 +321,18 @@ town-founding-menu:
   bar-empty: {material: RED_STAINED_GLASS_PANE, custom-model-data: 0}
   deliver: {material: HOPPER, custom-model-data: 0}
 
+# NPC's GUI (piglin head in the Town Management Menu). The NPCs themselves: town-npcs.yml.
+npc-menu:
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
+  accent: {material: ORANGE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 17, 36, 44, 46, 52]}
+  # every other empty slot
+  filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
+  sign: {slot: 4, material: OAK_HANGING_SIGN, custom-model-data: 0}
+  back: {slot: 49, material: ARROW, custom-model-data: 0}
+  # pane under each NPC: not hired / hired
+  status-free: {material: RED_STAINED_GLASS_PANE, custom-model-data: 0}
+  status-hired: {material: GREEN_STAINED_GLASS_PANE, custom-model-data: 0}
+
 # Village Upgrades GUI (hopper minecart in the Village Management Menu). Upgrades: tier-upgrades.yml.
 upgrades-menu:
   corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}

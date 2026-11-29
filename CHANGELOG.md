@@ -2,6 +2,16 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.9.0 — Town NPCs
+- NPC's GUI (piglin head in the Town Management Menu, needs "Hall of Townsfolk"): seven townsfolk
+  (`town-npcs.yml`) - Mordecai the Banker, Steve the Real Estate Manager, Jerry the Miner, John the
+  Lumberjack, Xardas the Wizard, General Gerard, Sara the Armorer. Hired for $50,000 each from the town
+  treasury where the manager stands (town land), moved with a click; red / green status panes; back arrow.
+- Town NPCs are Easy NPC humanoids with their own built-in look (variant), or a player-name / URL skin set in
+  `town-npcs.yml`. Only residents with land (and managers) can use them; their service menus (item upgrades,
+  quests, buying items) come later (`services` reserved per NPC). Disbanding removes them.
+- Cheat mode also hires town NPCs for free.
+
 ## 0.8.1 — bugfix
 - Protection laws didn't appear in the settings menu (so "Unlock Safety" seemed to do nothing) on servers
   whose config.yml came from an older version: Bukkit ignores the bundled defaults when a setting is read

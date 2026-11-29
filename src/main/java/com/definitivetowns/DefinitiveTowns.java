@@ -43,6 +43,7 @@ import com.definitivetowns.town.TownUpgradeService;
 import com.definitivetowns.town.ChunkShopService;
 import com.definitivetowns.town.PlotService;
 import com.definitivetowns.town.DiplomacyService;
+import com.definitivetowns.town.TownNpcService;
 import com.definitivetowns.town.ChunkWandListener;
 import com.definitivetowns.economy.DividendService;
 import com.definitivetowns.economy.BankService;
@@ -83,6 +84,7 @@ public final class DefinitiveTowns extends JavaPlugin {
     private ChunkShopService chunkShop;
     private PlotService plots;
     private DiplomacyService diplomacy;
+    private TownNpcService townNpcs;
     private DividendService dividends;
     private BankService bank;
     private AccountActions accounts;
@@ -144,6 +146,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         chunkShop = new ChunkShopService(this);
         plots = new PlotService(this);
         diplomacy = new DiplomacyService(this);
+        townNpcs = new TownNpcService(this);
         dividends = new DividendService(this);
         bank = new BankService(this);
         accounts = new AccountActions(this);
@@ -204,6 +207,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         upgrades.load();
         tiers.load();
         townUpgrades.load();
+        townNpcs.load();
         quests.load();
     }
 
@@ -321,6 +325,7 @@ public final class DefinitiveTowns extends JavaPlugin {
     public ChunkShopService chunkShop() { return chunkShop; }
     public PlotService plots() { return plots; }
     public DiplomacyService diplomacy() { return diplomacy; }
+    public TownNpcService townNpcs() { return townNpcs; }
     public DividendService dividends() { return dividends; }
     public BankService bank() { return bank; }
     public AccountActions accounts() { return accounts; }
