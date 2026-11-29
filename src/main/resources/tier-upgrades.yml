@@ -21,9 +21,7 @@
 #  requires: upgrades that must be owned first (the Village upgrades must be bought in order 1 to 6).
 # ============================================================================
 
-# Who pays: TREASURY, WALLET (the buyer) or TREASURY_THEN_WALLET (treasury pays what it holds, the buyer
-# the rest - needed because some prices are higher than a Village treasury can hold).
-pay-from: TREASURY_THEN_WALLET
+# Upgrades are always paid from the town treasury (never a wallet or personal account).
 # Town roles that may buy upgrades.
 purchase-roles: [MAYOR, ASSISTANT]
 

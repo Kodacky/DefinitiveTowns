@@ -302,9 +302,9 @@ town-upgrades:
   no-permission: "%prefix%&cOnly the leader and assistants may spend the village's coin on upgrades."
   requires: "%prefix%&cFirst your village must earn &e%upgrade%&c."
   no-money: "%prefix%&cThe coffers fall short! &e%upgrade% &ccosts &6%price% &7(treasury %treasury% + your wallet %wallet%)."
-  no-money-treasury: "%prefix%&cThe treasury holds too little gold: &6%price% &cneeded."
+  no-money-treasury: "%prefix%&cThe treasury holds too little gold: &6%price% &cneeded, &6%treasury% &cin the vault."
   wrong-tier: "%prefix%&cThat upgrade belongs to another age of your settlement."
-  settings-locked: "%prefix%&cYour guards aren't trained yet. Buy &bUnlock Safety &cto command the defences."
+  settings-locked: "%prefix%&cThe &bUnlock Safety &cupgrade is not purchased yet - your guards can't enforce this law."
   founding-locked: "%prefix%&cA village must master every upgrade before it can rise into a town."
   npcs-locked: "%prefix%&cNo townsfolk answer your call yet. Buy the &dHall of Townsfolk &cupgrade."
 

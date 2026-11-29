@@ -2,6 +2,16 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.8.1 — bugfix
+- Protection laws didn't appear in the settings menu (so "Unlock Safety" seemed to do nothing) on servers
+  whose config.yml came from an older version: Bukkit ignores the bundled defaults when a setting is read
+  with a fallback, and the law slots fell back to "none". Missing settings are now filled from the bundled
+  defaults when the config loads (in memory; the server's file is not rewritten). This also covers every other
+  setting added in newer versions.
+- The law buttons always show; before "Unlock Safety" is bought, clicking one says the upgrade is not purchased.
+- Upgrades and bought chunks are paid from the town treasury only (never a wallet or personal account);
+  `tier-upgrades.yml pay-from` was removed.
+
 ## 0.8.0 — admin cheat mode
 - `/dt admin cheat` (permission `definitivetowns.admin.cheat`, default op) toggles cheat mode for the admin
   who runs it: village founding finishes without materials, village / town upgrades are free and ignore

@@ -47,7 +47,14 @@ public final class ConfigManager {
             if (SETTINGS.contains(name)) {
                 InputStream in = plugin.getResource(name);
                 if (in != null) {
-                    cfg.setDefaults(YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8)));
+                    YamlConfiguration defaults = YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
+                    cfg.setDefaults(defaults);
+                    // Bukkit's getX(path, fallback) never looks at defaults, so a setting added in a newer
+                    // version (missing from the server's file) would silently read the fallback. Fill every
+                    // missing value from the bundled file in memory (the server's file is not rewritten).
+                    for (String key : defaults.getKeys(true)) {
+                        if (!defaults.isConfigurationSection(key) && !cfg.isSet(key)) cfg.set(key, defaults.get(key));
+                    }
                 }
             }
             configs.put(name, cfg);

@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -128,10 +127,7 @@ public final class TownUpgradeService {
         return null;
     }
 
-    /**
-     * Buys an upgrade. Paid as config tier-upgrades.yml {@code pay-from} says: TREASURY, WALLET or
-     * TREASURY_THEN_WALLET (the treasury pays what it holds, the buyer's wallet the rest).
-     */
+    /** Buys an upgrade, paid from the town treasury only. */
     public Result buy(Player p, Town town, Upgrade u) {
         if (!plugin.isEnabled(Feature.TOWN_UPGRADES)) return Result.fail("module-disabled");
         if (u.tier() != town.tier()) return Result.fail("town-upgrades.wrong-tier");
@@ -165,39 +161,21 @@ public final class TownUpgradeService {
         return Result.ok("town-upgrades.bought", "upgrade", name(u), "price", plugin.economy().format(u.price()));
     }
 
-    /** Split of a price by tier-upgrades.yml pay-from: {from treasury, from the buyer's wallet}. */
-    private double[] split(Town town, double price) {
-        String payFrom = cfg().getString("pay-from", "TREASURY_THEN_WALLET").toUpperCase(Locale.ROOT);
-        double fromTreasury = switch (payFrom) {
-            case "WALLET" -> 0;
-            case "TREASURY" -> price;
-            default -> Math.min(plugin.treasury().balance(town), price);
-        };
-        return new double[]{fromTreasury, price - fromTreasury};
-    }
-
-    /** Null when the town (and buyer) can pay this, else why not. */
+    /** Null when the town treasury can pay this, else why not. Never the buyer's wallet or personal account. */
     public Result canPay(Player p, Town town, double price) {
         if (!plugin.economy().available()) return Result.fail("economy-unavailable");
-        double[] s = split(town, price);
-        if (s[0] > plugin.treasury().balance(town)) return Result.fail("town-upgrades.no-money-treasury", "price", plugin.economy().format(price));
-        if (s[1] > 0 && !plugin.economy().has(p, s[1])) {
-            return Result.fail("town-upgrades.no-money", "price", plugin.economy().format(price),
-                    "treasury", plugin.economy().format(s[0]), "wallet", plugin.economy().format(s[1]));
+        if (plugin.treasury().balance(town) < price) {
+            return Result.fail("town-upgrades.no-money-treasury", "price", plugin.economy().format(price),
+                    "treasury", plugin.economy().format(plugin.treasury().balance(town)));
         }
         return null;
     }
 
-    /** Pays a price (upgrades, bought chunks): treasury first, then the buyer's wallet (pay-from). */
+    /** Pays a price (upgrades, bought chunks) from the town treasury only. */
     public Result charge(Player p, Town town, double price) {
         Result bad = canPay(p, town, price);
         if (bad != null) return bad;
-        double[] s = split(town, price);
-        if (s[0] > 0 && !plugin.treasury().take(town, s[0])) return Result.fail("economy-error");
-        if (s[1] > 0 && !plugin.economy().withdraw(p, s[1])) {
-            plugin.treasury().add(town, s[0]); // roll back
-            return Result.fail("economy-error");
-        }
+        if (price > 0 && !plugin.treasury().take(town, price)) return Result.fail("economy-error");
         return Result.ok("economy-error");
     }
 
