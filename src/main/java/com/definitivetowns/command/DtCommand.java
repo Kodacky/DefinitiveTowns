@@ -380,6 +380,14 @@ public final class DtCommand implements TabExecutor {
     }
 
     private void admin(CommandSender s, String[] a) {
+        if (a.length > 0 && a[0].equalsIgnoreCase("cheat")) {
+            if (!perm(s, "definitivetowns.admin.cheat")) return;
+            if (!(s instanceof Player p)) { plugin.messages().send(s, "players-only"); return; }
+            boolean on = plugin.toggleCheat(p);
+            plugin.getLogger().info(p.getName() + " turned cheat mode " + (on ? "ON" : "OFF"));
+            plugin.messages().send(p, on ? "admin.cheat-on" : "admin.cheat-off");
+            return;
+        }
         if (!perm(s, "definitivetowns.admin.level")) return;
         if (a.length < 3) { usage(s, "admin <setlevel|givexp|addpoints> <player> <value>"); return; }
         Player target = Bukkit.getPlayerExact(a[1]);
@@ -510,7 +518,7 @@ public final class DtCommand implements TabExecutor {
                 case "cash" -> options.addAll(List.of("withdraw", "deposit", "townwithdraw", "towndeposit"));
                 case "market", "m" -> options.addAll(List.of("open", "addchest", "removechest", "price", "unprice", "offers"));
                 case "item" -> options.addAll(List.of("list", "give"));
-                case "admin" -> options.addAll(List.of("setlevel", "givexp", "addpoints"));
+                case "admin" -> options.addAll(List.of("setlevel", "givexp", "addpoints", "cheat"));
                 case "npc" -> options.addAll(List.of("create", "remove", "list", "clearforeign"));
                 default -> { }
             }

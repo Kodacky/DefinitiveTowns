@@ -40,6 +40,7 @@ permissions:
       definitivetowns.admin.item: true
       definitivetowns.admin.reload: true
       definitivetowns.admin.level: true
+      definitivetowns.admin.cheat: true
   definitivetowns.admin.bypass:
     description: Ignore claim protection.
     default: op
@@ -50,4 +51,7 @@ permissions:
   definitivetowns.admin.reload:
     default: op
   definitivetowns.admin.level:
+    default: op
+  definitivetowns.admin.cheat:
+    description: Cheat mode (/dt admin cheat) - skip founding, upgrade and tier-up requirements.
     default: op

@@ -404,7 +404,7 @@ public final class FoundingService {
 
     /** Creates the town once every material is delivered. Safe to call again if it failed before. */
     public void tryFound(Player player, FoundingProject p) {
-        if (!complete(p) || !p.placed()) return;
+        if ((!complete(p) && !plugin.cheat(player)) || !p.placed()) return;
         if (!p.owner().equals(player.getUniqueId())) {
             plugin.messages().send(player, "founding.owner-only");
             return;

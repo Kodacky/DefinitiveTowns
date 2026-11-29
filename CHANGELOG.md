@@ -2,6 +2,12 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.8.0 — admin cheat mode
+- `/dt admin cheat` (permission `definitivetowns.admin.cheat`, default op) toggles cheat mode for the admin
+  who runs it: village founding finishes without materials, village / town upgrades are free and ignore
+  order and rank, Town Founding (tier-up) skips materials, treasury money, residents and the upgrade rule
+  and costs nothing. Not saved: a restart turns it off. Turning it on / off is logged.
+
 ## 0.7.0 — Village & Town GUIs, upgrades, plots, politics
 **Update note:** delete `messages.yml`, `items.yml`, `quests.yml`, `upgrades.yml` and `tiers.yml` from
 `plugins/DefinitiveTowns/` once, so the new texts and Town rules load.

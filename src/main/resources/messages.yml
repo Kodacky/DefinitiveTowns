@@ -506,6 +506,8 @@ mods:
 
 admin:
   done: "%prefix%&a%player%: level %level%, points %points%."
+  cheat-on: "%prefix%&d&lCheat mode ON. &7Founding, upgrades and tier-ups skip their requirements and cost nothing for you. &8(/dt admin cheat to turn off; a restart turns it off)"
+  cheat-off: "%prefix%&7Cheat mode &cOFF&7. The realm's rules apply to you again."
 
 gui:
   back: "&7« Return"

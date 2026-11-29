@@ -101,6 +101,22 @@ public final class DefinitiveTowns extends JavaPlugin {
     private JourneyMapBridge journeyMap;
     private final List<BukkitTask> tasks = new ArrayList<>();
 
+    /** Admins in cheat mode (/dt admin cheat): founding, upgrades and tier-ups skip their requirements. */
+    private final java.util.Set<java.util.UUID> cheaters = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    public boolean cheat(org.bukkit.entity.Player p) {
+        return p != null && cheaters.contains(p.getUniqueId()) && p.hasPermission("definitivetowns.admin.cheat");
+    }
+
+    /** Toggles cheat mode; returns the new state. */
+    public boolean toggleCheat(org.bukkit.entity.Player p) {
+        if (!cheaters.remove(p.getUniqueId())) {
+            cheaters.add(p.getUniqueId());
+            return true;
+        }
+        return false;
+    }
+
     public static DefinitiveTowns get() {
         return instance;
     }

@@ -136,12 +136,13 @@ public final class TownUpgradeService {
         if (!plugin.isEnabled(Feature.TOWN_UPGRADES)) return Result.fail("module-disabled");
         if (u.tier() != town.tier()) return Result.fail("town-upgrades.wrong-tier");
         if (owned(town, u)) return Result.fail("town-upgrades.already-owned", "upgrade", name(u));
-        if (!canBuy(p, town)) return Result.fail("town-upgrades.no-permission");
+        boolean cheat = plugin.cheat(p); // cheat mode: no role, order or price
+        if (!cheat && !canBuy(p, town)) return Result.fail("town-upgrades.no-permission");
         String missing = missingRequirement(town, u);
-        if (missing != null) return Result.fail("town-upgrades.requires", "upgrade", name(upgrades.get(missing)));
-        if (!plugin.economy().available()) return Result.fail("economy-unavailable");
+        if (!cheat && missing != null) return Result.fail("town-upgrades.requires", "upgrade", name(upgrades.get(missing)));
+        if (!cheat && !plugin.economy().available()) return Result.fail("economy-unavailable");
 
-        Result affordable = canPay(p, town, u.price());
+        Result affordable = cheat ? null : canPay(p, town, u.price());
         if (affordable != null) return affordable;
         // claims first: a blocked area must not cost anything
         int radius = (int) Math.round(u.effects().getOrDefault("claim-radius", 0.0));
@@ -153,8 +154,10 @@ public final class TownUpgradeService {
         UpgradePurchaseEvent event = new UpgradePurchaseEvent(p, town, u.id(), 1, u.price());
         Bukkit.getPluginManager().callEvent(event);
         if (event.isCancelled()) return Result.fail("action-cancelled");
-        Result paid = charge(p, town, u.price());
-        if (!paid.success()) return paid;
+        if (!cheat) {
+            Result paid = charge(p, town, u.price());
+            if (!paid.success()) return paid;
+        }
         town.setUpgradeLevel(u.id(), 1);
         if (grows) plugin.claims().claimTownLand(town, town.centerWorld(), town.centerX(), town.centerZ(), radius);
         plugin.towns().save(true);

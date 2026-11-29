@@ -294,7 +294,7 @@ public final class Menus {
             msg().send(p, "tier.not-available", "tier", tiers.displayName(next));
             return;
         }
-        if (!plugin().townUpgrades().tierComplete(town)) {
+        if (!plugin().townUpgrades().tierComplete(town) && !plugin().cheat(p)) {
             msg().send(p, "town-upgrades.founding-locked");
             return;
         }
@@ -360,14 +360,14 @@ public final class Menus {
         }
 
         // finish: red dye until everything is met, then green dye
-        boolean ready = tiers.readyToRise(town, next);
+        boolean ready = tiers.readyToRise(town, next) || plugin().cheat(p);
         String finish = ready ? "finish" : "finish-locked";
         gui.set(cfgSlot(base + finish, 49), cfgIcon(base + finish, ready ? Material.GREEN_DYE : Material.RED_DYE)
                 .name(msg().get("gui.town-founding." + finish + "-name", "town", town.name(), "next", tiers.displayName(next)))
                 .lore(msg().list("gui.town-founding." + finish + "-lore", "town", town.name(), "next", tiers.displayName(next),
                         "percent", tiers.percent(town), "money", money(next.upgradeMoney())))
                 .build(), e -> {
-            if (!tiers.readyToRise(town, next)) {
+            if (!tiers.readyToRise(town, next) && !plugin().cheat(p)) {
                 msg().send(p, "gui.town-founding.not-ready", "percent", tiers.percent(town));
                 return;
             }
@@ -1014,14 +1014,14 @@ public final class Menus {
                         "percent", fs.percent(proj)))
                 .build());
         // finish button: red while something is missing, green once everything is in; the green one founds the village
-        boolean complete = fs.complete(proj);
+        boolean complete = fs.complete(proj) || plugin().cheat(p); // cheat mode: green at once
         String finish = complete ? "finish" : "finish-locked";
         gui.set(cfgSlot(base + finish, 49), cfgIcon(base + finish, complete ? Material.GREEN_DYE : Material.RED_DYE)
                 .name(msg().get("gui.founding-menu." + finish + "-name", "town", proj.townName(), "size", size))
                 .lore(msg().list("gui.founding-menu." + finish + "-lore", "town", proj.townName(), "size", size,
                         "percent", fs.percent(proj)))
                 .build(), owner ? e -> {
-            if (fs.complete(proj)) {
+            if (fs.complete(proj) || plugin().cheat(p)) {
                 fs.tryFound(p, proj);
                 Bukkit.getScheduler().runTask(plugin(), reopen);
             } else {

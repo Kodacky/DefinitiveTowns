@@ -207,14 +207,17 @@ public final class TierService {
         Tier next = next(town);
         if (next == null) return Result.fail("tier.max", "tier", displayName(of(town)));
         if (!next.available()) return Result.fail("tier.not-available", "tier", displayName(next));
-        if (!canUpgrade(p, town)) return Result.fail("tier.no-permission");
-        if (!plugin.townUpgrades().tierComplete(town)) return Result.fail("town-upgrades.founding-locked");
-        if (!materialsComplete(town, next)) return Result.fail("tier.materials-missing");
-        if (town.members().size() < next.upgradeMinMembers()) {
-            return Result.fail("tier.members-missing", "members", town.members().size(), "required", next.upgradeMinMembers());
-        }
-        if (plugin.treasury().balance(town) < next.upgradeMoney()) {
-            return Result.fail("tier.money-missing", "amount", plugin.economy().format(next.upgradeMoney()));
+        boolean cheat = plugin.cheat(p); // cheat mode: skip every requirement and pay nothing
+        if (!cheat) {
+            if (!canUpgrade(p, town)) return Result.fail("tier.no-permission");
+            if (!plugin.townUpgrades().tierComplete(town)) return Result.fail("town-upgrades.founding-locked");
+            if (!materialsComplete(town, next)) return Result.fail("tier.materials-missing");
+            if (town.members().size() < next.upgradeMinMembers()) {
+                return Result.fail("tier.members-missing", "members", town.members().size(), "required", next.upgradeMinMembers());
+            }
+            if (plugin.treasury().balance(town) < next.upgradeMoney()) {
+                return Result.fail("tier.money-missing", "amount", plugin.economy().format(next.upgradeMoney()));
+            }
         }
         boolean claims = plugin.isEnabled(Feature.CLAIMS) && town.centerWorld() != null && next.claimRadius() > plugin.townUpgrades().claimRadius(town);
         if (claims) {
@@ -225,7 +228,7 @@ public final class TierService {
         TownTierUpEvent event = new TownTierUpEvent(p, town, next.level());
         Bukkit.getPluginManager().callEvent(event);
         if (event.isCancelled()) return Result.fail("action-cancelled");
-        if (!plugin.treasury().take(town, next.upgradeMoney())) return Result.fail("tier.money-missing",
+        if (!cheat && !plugin.treasury().take(town, next.upgradeMoney())) return Result.fail("tier.money-missing",
                 "amount", plugin.economy().format(next.upgradeMoney()));
         town.setTier(next.level());
         town.clearTierDelivered();
