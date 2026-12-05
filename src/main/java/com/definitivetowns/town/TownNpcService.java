@@ -82,6 +82,11 @@ public final class TownNpcService {
                     effects));
         }
         plugin.getLogger().info("Loaded " + defs.size() + " town NPCs.");
+        for (Def d : defs.values()) {
+            if (d.upgradePrices().isEmpty() && !d.health().isEmpty()) {
+                plugin.getLogger().warning("town-npcs.yml " + d.id() + " has no upgrade-prices: its upgrade menu has no tiers to buy.");
+            }
+        }
     }
 
     public List<Def> all() {

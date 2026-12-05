@@ -362,7 +362,9 @@ public final class Menus {
             gui.set(bar.get(i), cfgIcon(base + (owned ? "bar-owned" : "bar-open"),
                             owned ? Material.GREEN_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE)
                             .name(msg().get(pt + "step-name", "step", stepNo)).lore(lore).build(),
-                    owned || !next ? null : e -> after(p, vu.buy(p, town, path), () -> villagePath(p, path)));
+                    owned ? null : next ? e -> after(p, vu.buy(p, town, path), () -> villagePath(p, path))
+                            : level == 0 ? e -> msg().send(p, pt + "first-click", "upgrade", vu.pathName(path))
+                            : e -> msg().send(p, pt + "locked-click", "upgrade", vu.stepName(path, steps.get(level))));
         }
         gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }
@@ -465,7 +467,9 @@ public final class Menus {
             gui.set(bar.get(i), cfgIcon(base + (owned ? "bar-owned" : "bar-open"),
                             owned ? Material.GREEN_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE)
                             .name(msg().get(mt + "tier-name", "tier", toTier)).lore(lore).build(),
-                    owned || toTier != tier + 1 ? null : e -> after(p, tn.upgradeTier(p, town, d), () -> npcUpgrades(p, town, d)));
+                    owned ? null : toTier == tier + 1 ? e -> after(p, tn.upgradeTier(p, town, d), () -> npcUpgrades(p, town, d))
+                            : toTier > max ? e -> msg().send(p, "town-npcs.tier-capped", "npc", tn.name(d), "tier", max)
+                            : e -> msg().send(p, mt + "locked-click", "npc", tn.name(d), "tier", tier + 1));
         }
         gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }

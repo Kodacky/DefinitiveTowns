@@ -1050,6 +1050,8 @@ gui:
     step-name: "&eStep %step%"
     step-lore: "%upgrade%"
     status-buy: "&eClick to buy"
+    first-click: "%prefix%&cUnlock the first step of %upgrade% &cfirst - click its icon at the top."
+    locked-click: "%prefix%&cBuy %upgrade% &cfirst - the steps go in order."
   npc-upgrade-menu:
     title: "&8Training of %npc%"
     tool-lore:
@@ -1070,6 +1072,7 @@ gui:
     status-locked: "&7Train the tier before first"
     status-capped: "&cYour settlement must grow before this tier"
     status-no-permission: "&7Only the leader and assistants may train townsfolk"
+    locked-click: "%prefix%&cTrain %npc% &cto Tier %tier% &cfirst - the tiers go in order."
   class-menu:
     title: "&8%npc%"
     tool-lore:

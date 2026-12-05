@@ -2,6 +2,14 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.15.2 — bugfix
+- Banker / Miner / Lumberjack upgrades showed no tiers to buy on servers that kept an older `town-npcs.yml`
+  (no upgrade prices, quests or effects there). `town-npcs.yml` and `village-upgrades.yml` now take every
+  missing value from the plugin's own copy, like config.yml, so no file has to be deleted. A warning is logged
+  for an NPC without upgrade prices.
+- Upgrade menus: clicking a red pane that can't be bought yet now says why (buy the step / tier before first,
+  unlock the first step with the icon on top, or the settlement must grow) instead of doing nothing.
+
 ## 0.15.1 — bugfix
 - Town NPCs showed the default Steve skin: Easy NPC resets a freshly summoned NPC to its default variant when it
   finishes spawning, wiping the look passed to /summon. The look (town-npcs.yml variant / skin) is now merged
