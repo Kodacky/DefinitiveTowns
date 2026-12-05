@@ -267,7 +267,7 @@ town-upgrades:
 village-upgrades:
   crop-growth:
     name: "&e&lCrop Growth"
-    step: "&eCrop Growth +%value%%"
+    step: "&eGrow time -%value%%"
   claim-size:
     name: "&a&lClaim Size"
     step: "&aLand %size%x%size%"
@@ -1012,15 +1012,18 @@ gui:
   village-path-menu:
     title: "&8%upgrade%"
     icon-lore:
-      - "&7Current: %current%"
-      - "&7Steps: &e%level%&7/&e%max%"
+      - "&7Now: %current%"
+      - "&7Step: &e%level%&7/&e%max%"
     none: "&7nothing yet"
-    step-name: "%upgrade%"
-    price: "&7Price: &6%price% &8(treasury, then account, then purse)"
-    status-owned: "&a✔ Yours"
+    first-step: "&7First step: %upgrade%"
+    status-unlock: "&eClick to unlock"
+    info-name: "%upgrade%"
+    info-lore:
+      - "&7Step: &e%level%&7/&e%max%"
+      - "&7Now: %current%"
+    step-name: "&eStep %step%"
+    step-lore: "%upgrade%"
     status-buy: "&eClick to buy"
-    status-locked: "&7Buy the step before first"
-    status-no-permission: "&7Only the leader and assistants may buy upgrades"
   npc-upgrade-menu:
     title: "&8Training of %npc%"
     tool-lore:

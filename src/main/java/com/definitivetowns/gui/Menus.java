@@ -302,45 +302,67 @@ public final class Menus {
     }
 
     /**
-     * Crop Growth / Claim Size (grass block / wheat in Village Upgrades). Stand-in layout until its design
-     * arrives, config.yml {@code village-path-menu}: the path's icon on top, one pane per step (village-upgrades.yml)
-     * red until bought, then green; clicking the next red pane buys it.
+     * Crop Growth / Claim Size (wheat / grass block in Village Upgrades). Same layout as the NPC upgrade menu
+     * (config.yml {@code npc-upgrade-menu}): the path's icon on top (click it to buy the first step; enchanted at
+     * the last step), the smithing template with step x/y and the current bonus, and one pane per further step
+     * (village-upgrades.yml) red until bought, then green; clicking the next red pane buys it.
      */
     public static void villagePath(Player p, com.definitivetowns.town.VillageUpgradeService.Path path) {
         if (!guard(p, Feature.TOWN_UPGRADES) || path == null) return;
         Town town = requireTown(p);
         if (town == null) return;
         var vu = plugin().villageUpgrades();
-        String base = "village-path-menu.";
-        String mt = "gui.village-path-menu.";
+        String base = "npc-upgrade-menu.";
+        String mt = "gui.npc-upgrade-menu.";
+        String pt = "gui.village-path-menu.";
         var cfg = plugin().configs().main();
+        var steps = vu.steps(path);
         int level = vu.level(town, path);
+        int max = steps.size();
         boolean manage = town.role(p.getUniqueId()).canManage() || plugin().cheat(p);
-        Gui gui = new Gui(Math.max(1, cfg.getInt(base + "rows", 3)), msg().get(mt + "title", "upgrade", vu.pathName(path)));
+        Gui gui = new Gui(Math.max(1, cfg.getInt(base + "rows", 3)), msg().get(pt + "title", "upgrade", vu.pathName(path)));
         ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
         for (int slot : cfg.getIntegerList(base + "corner.slots")) gui.set(slot, corner);
         ItemStack accent = accentPane(base, town);
         for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
+
+        String current = level <= 0 ? msg().get(pt + "none") : vu.stepName(path, steps.get(level - 1));
+        // top: the path's icon; buys the first step
         String iconPath = base + path.key();
         Material iconFallback = path == com.definitivetowns.town.VillageUpgradeService.Path.CLAIM_SIZE ? Material.GRASS_BLOCK : Material.WHEAT;
-        String current = level <= 0 ? msg().get(mt + "none") : vu.stepName(path, vu.steps(path).get(level - 1));
-        gui.set(cfgSlot(iconPath, 4), cfgIcon(iconPath, iconFallback).name(vu.pathName(path))
-                .lore(msg().list(mt + "icon-lore", "current", current, "level", level, "max", vu.steps(path).size())).build());
+        List<String> iconLore = new ArrayList<>(msg().list(pt + "icon-lore", "current", current, "level", level, "max", max));
+        if (level == 0 && !steps.isEmpty()) {
+            iconLore.add("");
+            iconLore.add(msg().get(pt + "first-step", "upgrade", vu.stepName(path, steps.get(0))));
+            iconLore.add(msg().get(mt + "price", "price", money(steps.get(0).price())));
+            iconLore.add(msg().get(manage ? pt + "status-unlock" : mt + "status-no-permission"));
+        }
+        gui.set(cfgSlot(base + "tool", 4), cfgIcon(iconPath, iconFallback).name(vu.pathName(path)).lore(iconLore)
+                        .glow(max > 0 && level >= max).build(),
+                level == 0 && !steps.isEmpty() ? e -> after(p, vu.buy(p, town, path), () -> villagePath(p, path)) : null);
+        gui.set(cfgSlot(base + "info", 11), cfgIcon(base + "info", Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE)
+                .name(msg().get(pt + "info-name", "upgrade", vu.pathName(path)))
+                .lore(msg().list(pt + "info-lore", "level", level, "max", max, "current", current)).build());
+
+        // panes: steps 2, 3, ... (the first one is the icon)
         List<Integer> bar = cfg.getIntegerList(base + "bar");
-        var steps = vu.steps(path);
-        for (int i = 0; i < bar.size() && i < steps.size(); i++) {
-            var step = steps.get(i);
-            boolean owned = level > i;
+        for (int i = 0; i < bar.size() && i + 1 < steps.size(); i++) {
+            int stepNo = i + 2;
+            var step = steps.get(stepNo - 1);
+            boolean owned = level >= stepNo;
+            boolean next = level == stepNo - 1;
             List<String> lore = new ArrayList<>();
+            lore.add(msg().get(pt + "step-lore", "upgrade", vu.stepName(path, step)));
+            lore.add("");
             if (owned) lore.add(msg().get(mt + "status-owned"));
             else {
                 lore.add(msg().get(mt + "price", "price", money(step.price())));
-                lore.add(msg().get(i != level ? mt + "status-locked" : manage ? mt + "status-buy" : mt + "status-no-permission"));
+                lore.add(msg().get(!next ? mt + "status-locked" : manage ? pt + "status-buy" : mt + "status-no-permission"));
             }
             gui.set(bar.get(i), cfgIcon(base + (owned ? "bar-owned" : "bar-open"),
                             owned ? Material.GREEN_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE)
-                            .name(msg().get(mt + "step-name", "upgrade", vu.stepName(path, step))).lore(lore).build(),
-                    owned || i != level ? null : e -> after(p, vu.buy(p, town, path), () -> villagePath(p, path)));
+                            .name(msg().get(pt + "step-name", "step", stepNo)).lore(lore).build(),
+                    owned || !next ? null : e -> after(p, vu.buy(p, town, path), () -> villagePath(p, path)));
         }
         gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }
@@ -413,7 +435,7 @@ public final class Menus {
 
         String health = tn.health(town, d) > 0 ? Text.num(tn.health(town, d)) : msg().get(mt + "health-unknown");
         gui.set(cfgSlot(base + "tool", 4), new ItemBuilder(tn.tierIcon(d, tier)).name(tn.name(d))
-                .lore(msg().list(mt + "tool-lore", "tier", tier, "max", max))
+                .lore(msg().list(mt + "tool-lore", "tier", tier, "max", max)).glow(tier >= tn.tierCount(d))
                 .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build());
         gui.set(cfgSlot(base + "info", 11), cfgIcon(base + "info", Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE)
                 .name(msg().get(mt + "info-name", "npc", tn.name(d)))

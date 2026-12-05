@@ -2,6 +2,14 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.13.1 — bugfix
+- Crop Growth and Claim Size menus use the NPC upgrade menu layout: the wheat / grass block icon on top buys the
+  first step, the smithing template shows step x/5 and the current bonus, the four panes are steps 2-5 (red until
+  bought, then green). The stand-in `village-path-menu` layout is gone.
+- Crop Growth now cuts the time crops need to grow fully by its percent (-10% ... -50%), only on the village's
+  own land.
+- Upgrade menu icons (NPC tools, wheat, grass block) are enchanted at the last tier.
+
 ## 0.13.0 — Village upgrade tree
 - Village upgrade paths (`village-upgrades.yml`, new file), each bought step by step:
   Crop Growth +10% ($5k), +15% ($7k), +20% ($15k), +30% ($25k), +50% ($50k) - crops on the settlement's land

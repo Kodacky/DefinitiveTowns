@@ -83,7 +83,7 @@ public final class VillageUpgradeService {
         return level <= 0 ? 0 : steps(path).get(level - 1).value();
     }
 
-    /** Extra crop growth in percent on the town's land. */
+    /** Crop Growth: percent less time crops need to grow fully on the town's land. */
     public double cropBonus(Town town) {
         return plugin.isEnabled(Feature.TOWN_UPGRADES) ? value(town, Path.CROP_GROWTH) : 0;
     }
