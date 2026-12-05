@@ -2,6 +2,12 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.15.1 — bugfix
+- Town NPCs showed the default Steve skin: Easy NPC resets a freshly summoned NPC to its default variant when it
+  finishes spawning, wiping the look passed to /summon. The look (town-npcs.yml variant / skin) is now merged
+  into the NPC again a moment after it spawns, and every time its chunk loads - so NPCs that are already placed
+  get their look back without being moved, and a changed look shows after a restart.
+
 ## 0.15.0 — Townsfolk quests
 - Quests menu (book in the Banker / Classes menu, `config.yml quest-menu`): 30 quests per NPC, ten per page,
   done in order from top left to bottom right. Book and quill = not taken (click to accept), enchanted book =

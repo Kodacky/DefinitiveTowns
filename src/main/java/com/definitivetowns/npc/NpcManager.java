@@ -239,11 +239,28 @@ public final class NpcManager {
             if (e.getScoreboardTags().contains(marker)) {
                 e.removeScoreboardTag(marker);
                 apply(e, data);
+                applyLookLater(e, data);
                 return;
             }
         }
         plugin.getLogger().warning("Could not summon " + et.getKey() + " for NPC " + data.id() + "; spawning a villager instead.");
         loc.getWorld().spawn(loc, org.bukkit.entity.Villager.class, e -> apply(e, data));
+    }
+
+    /**
+     * Gives a town NPC its Easy NPC look (town-npcs.yml variant / skin). Easy NPC resets a freshly summoned NPC
+     * to its default variant (Steve) when it finishes spawning, which wipes the look passed to /summon, so the
+     * look is merged into the entity again a moment later. Also used for NPCs already standing in a loaded chunk,
+     * so a changed look in town-npcs.yml shows without moving them.
+     */
+    private void applyLookLater(Entity e, NpcData data) {
+        if (data.type() != NpcType.TOWN_NPC || !modded(e.getType())) return;
+        String look = plugin.townNpcs().extraNbt(data);
+        if (look.isEmpty()) return;
+        String cmd = "data merge entity " + e.getUniqueId() + " {" + look.substring(1) + "}";
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            if (e.isValid()) plugin.getServer().dispatchCommand(plugin.getServer().getConsoleSender(), cmd);
+        }, 5L);
     }
 
     /** Called for every loaded chunk on startup. */
@@ -267,6 +284,8 @@ public final class NpcManager {
             } else if (e.getType() != typeFor(known)) {
                 e.remove(); // entity type changed in config (e.g. villager -> Easy NPC): respawn below
                 present.remove(id);
+            } else {
+                applyLookLater(e, known); // town NPCs placed before the look was applied (or with a changed look)
             }
         }
         for (NpcData n : npcs.values()) {
