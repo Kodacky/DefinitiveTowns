@@ -2,6 +2,16 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.16.0 — Crop Growth for more plants
+- Crop Growth now also speeds up (only on the village's own land, by the same percent):
+  - stacking plants (`crop-growth-stacking`): sugar cane (3 high), cactus (3), bamboo (16) get extra blocks on top;
+    a cactus never grows next to a block it would break on;
+  - spreading plants (`crop-growth-spreading`): brown and red mushrooms spread more often, with the vanilla rules
+    (dark spot they can stand on, at most 5 in a 9x3x9 area) and never off the village's land;
+  - modded crops that ripen by age: `crop-growth-blocks` takes namespaced keys and "namespace:*" for a whole mod
+    (`cobblemon:*` and `farmersdelight:*` are listed by default); `crop-growth-exclude` keeps blocks out.
+- Kelp, vines, chorus flowers and pitcher crops are always left alone.
+
 ## 0.15.6 — bugfix
 - Crop Growth stopped some plants for good: it raised the "age" of every growing block, but for kelp, cave /
   weeping / twisting vines and chorus flowers age is how much longer they may grow, and two-block (pitcher) and
