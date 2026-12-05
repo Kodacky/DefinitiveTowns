@@ -406,7 +406,10 @@ public final class Menus {
                 lore.add(msg().get(mt + "price", "price", money(price)));
                 lore.add(msg().get(manage ? mt + "hint-buy" : mt + "hint-no-permission"));
             }
-            gui.set(slotNum.intValue(), new ItemBuilder(icon).name(tn.name(d)).lore(lore).glow(bought)
+            // a bought NPC shows its tier's tool (wood ... netherite), enchanted at its last tier
+            if (bought) icon = tn.tierIcon(d, tn.tier(town, d));
+            boolean mastered = bought && tn.tierCount(d) > 1 && tn.tier(town, d) >= tn.tierCount(d);
+            gui.set(slotNum.intValue(), new ItemBuilder(icon).name(tn.name(d)).lore(lore).glow(mastered)
                             .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
                     placed ? e -> npcUpgrades(p, town, d) : e -> after(p, tn.buy(p, town, d, price), () -> villageNpcMenu(p)));
         }

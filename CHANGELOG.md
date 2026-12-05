@@ -2,6 +2,11 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.15.3 — bugfix
+- Village NPC menu: a bought Miner / Lumberjack showed the wooden tool from the menu layout at every tier and was
+  enchanted as soon as it was bought. It now shows its tier's tool (wood, stone, iron, diamond, netherite) and is
+  enchanted only at its last tier. Unbought NPCs keep the layout's icon.
+
 ## 0.15.2 — bugfix
 - Banker / Miner / Lumberjack upgrades showed no tiers to buy on servers that kept an older `town-npcs.yml`
   (no upgrade prices, quests or effects there). `town-npcs.yml` and `village-upgrades.yml` now take every

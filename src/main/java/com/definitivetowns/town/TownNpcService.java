@@ -214,6 +214,7 @@ public final class TownNpcService {
     /** The tool shown for a tier (town-npcs.yml upgrade-icons, tier 1 first), else the NPC's icon. */
     public Material tierIcon(Def d, int tier) {
         if (d.upgradeIcons().isEmpty()) return d.icon();
+        if (tier < 1) tier = 1;
         return plugin.compat().material(d.upgradeIcons().get(Math.min(tier, d.upgradeIcons().size()) - 1), d.icon());
     }
 
