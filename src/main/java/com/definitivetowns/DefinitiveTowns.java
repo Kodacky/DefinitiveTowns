@@ -80,6 +80,7 @@ public final class DefinitiveTowns extends JavaPlugin {
     private TierService tiers;
     private TownUpgradeService townUpgrades;
     private com.definitivetowns.combat.HealthService health;
+    private com.definitivetowns.town.VillageUpgradeService villageUpgrades;
     private ChunkShopService chunkShop;
     private PlotService plots;
     private DiplomacyService diplomacy;
@@ -142,6 +143,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         tiers = new TierService(this);
         townUpgrades = new TownUpgradeService(this);
         health = new com.definitivetowns.combat.HealthService(this);
+        villageUpgrades = new com.definitivetowns.town.VillageUpgradeService(this);
         chunkShop = new ChunkShopService(this);
         plots = new PlotService(this);
         diplomacy = new DiplomacyService(this);
@@ -205,6 +207,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         items.load();
         tiers.load();
         townUpgrades.load();
+        villageUpgrades.load();
         townNpcs.load();
         quests.load();
     }
@@ -252,6 +255,7 @@ public final class DefinitiveTowns extends JavaPlugin {
             register(new com.definitivetowns.town.TownNpcEggListener(this));
         }
         if (isEnabled(Feature.CUSTOM_HEALTH)) register(new com.definitivetowns.combat.HealthListener(this));
+        if (isEnabled(Feature.TOWN_UPGRADES)) register(new com.definitivetowns.town.CropGrowthListener(this));
         if (isEnabled(Feature.QUESTS)) register(new QuestListener(this));
         if (isEnabled(Feature.TOWN_FOUNDING)) register(new FoundingListener(this));
     }
@@ -320,6 +324,7 @@ public final class DefinitiveTowns extends JavaPlugin {
     public TierService tiers() { return tiers; }
     public TownUpgradeService townUpgrades() { return townUpgrades; }
     public com.definitivetowns.combat.HealthService health() { return health; }
+    public com.definitivetowns.town.VillageUpgradeService villageUpgrades() { return villageUpgrades; }
     public ChunkShopService chunkShop() { return chunkShop; }
     public PlotService plots() { return plots; }
     public DiplomacyService diplomacy() { return diplomacy; }

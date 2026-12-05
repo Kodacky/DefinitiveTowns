@@ -44,7 +44,7 @@ public final class TownNpcService {
     public record Def(String id, Material icon, int slot, int statusSlot, double price, String entity,
                       String variant, String skinType, String skinValue, List<String> services,
                       List<Double> health, Map<Integer, Integer> maxTier, List<Double> upgradePrices,
-                      List<String> upgradeIcons) {
+                      List<String> upgradeIcons, List<Integer> upgradeQuests, Map<String, List<Double>> effects) {
     }
 
     private final DefinitiveTowns plugin;
@@ -72,11 +72,15 @@ public final class TownNpcService {
                     }
                 }
             }
+            Map<String, List<Double>> effects = new LinkedHashMap<>();
+            ConfigurationSection ef = s.getConfigurationSection("effects");
+            if (ef != null) for (String k : ef.getKeys(false)) effects.put(k, ef.getDoubleList(k));
             defs.put(id, new Def(id, plugin.compat().material(s.getString("icon"), Material.EMERALD), s.getInt("slot", -1),
                     s.getInt("status-slot", -1), s.getDouble("price", 50000), s.getString("entity", "easy_npc:humanoid"),
                     s.getString("variant", ""), s.getString("skin.type", ""), s.getString("skin.value", ""),
                     s.getStringList("services"), s.getDoubleList("health"), maxTier,
-                    s.getDoubleList("upgrade-prices"), s.getStringList("upgrade-icons")));
+                    s.getDoubleList("upgrade-prices"), s.getStringList("upgrade-icons"), s.getIntegerList("upgrade-quests"),
+                    effects));
         }
         plugin.getLogger().info("Loaded " + defs.size() + " town NPCs.");
     }
@@ -157,6 +161,46 @@ public final class TownNpcService {
         return Math.max(1, Math.max(d.health().size(), d.upgradePrices().size() + 1));
     }
 
+    /** Quests of this NPC the town must have completed before buying {@code toTier} (0 = none). */
+    public int questsNeeded(Def d, int toTier) {
+        int i = toTier - 2;
+        return i < 0 || i >= d.upgradeQuests().size() ? 0 : d.upgradeQuests().get(i);
+    }
+
+    private static String questKey(Def d) {
+        return "npc_quests_" + d.id();
+    }
+
+    /** Quests of this NPC (quests.yml group = the NPC id, e.g. "banker") completed by the town's members. */
+    public int questsDone(Town town, Def d) {
+        return town.upgradeLevel(questKey(d));
+    }
+
+    /** A member turned in a quest: counts for their town when its group is a townsfolk id. */
+    public void recordQuest(Player p, String group) {
+        Def d = group == null ? null : defs.get(group);
+        Town town = d == null ? null : plugin.towns().townOf(p.getUniqueId());
+        if (town == null) return;
+        town.setUpgradeLevel(questKey(d), questsDone(town, d) + 1);
+        plugin.towns().save(true);
+    }
+
+    /**
+     * Best value of a townsfolk effect over the town's bought NPCs at their tier (town-npcs.yml effects, one
+     * value per tier), never below {@code def}. Effects: treasury-limit (Banker), sell-bonus-percent (Miner,
+     * Lumberjack; used by NPC trading later).
+     */
+    public double effect(Town town, String key, double def) {
+        double best = def;
+        for (Def d : defs.values()) {
+            List<Double> values = d.effects().get(key);
+            if (values == null || values.isEmpty() || !bought(town, d)) continue;
+            double v = values.get(Math.min(tier(town, d), values.size()) - 1);
+            if (v > best) best = v;
+        }
+        return best;
+    }
+
     /** Price of reaching {@code toTier} (2 = the first upgrade); -1 when it has no price. */
     public double upgradePrice(Def d, int toTier) {
         int i = toTier - 2;
@@ -184,6 +228,10 @@ public final class TownNpcService {
                     "tier", tier(town, d));
         }
         double price = Math.max(0, upgradePrice(d, next));
+        int needed = questsNeeded(d, next);
+        if (!cheat && questsDone(town, d) < needed) {
+            return Result.fail("town-npcs.tier-quests", "npc", name(d), "done", questsDone(town, d), "needed", needed, "tier", next);
+        }
         if (!cheat) {
             Result paid = plugin.townUpgrades().charge(p, town, price);
             if (!paid.success()) return paid;

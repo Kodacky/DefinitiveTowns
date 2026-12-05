@@ -204,18 +204,23 @@ public final class ClaimManager {
      * {@code owner} or {@code townId} are ignored when checking the distance to other land.
      */
     public Result checkTownArea(String world, int cx, int cz, int radius, UUID owner, UUID townId) {
+        return checkTownSquare(world, cx, cz, -radius, radius, owner, townId);
+    }
+
+    /** Like {@link #checkTownArea} for the square from {@code lo} to {@code hi} chunks around the centre (10x10: -4..5). */
+    public Result checkTownSquare(String world, int cx, int cz, int lo, int hi, UUID owner, UUID townId) {
         var cfg = plugin.configs().main();
         if (cfg.getStringList("claims.worlds-blacklist").contains(world)) return Result.fail("claim.world-disabled");
         int buffer = cfg.getInt("claims.min-distance-from-other-towns-chunks", 2);
         ChunkPos center = new ChunkPos(world, cx, cz);
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dz = -radius; dz <= radius; dz++) {
+        for (int dx = lo; dx <= hi; dx++) {
+            for (int dz = lo; dz <= hi; dz++) {
                 Claim c = claims.get(center.offset(dx, dz));
                 if (c != null && (townId == null || !townId.equals(c.townId()))) return Result.fail("founding.area-claimed");
             }
         }
-        for (int dx = -radius - buffer; dx <= radius + buffer; dx++) {
-            for (int dz = -radius - buffer; dz <= radius + buffer; dz++) {
+        for (int dx = lo - buffer; dx <= hi + buffer; dx++) {
+            for (int dz = lo - buffer; dz <= hi + buffer; dz++) {
                 Claim c = claims.get(center.offset(dx, dz));
                 if (c == null) continue;
                 boolean own = c.owner().equals(owner) || (townId != null && townId.equals(c.townId()));
@@ -227,6 +232,11 @@ public final class ClaimManager {
 
     /** Claims the town core around a chunk. Returns how many chunks were claimed. */
     public int claimTownLand(Town town, String world, int cx, int cz, int radius) {
+        return claimTownSquare(town, world, cx, cz, -radius, radius);
+    }
+
+    /** Claims the square from {@code lo} to {@code hi} chunks around the centre. Returns how many chunks were claimed. */
+    public int claimTownSquare(Town town, String world, int cx, int cz, int lo, int hi) {
         ChunkPos center = new ChunkPos(world, cx, cz);
         int added = 0;
         long now = System.currentTimeMillis();
@@ -238,8 +248,8 @@ public final class ClaimManager {
                 break;
             }
         }
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dz = -radius; dz <= radius; dz++) {
+        for (int dx = lo; dx <= hi; dx++) {
+            for (int dz = lo; dz <= hi; dz++) {
                 ChunkPos pos = center.offset(dx, dz);
                 if (claims.containsKey(pos)) continue;
                 claims.put(pos, new Claim(pos, town.mayor(), town.id(), now, flags, true));

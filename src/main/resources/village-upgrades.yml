@@ -1,0 +1,22 @@
+# ============================================================================
+#  Village upgrade paths (Village Upgrades menu). Each path is bought step by step, in order.
+#  Paid like every upgrade: the town treasury first, then the buyer's personal account, then their wallet.
+#  Bought steps stay when the village becomes a Town. Names: messages.yml village-upgrades.
+#
+#  crop-growth   percent: chance per crop growth step on the settlement's land to grow one stage further
+#  claim-size    size: side of the land around the Town Manager in chunks (an even side such as 10 reaches
+#                one chunk further east / south)
+#  Townsfolk upgrades (Banker, Miner, Lumberjack) are in town-npcs.yml.
+# ============================================================================
+crop-growth:
+  - {percent: 10, price: 5000}
+  - {percent: 15, price: 7000}
+  - {percent: 20, price: 15000}
+  - {percent: 30, price: 25000}
+  - {percent: 50, price: 50000}
+claim-size:
+  - {size: 5, price: 10000}
+  - {size: 7, price: 10000}
+  - {size: 9, price: 15000}
+  - {size: 10, price: 25000}
+  - {size: 11, price: 50000}

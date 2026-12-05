@@ -2,6 +2,21 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.13.0 — Village upgrade tree
+- Village upgrade paths (`village-upgrades.yml`, new file), each bought step by step:
+  Crop Growth +10% ($5k), +15% ($7k), +20% ($15k), +30% ($25k), +50% ($50k) - crops on the settlement's land
+  get that chance per growth step to grow one stage further; Claim Size 5x5 ($10k), 7x7 ($10k), 9x9 ($15k),
+  10x10 ($25k), 11x11 ($50k) - the land is claimed when bought (a blocked area costs nothing).
+- Wheat / grass block in Village Upgrades open these paths (stand-in layout `village-path-menu` until the
+  design arrives): one pane per step, red until bought, then green; click the next one to buy.
+- Townsfolk tiers follow the tree (`town-npcs.yml`): Banker tier 2-5 cost $10k/$15k/$20k/$30k and need 5/10/15/15
+  banker quests, raising the town treasury limit to $15k/$20k/$30k/$50k. Miner and Lumberjack tier 2-5 cost
+  $10k/$15k/$25k/$50k and need 5/10/15/25 of their quests, for +5%/+10%/+15%/+25% sell price (NPC trading
+  comes later). The upgrade panes show the quest progress and what each tier gives.
+- Quest tracking: a turned-in quest whose `group` is a townsfolk id (`banker`, `miner`, `lumberjack`, ...)
+  counts for the player's town. Cheat mode skips the quest requirement.
+- Servers: delete `town-npcs.yml` to get the new prices, quests and effects (`village-upgrades.yml` is created).
+
 ## 0.12.1 — bugfix
 - The Banker's item in the NPC upgrade menu is always a gold block (no tier materials).
   Servers: delete `town-npcs.yml` (or set the banker's `upgrade-icons: [GOLD_BLOCK]`).

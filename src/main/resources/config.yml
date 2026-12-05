@@ -379,6 +379,20 @@ npc-upgrade-menu:
   bar-open: {material: RED_STAINED_GLASS_PANE, custom-model-data: 0}
   bar-owned: {material: GREEN_STAINED_GLASS_PANE, custom-model-data: 0}
 
+# Crop Growth / Claim Size menus (wheat / grass block in Village Upgrades; steps: village-upgrades.yml).
+# Stand-in layout until its design: the path's icon on top, one pane per step - red until bought, then green.
+village-path-menu:
+  rows: 3
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 18, 26]}
+  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 17, 19, 25]}
+  accent-tier-2: {material: ORANGE_STAINED_GLASS_PANE, custom-model-data: 0}
+  filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
+  crop-growth: {slot: 4, material: WHEAT, custom-model-data: 0}
+  claim-size: {slot: 4, material: GRASS_BLOCK, custom-model-data: 0}
+  bar: [11, 12, 13, 14, 15]
+  bar-open: {material: RED_STAINED_GLASS_PANE, custom-model-data: 0}
+  bar-owned: {material: GREEN_STAINED_GLASS_PANE, custom-model-data: 0}
+
 # Banker menu (right-click the Banker NPC). Double chest: slots 0-53.
 banker-menu:
   corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}

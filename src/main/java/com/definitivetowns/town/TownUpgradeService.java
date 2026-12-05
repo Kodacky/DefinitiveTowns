@@ -102,7 +102,13 @@ public final class TownUpgradeService {
 
     /** Town core radius: the tier's, or bigger through upgrades (1 = 3x3, 2 = 5x5, 4 = 9x9, 5 = 11x11). */
     public int claimRadius(Town town) {
-        return (int) effect(town, "claim-radius", plugin.tiers().of(town).claimRadius());
+        return (claimSide(town) - 1) / 2;
+    }
+
+    /** Side of the town core in chunks: the tier's / Town upgrades' radius, or the Village Claim Size if bigger. */
+    public int claimSide(Town town) {
+        int radius = (int) effect(town, "claim-radius", plugin.tiers().of(town).claimRadius());
+        return Math.max(radius * 2 + 1, plugin.villageUpgrades().claimSide(town));
     }
 
     public boolean canBuy(Player p, Town town) {

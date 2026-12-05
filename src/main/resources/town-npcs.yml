@@ -21,6 +21,12 @@
 #    upgrade-prices     price of each upgrade: tier 2, tier 3, ... (NPC upgrade menu; paid from the treasury,
 #                       then the buyer's personal account, then their wallet). Bonuses per tier come later.
 #    upgrade-icons      the NPC's tool in its upgrade menu per tier (tier 1 first)
+#    upgrade-quests     quests of this NPC (quests.yml group = the NPC id, e.g. "banker") the town's members must
+#                       have completed before each upgrade: tier 2, tier 3, ...
+#    effects            what each tier gives (tier 1 first):
+#                         treasury-limit       town treasury limit (Banker)
+#                         sell-bonus-percent   better price when selling to the NPC (Miner, Lumberjack; trading
+#                                              comes later)
 #  Villages buy townsfolk in the Village NPC menu (config.yml village-npc-menu: icon, slot and price there).
 # ============================================================================
 npcs:
@@ -34,9 +40,12 @@ npcs:
     services: []
     health: [100000, 125000, 150000, 250000, 500000]
     max-tier: {1: 5}
-    upgrade-prices: [10000, 25000, 50000, 100000]
+    upgrade-prices: [10000, 15000, 20000, 30000]
+    upgrade-quests: [5, 10, 15, 15]
     # one icon = the same at every tier
     upgrade-icons: [GOLD_BLOCK]
+    effects:
+      treasury-limit: [10000, 15000, 20000, 30000, 50000]
   real_estate:
     icon: OAK_FENCE
     slot: 20
@@ -54,7 +63,10 @@ npcs:
     variant: KAI
     services: []
     max-tier: {1: 5}
-    upgrade-prices: [10000, 25000, 50000, 100000]
+    upgrade-prices: [10000, 15000, 25000, 50000]
+    upgrade-quests: [5, 10, 15, 25]
+    effects:
+      sell-bonus-percent: [0, 5, 10, 15, 25]
     upgrade-icons: [WOODEN_PICKAXE, STONE_PICKAXE, IRON_PICKAXE, DIAMOND_PICKAXE, NETHERITE_PICKAXE]
   lumberjack:
     icon: NETHERITE_AXE
@@ -65,7 +77,10 @@ npcs:
     variant: FARMER_01
     services: []
     max-tier: {1: 5}
-    upgrade-prices: [10000, 25000, 50000, 100000]
+    upgrade-prices: [10000, 15000, 25000, 50000]
+    upgrade-quests: [5, 10, 15, 25]
+    effects:
+      sell-bonus-percent: [0, 5, 10, 15, 25]
     upgrade-icons: [WOODEN_AXE, STONE_AXE, IRON_AXE, DIAMOND_AXE, NETHERITE_AXE]
   wizard:
     icon: BREEZE_ROD

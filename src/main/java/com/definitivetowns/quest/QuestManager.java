@@ -149,6 +149,7 @@ public final class QuestManager {
         p.activeQuests().remove(q.id());
         p.completedQuests().put(q.id(), System.currentTimeMillis());
         giveRewards(player, q.reward());
+        plugin.townNpcs().recordQuest(player, q.group()); // townsfolk quests count towards the NPC's upgrades
         Bukkit.getPluginManager().callEvent(new QuestCompleteEvent(player, q.id()));
         return Result.ok("quests.completed", "quest", q.name());
     }

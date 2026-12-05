@@ -149,7 +149,7 @@ public final class Menus {
         // lectern: village information
         int townLand = 0;
         for (Claim c : plugin().claims().claimsOfTown(town.id())) if (c.townLand()) townLand++;
-        int side = plugin().townUpgrades().claimRadius(town) * 2 + 1;
+        int side = plugin().townUpgrades().claimSide(town);
         gui.set(cfgSlot(base + "info", 22), cfgIcon(base + "info", Material.LECTERN)
                 .name(msg().get(mt + "info-name", "town", town.name()))
                 .lore(msg().list(mt + "info-lore",
@@ -295,8 +295,52 @@ public final class Menus {
                             .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
                     e -> {
                         if (key.equals("npcs")) villageNpcMenu(p);
-                        else msg().send(p, "gui.village-upgrades-menu.coming-soon", "upgrade", msg().get(mt + key + "-name"));
+                        else villagePath(p, com.definitivetowns.town.VillageUpgradeService.Path.parse(key));
                     });
+        }
+        gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
+    }
+
+    /**
+     * Crop Growth / Claim Size (grass block / wheat in Village Upgrades). Stand-in layout until its design
+     * arrives, config.yml {@code village-path-menu}: the path's icon on top, one pane per step (village-upgrades.yml)
+     * red until bought, then green; clicking the next red pane buys it.
+     */
+    public static void villagePath(Player p, com.definitivetowns.town.VillageUpgradeService.Path path) {
+        if (!guard(p, Feature.TOWN_UPGRADES) || path == null) return;
+        Town town = requireTown(p);
+        if (town == null) return;
+        var vu = plugin().villageUpgrades();
+        String base = "village-path-menu.";
+        String mt = "gui.village-path-menu.";
+        var cfg = plugin().configs().main();
+        int level = vu.level(town, path);
+        boolean manage = town.role(p.getUniqueId()).canManage() || plugin().cheat(p);
+        Gui gui = new Gui(Math.max(1, cfg.getInt(base + "rows", 3)), msg().get(mt + "title", "upgrade", vu.pathName(path)));
+        ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "corner.slots")) gui.set(slot, corner);
+        ItemStack accent = accentPane(base, town);
+        for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
+        String iconPath = base + path.key();
+        Material iconFallback = path == com.definitivetowns.town.VillageUpgradeService.Path.CLAIM_SIZE ? Material.GRASS_BLOCK : Material.WHEAT;
+        String current = level <= 0 ? msg().get(mt + "none") : vu.stepName(path, vu.steps(path).get(level - 1));
+        gui.set(cfgSlot(iconPath, 4), cfgIcon(iconPath, iconFallback).name(vu.pathName(path))
+                .lore(msg().list(mt + "icon-lore", "current", current, "level", level, "max", vu.steps(path).size())).build());
+        List<Integer> bar = cfg.getIntegerList(base + "bar");
+        var steps = vu.steps(path);
+        for (int i = 0; i < bar.size() && i < steps.size(); i++) {
+            var step = steps.get(i);
+            boolean owned = level > i;
+            List<String> lore = new ArrayList<>();
+            if (owned) lore.add(msg().get(mt + "status-owned"));
+            else {
+                lore.add(msg().get(mt + "price", "price", money(step.price())));
+                lore.add(msg().get(i != level ? mt + "status-locked" : manage ? mt + "status-buy" : mt + "status-no-permission"));
+            }
+            gui.set(bar.get(i), cfgIcon(base + (owned ? "bar-owned" : "bar-open"),
+                            owned ? Material.GREEN_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE)
+                            .name(msg().get(mt + "step-name", "upgrade", vu.stepName(path, step))).lore(lore).build(),
+                    owned || i != level ? null : e -> after(p, vu.buy(p, town, path), () -> villagePath(p, path)));
         }
         gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }
@@ -381,10 +425,16 @@ public final class Menus {
             if (toTier > tn.tierCount(d)) break;
             boolean owned = tier >= toTier;
             double price = Math.max(0, tn.upgradePrice(d, toTier));
-            List<String> lore = new ArrayList<>(msg().list(mt + "tier-lore", "tier", toTier));
+            List<String> lore = new ArrayList<>(msg().list("town-npcs." + d.id() + ".tier-" + toTier));
+            if (lore.isEmpty()) lore = new ArrayList<>(msg().list(mt + "tier-lore", "tier", toTier));
             lore.add("");
             if (owned) lore.add(msg().get(mt + "status-owned"));
             else {
+                int needed = tn.questsNeeded(d, toTier);
+                if (needed > 0) {
+                    int done = tn.questsDone(town, d);
+                    lore.add(msg().get(done >= needed ? mt + "quests-met" : mt + "quests-missing", "done", Math.min(done, needed), "needed", needed));
+                }
                 lore.add(msg().get(mt + "price", "price", money(price)));
                 lore.add(msg().get(toTier > max ? mt + "status-capped"
                         : toTier != tier + 1 ? mt + "status-locked"
