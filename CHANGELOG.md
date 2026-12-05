@@ -2,6 +2,10 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.11.1 — bugfix
+- Banker menu ender pearl: the leader and assistants take the banker back as its egg (it keeps its tier) to place
+  it elsewhere on their land; other players are told they can't move it.
+
 ## 0.11.0 — Village townsfolk, Banker, custom health
 - Village NPC menu (piglin head in Village Upgrades, single chest, `config.yml village-npc-menu`): Miner
   (wooden pickaxe), Lumberjack (wooden axe), Banker (gold block), $5,000 each. Clicking buys the NPC (managers

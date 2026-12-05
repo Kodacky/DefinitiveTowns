@@ -270,6 +270,8 @@ town-npcs:
   placed: "%prefix%&a%npc% &ahas arrived and takes up their post."
   egg-invalid: "%prefix%&cThis egg has lost its magic (its village or townsfolk no longer exists)."
   egg-not-yours: "%prefix%&cOnly the leaders of &e%town% &ccan call this townsfolk."
+  cannot-move: "%prefix%&c%npc% &cwon't leave their post on your word. Only the leader and assistants may move them."
+  picked-up: "%prefix%&7%npc% &7packs up and hands you their egg. Place it on your land to call them back."
   egg-name: "&6%npc% &7Egg"
   egg-lore:
     - "&7A contract with %npc%&7,"
@@ -1005,12 +1007,14 @@ gui:
       - "&7counting house."
       - ""
       - "&eClick to view the tasks"
-    move-name: "&d&lCall the Banker"
+    move-name: "&d&lRelocate the Banker"
     move-lore:
-      - "&7Bid the banker to stand where you are"
-      - "&7(on your settlement's land)."
+      - "&7The banker packs up the counter and"
+      - "&7hands you their egg. Place it anywhere"
+      - "&7on your settlement's land."
       - ""
-      - "&eClick to move the banker here"
+      - "&eClick to take the banker's egg"
+      - "&8Leader and assistants only"
   upgrades-menu:
     price: "&7Price: &6%price%"
     status-owned: "&a✔ Yours"

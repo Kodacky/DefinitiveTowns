@@ -376,7 +376,7 @@ banker-menu:
   upgrades: {slot: 24, material: NETHERITE_UPGRADE_SMITHING_TEMPLATE, custom-model-data: 0}
   # quests (menu comes later)
   quests: {slot: 31, material: BOOK, custom-model-data: 0}
-  # move the banker to where you stand (managers, on town land)
+  # managers take the banker back as its egg (to place it elsewhere); others can't move it
   move: {slot: 49, material: ENDER_PEARL, custom-model-data: 0}
 
 # Custom health (modules.custom-health): the plugin keeps every player's and mob's HP itself; vanilla hearts

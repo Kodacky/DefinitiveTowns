@@ -348,7 +348,7 @@ public final class Menus {
     /**
      * Banker menu (design 2026-12-05; right-click the Banker NPC), layout in config.yml {@code banker-menu}:
      * sign = the banker's tier and HP, gold block = the treasury, smithing template = banker upgrades (later),
-     * book = quests (later), ender pearl = move the banker to where you stand (managers, on town land).
+     * book = quests (later), ender pearl = take the banker back as its egg (managers; others can't move it).
      */
     public static void banker(Player p, com.definitivetowns.npc.NpcData npc) {
         var tn = plugin().townNpcs();
@@ -380,7 +380,7 @@ public final class Menus {
                         .name(msg().get(mt + "move-name")).lore(msg().list(mt + "move-lore")).build(),
                 e -> {
                     p.closeInventory();
-                    tn.move(p, town, d).send(p);
+                    tn.pickUp(p, town, d).send(p);
                 });
         gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }

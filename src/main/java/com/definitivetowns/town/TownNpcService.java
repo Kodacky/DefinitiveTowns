@@ -277,6 +277,21 @@ public final class TownNpcService {
         return Result.ok("town-npcs.bought", "npc", name(d), "price", plugin.economy().format(price));
     }
 
+    /**
+     * Ender pearl in an NPC's menu: a manager takes the NPC back as its egg (it keeps its tier) to place it
+     * elsewhere. Everyone else is told they can't move it.
+     */
+    public Result pickUp(Player p, Town town, Def d) {
+        if (!town.role(p.getUniqueId()).canManage() && !plugin.cheat(p)) return Result.fail("town-npcs.cannot-move", "npc", name(d));
+        NpcData npc = hired(town, d);
+        if (npc == null) return Result.fail("town-npcs.not-hired", "npc", name(d));
+        if (town.upgradeLevel(tierKey(d)) <= 0) town.setUpgradeLevel(tierKey(d), 1);
+        plugin.towns().save(true);
+        plugin.npcs().remove(npc.id());
+        giveEgg(p, town, d);
+        return Result.ok("town-npcs.picked-up", "npc", name(d));
+    }
+
     public ItemStack egg(Town town, Def d) {
         var cfg = plugin.configs().main();
         String base = "village-npc-menu.egg.";
