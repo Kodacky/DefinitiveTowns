@@ -1,0 +1,1006 @@
+# ============================================================================
+#  Townsfolk quests (Quests menu = the book in a Banker / Miner / Lumberjack menu). 30 per NPC.
+#  group = the NPC id from town-npcs.yml. Quests of a group are done IN ORDER (top of this file first): a quest
+#  opens once the one before it is completed. A player has only one active quest at a time.
+#  Every quest a player turns in counts for their town towards the NPC's upgrades (town-npcs.yml upgrade-quests).
+#  Same format as quests.yml (objective types, targets, rewards).
+#  PlaceholderAPI: %dtowns_quest_name%, %dtowns_quest_progress%, %dtowns_quest_target% (active quest),
+#  %dtowns_quest_<id>_status / _progress / _target / _name (one quest).
+# ============================================================================
+quests:
+
+  # ---------------------------------------------------------------- Banker
+  banker_01:
+    name: "&6A Coin for the Counter"
+    group: banker
+    icon: GOLD_NUGGET
+    description:
+      - "&7Small coin today, a fortune tomorrow."
+    objectives:
+      - {type: COLLECT_ITEM, target: GOLD_NUGGET, amount: 32, description: "Bring gold nuggets"}
+    rewards:
+      money: 150
+      xp: 40
+  banker_02:
+    name: "&6Iron Reserve"
+    group: banker
+    icon: IRON_INGOT
+    description:
+      - "&7Iron backs the village's word."
+    objectives:
+      - {type: COLLECT_ITEM, target: IRON_INGOT, amount: 16, description: "Bring iron ingots"}
+    rewards:
+      money: 200
+      xp: 50
+  banker_03:
+    name: "&6Ledger Paper"
+    group: banker
+    icon: PAPER
+    description:
+      - "&7A banker without paper is just a man with coins."
+    objectives:
+      - {type: CRAFT, target: PAPER, amount: 64, description: "Craft paper"}
+    rewards:
+      money: 200
+      xp: 50
+  banker_04:
+    name: "&6Thieves at Night"
+    group: banker
+    icon: ROTTEN_FLESH
+    description:
+      - "&7Something keeps scratching at the vault door."
+    objectives:
+      - {type: KILL_ENTITY, target: ZOMBIE, amount: 15, description: "Slay zombies"}
+    rewards:
+      money: 250
+      xp: 60
+  banker_05:
+    name: "&6Gold Standard"
+    group: banker
+    icon: GOLD_INGOT
+    description:
+      - "&7Gold is the only promise that never breaks."
+    objectives:
+      - {type: COLLECT_ITEM, target: GOLD_INGOT, amount: 16, description: "Bring gold ingots"}
+    rewards:
+      money: 300
+      xp: 80
+  banker_06:
+    name: "&6Ink for the Books"
+    group: banker
+    icon: INK_SAC
+    description:
+      - "&7Every coin must be written down."
+    objectives:
+      - {type: COLLECT_ITEM, target: INK_SAC, amount: 16, description: "Bring ink sacs"}
+    rewards:
+      money: 300
+      xp: 80
+  banker_07:
+    name: "&6Books of Account"
+    group: banker
+    icon: BOOK
+    description:
+      - "&7Fresh ledgers for a busy season."
+    objectives:
+      - {type: CRAFT, target: BOOK, amount: 16, description: "Craft books"}
+    rewards:
+      money: 350
+      xp: 90
+  banker_08:
+    name: "&6Emerald Trade"
+    group: banker
+    icon: EMERALD
+    description:
+      - "&7The villagers swear by emeralds. So do I."
+    objectives:
+      - {type: COLLECT_ITEM, target: EMERALD, amount: 8, description: "Bring emeralds"}
+    rewards:
+      money: 400
+      xp: 100
+  banker_09:
+    name: "&6Guard the Caravan"
+    group: banker
+    icon: CROSSBOW
+    description:
+      - "&7Raiders robbed the last caravan. Not this one."
+    objectives:
+      - {type: KILL_ENTITY, target: PILLAGER, amount: 5, description: "Slay pillagers"}
+    rewards:
+      money: 450
+      xp: 110
+  banker_10:
+    name: "&6Lapis Seals"
+    group: banker
+    icon: LAPIS_LAZULI
+    description:
+      - "&7Blue wax for the bank's seals."
+    objectives:
+      - {type: COLLECT_ITEM, target: LAPIS_LAZULI, amount: 32, description: "Bring lapis lazuli"}
+    rewards:
+      money: 450
+      xp: 110
+  banker_11:
+    name: "&6Vault Bars"
+    group: banker
+    icon: IRON_BARS
+    description:
+      - "&7Thick bars for the vault windows."
+    objectives:
+      - {type: CRAFT, target: IRON_BARS, amount: 32, description: "Craft iron bars"}
+    rewards:
+      money: 500
+      xp: 130
+  banker_12:
+    name: "&6Diamond Collateral"
+    group: banker
+    icon: DIAMOND
+    description:
+      - "&7A loan needs something shiny behind it."
+    objectives:
+      - {type: COLLECT_ITEM, target: DIAMOND, amount: 3, description: "Bring diamonds"}
+    rewards:
+      money: 600
+      xp: 150
+  banker_13:
+    name: "&6Locks and Keys"
+    group: banker
+    icon: TRIPWIRE_HOOK
+    description:
+      - "&7Better locks for the strongboxes."
+    objectives:
+      - {type: CRAFT, target: TRIPWIRE_HOOK, amount: 16, description: "Craft tripwire hooks"}
+    rewards:
+      money: 600
+      xp: 150
+  banker_14:
+    name: "&6The Hoard Grows"
+    group: banker
+    icon: GOLD_INGOT
+    description:
+      - "&7The town prospers. The vault must too."
+    objectives:
+      - {type: COLLECT_ITEM, target: GOLD_INGOT, amount: 48, description: "Bring gold ingots"}
+    rewards:
+      money: 700
+      xp: 170
+  banker_15:
+    name: "&6Debt Collector"
+    group: banker
+    icon: BONE
+    description:
+      - "&7Some debts are owed by the dead. Collect them."
+    objectives:
+      - {type: KILL_ENTITY, target: SKELETON, amount: 20, description: "Slay skeletons"}
+    rewards:
+      money: 750
+      xp: 180
+  banker_16:
+    name: "&6Emerald Reserve"
+    group: banker
+    icon: EMERALD
+    description:
+      - "&7The merchant guild wants to see our reserves."
+    objectives:
+      - {type: COLLECT_ITEM, target: EMERALD, amount: 24, description: "Bring emeralds"}
+    rewards:
+      money: 850
+      xp: 200
+  banker_17:
+    name: "&6Gilded Apples"
+    group: banker
+    icon: GOLDEN_APPLE
+    description:
+      - "&7A gift for an important client."
+    objectives:
+      - {type: CRAFT, target: GOLDEN_APPLE, amount: 4, description: "Craft golden apples"}
+    rewards:
+      money: 900
+      xp: 220
+  banker_18:
+    name: "&6Witch Hunt"
+    group: banker
+    icon: GLASS_BOTTLE
+    description:
+      - "&7Witches curse coins so they rot. Unacceptable."
+    objectives:
+      - {type: KILL_ENTITY, target: WITCH, amount: 5, description: "Slay witches"}
+    rewards:
+      money: 950
+      xp: 230
+  banker_19:
+    name: "&6Bullion"
+    group: banker
+    icon: GOLD_BLOCK
+    description:
+      - "&7Blocks of gold stack better than coins."
+    objectives:
+      - {type: COLLECT_ITEM, target: GOLD_BLOCK, amount: 8, description: "Bring gold blocks"}
+    rewards:
+      money: 1100
+      xp: 260
+  banker_20:
+    name: "&6Diamond Reserve"
+    group: banker
+    icon: DIAMOND
+    description:
+      - "&7Diamonds never lose their worth."
+    objectives:
+      - {type: COLLECT_ITEM, target: DIAMOND, amount: 10, description: "Bring diamonds"}
+    rewards:
+      money: 1200
+      xp: 280
+  banker_21:
+    name: "&6Clockwork Accounts"
+    group: banker
+    icon: CLOCK
+    description:
+      - "&7Interest waits for no one. Neither do I."
+    objectives:
+      - {type: CRAFT, target: CLOCK, amount: 8, description: "Craft clocks"}
+    rewards:
+      money: 1300
+      xp: 300
+  banker_22:
+    name: "&6Raid the Raiders"
+    group: banker
+    icon: CROSSBOW
+    description:
+      - "&7Take back what the raiders took from us."
+    objectives:
+      - {type: KILL_ENTITY, target: PILLAGER, amount: 20, description: "Slay pillagers"}
+    rewards:
+      money: 1400
+      xp: 320
+  banker_23:
+    name: "&6Emerald Vault"
+    group: banker
+    icon: EMERALD_BLOCK
+    description:
+      - "&7Green blocks for the deepest shelf."
+    objectives:
+      - {type: COLLECT_ITEM, target: EMERALD_BLOCK, amount: 4, description: "Bring emerald blocks"}
+    rewards:
+      money: 1600
+      xp: 350
+  banker_24:
+    name: "&6Iron Mountain"
+    group: banker
+    icon: IRON_BLOCK
+    description:
+      - "&7The armory borrows, the bank lends."
+    objectives:
+      - {type: COLLECT_ITEM, target: IRON_BLOCK, amount: 16, description: "Bring iron blocks"}
+    rewards:
+      money: 1800
+      xp: 380
+  banker_25:
+    name: "&6Royal Treasury"
+    group: banker
+    icon: GOLD_BLOCK
+    description:
+      - "&7A treasury fit for a king."
+    objectives:
+      - {type: COLLECT_ITEM, target: GOLD_BLOCK, amount: 32, description: "Bring gold blocks"}
+    rewards:
+      money: 2200
+      xp: 450
+  banker_26:
+    name: "&6Diamond Vault"
+    group: banker
+    icon: DIAMOND_BLOCK
+    description:
+      - "&7Only the bravest bankers keep diamonds in blocks."
+    objectives:
+      - {type: COLLECT_ITEM, target: DIAMOND_BLOCK, amount: 4, description: "Bring diamond blocks"}
+    rewards:
+      money: 2600
+      xp: 520
+  banker_27:
+    name: "&6Silence the Evokers"
+    group: banker
+    icon: TOTEM_OF_UNDYING
+    description:
+      - "&7Their magic counterfeits our coin."
+    objectives:
+      - {type: KILL_ENTITY, target: EVOKER, amount: 2, description: "Slay evokers"}
+    rewards:
+      money: 2800
+      xp: 560
+  banker_28:
+    name: "&6Ender Seal"
+    group: banker
+    icon: ENDER_PEARL
+    description:
+      - "&7Pearls that vanish when stolen. The perfect seal."
+    objectives:
+      - {type: COLLECT_ITEM, target: ENDER_PEARL, amount: 16, description: "Bring ender pearls"}
+    rewards:
+      money: 3000
+      xp: 600
+  banker_29:
+    name: "&6Ancient Wealth"
+    group: banker
+    icon: NETHERITE_SCRAP
+    description:
+      - "&7Wealth older than any kingdom."
+    objectives:
+      - {type: COLLECT_ITEM, target: NETHERITE_SCRAP, amount: 4, description: "Bring netherite scrap"}
+    rewards:
+      money: 3800
+      xp: 750
+  banker_30:
+    name: "&6Master of Coin"
+    group: banker
+    icon: NETHERITE_INGOT
+    description:
+      - "&7Fill the vault with legend and you'll be master of coin."
+    objectives:
+      - {type: COLLECT_ITEM, target: NETHERITE_INGOT, amount: 2, description: "Bring netherite ingots"}
+    rewards:
+      money: 5000
+      xp: 1000
+
+  # ---------------------------------------------------------------- Miner
+  miner_01:
+    name: "&7First Swing"
+    group: miner
+    icon: WOODEN_PICKAXE
+    description:
+      - "&7Every miner starts with a sore arm. Show me yours."
+    objectives:
+      - {type: BREAK_BLOCK, target: STONE, amount: 64, description: "Break stone"}
+    rewards:
+      money: 150
+      xp: 40
+  miner_02:
+    name: "&7Black Gold"
+    group: miner
+    icon: COAL
+    description:
+      - "&7The forges are cold. Fetch coal to wake them."
+    objectives:
+      - {type: COLLECT_ITEM, target: COAL, amount: 32, description: "Bring coal"}
+    rewards:
+      money: 200
+      xp: 50
+  miner_03:
+    name: "&7Into the Dark"
+    group: miner
+    icon: TORCH
+    description:
+      - "&7A tunnel without light is a grave waiting to happen."
+    objectives:
+      - {type: PLACE_BLOCK, target: TORCH, amount: 32, description: "Light the tunnels"}
+    rewards:
+      money: 200
+      xp: 50
+  miner_04:
+    name: "&7Iron Will"
+    group: miner
+    icon: RAW_IRON
+    description:
+      - "&7Iron is the backbone of every village. Dig it up."
+    objectives:
+      - {type: COLLECT_ITEM, target: RAW_IRON, amount: 16, description: "Bring raw iron"}
+    rewards:
+      money: 300
+      xp: 70
+  miner_05:
+    name: "&7Cave Crawlers"
+    group: miner
+    icon: SPIDER_EYE
+    description:
+      - "&7Spiders nest in the old shafts. Clear them out."
+    objectives:
+      - {type: KILL_ENTITY, target: SPIDER, amount: 10, description: "Slay spiders"}
+    rewards:
+      money: 300
+      xp: 80
+  miner_06:
+    name: "&7Copper Vein"
+    group: miner
+    icon: RAW_COPPER
+    description:
+      - "&7Copper for the roofs and the lightning rods."
+    objectives:
+      - {type: COLLECT_ITEM, target: RAW_COPPER, amount: 48, description: "Bring raw copper"}
+    rewards:
+      money: 350
+      xp: 80
+  miner_07:
+    name: "&7Deeper Still"
+    group: miner
+    icon: COBBLED_DEEPSLATE
+    description:
+      - "&7The real treasure lies below the grey stone."
+    objectives:
+      - {type: BREAK_BLOCK, target: DEEPSLATE, amount: 128, description: "Break deepslate"}
+    rewards:
+      money: 400
+      xp: 100
+  miner_08:
+    name: "&7Bones of the Mine"
+    group: miner
+    icon: BONE
+    description:
+      - "&7The dead guard the deep halls. Put them to rest."
+    objectives:
+      - {type: KILL_ENTITY, target: SKELETON, amount: 15, description: "Slay skeletons"}
+    rewards:
+      money: 400
+      xp: 100
+  miner_09:
+    name: "&7Gold Fever"
+    group: miner
+    icon: RAW_GOLD
+    description:
+      - "&7Gold makes men foolish. Bring it before it does."
+    objectives:
+      - {type: COLLECT_ITEM, target: RAW_GOLD, amount: 16, description: "Bring raw gold"}
+    rewards:
+      money: 500
+      xp: 120
+  miner_10:
+    name: "&7Blue Dust"
+    group: miner
+    icon: LAPIS_LAZULI
+    description:
+      - "&7The scribes pay well for blue ink."
+    objectives:
+      - {type: COLLECT_ITEM, target: LAPIS_LAZULI, amount: 32, description: "Bring lapis lazuli"}
+    rewards:
+      money: 500
+      xp: 120
+  miner_11:
+    name: "&7Red Spark"
+    group: miner
+    icon: REDSTONE
+    description:
+      - "&7Strange red dust that hums at night. We need it."
+    objectives:
+      - {type: COLLECT_ITEM, target: REDSTONE, amount: 64, description: "Bring redstone"}
+    rewards:
+      money: 550
+      xp: 130
+  miner_12:
+    name: "&7Hold the Line"
+    group: miner
+    icon: ROTTEN_FLESH
+    description:
+      - "&7The dead keep wandering into the shafts."
+    objectives:
+      - {type: KILL_ENTITY, target: ZOMBIE, amount: 25, description: "Slay zombies"}
+    rewards:
+      money: 600
+      xp: 150
+  miner_13:
+    name: "&7Stone Mason"
+    group: miner
+    icon: STONE_BRICKS
+    description:
+      - "&7A mine needs walls that won't cave in."
+    objectives:
+      - {type: CRAFT, target: STONE_BRICKS, amount: 64, description: "Craft stone bricks"}
+    rewards:
+      money: 600
+      xp: 150
+  miner_14:
+    name: "&7Diamond in the Rough"
+    group: miner
+    icon: DIAMOND
+    description:
+      - "&7Rare, hard and worth every drop of sweat."
+    objectives:
+      - {type: COLLECT_ITEM, target: DIAMOND, amount: 5, description: "Bring diamonds"}
+    rewards:
+      money: 800
+      xp: 200
+  miner_15:
+    name: "&7Iron Hoard"
+    group: miner
+    icon: IRON_INGOT
+    description:
+      - "&7The smiths need a mountain of iron. Smelt it."
+    objectives:
+      - {type: COLLECT_ITEM, target: IRON_INGOT, amount: 64, description: "Bring iron ingots"}
+    rewards:
+      money: 800
+      xp: 200
+  miner_16:
+    name: "&7Creeping Death"
+    group: miner
+    icon: GUNPOWDER
+    description:
+      - "&7One hiss and the tunnel is gone. Hunt them."
+    objectives:
+      - {type: KILL_ENTITY, target: CREEPER, amount: 15, description: "Slay creepers"}
+    rewards:
+      money: 900
+      xp: 220
+  miner_17:
+    name: "&7Emerald Glint"
+    group: miner
+    icon: EMERALD
+    description:
+      - "&7Emeralds sleep in the mountains. Wake a few."
+    objectives:
+      - {type: COLLECT_ITEM, target: EMERALD, amount: 8, description: "Bring emeralds"}
+    rewards:
+      money: 900
+      xp: 220
+  miner_18:
+    name: "&7Tunnel Rat"
+    group: miner
+    icon: STONE
+    description:
+      - "&7Dig a tunnel long enough to lose a cart in."
+    objectives:
+      - {type: BREAK_BLOCK, target: STONE, amount: 512, description: "Break stone"}
+    rewards:
+      money: 1000
+      xp: 250
+  miner_19:
+    name: "&7Obsidian Edge"
+    group: miner
+    icon: OBSIDIAN
+    description:
+      - "&7Black glass born of fire and water."
+    objectives:
+      - {type: COLLECT_ITEM, target: OBSIDIAN, amount: 16, description: "Bring obsidian"}
+    rewards:
+      money: 1100
+      xp: 260
+  miner_20:
+    name: "&7Lights in the Deep"
+    group: miner
+    icon: LANTERN
+    description:
+      - "&7Lanterns for the night shift."
+    objectives:
+      - {type: CRAFT, target: LANTERN, amount: 16, description: "Craft lanterns"}
+    rewards:
+      money: 1100
+      xp: 260
+  miner_21:
+    name: "&7Gold Rush"
+    group: miner
+    icon: GOLD_INGOT
+    description:
+      - "&7The vault wants gold, and lots of it."
+    objectives:
+      - {type: COLLECT_ITEM, target: GOLD_INGOT, amount: 48, description: "Bring gold ingots"}
+    rewards:
+      money: 1300
+      xp: 300
+  miner_22:
+    name: "&7Witch's Toll"
+    group: miner
+    icon: GLASS_BOTTLE
+    description:
+      - "&7Witches poison the miners' water. End it."
+    objectives:
+      - {type: KILL_ENTITY, target: WITCH, amount: 5, description: "Slay witches"}
+    rewards:
+      money: 1300
+      xp: 300
+  miner_23:
+    name: "&7Amethyst Song"
+    group: miner
+    icon: AMETHYST_SHARD
+    description:
+      - "&7The geodes sing. Bring their shards."
+    objectives:
+      - {type: COLLECT_ITEM, target: AMETHYST_SHARD, amount: 64, description: "Bring amethyst shards"}
+    rewards:
+      money: 1400
+      xp: 320
+  miner_24:
+    name: "&7Master of Deepslate"
+    group: miner
+    icon: DEEPSLATE
+    description:
+      - "&7Only the stubborn reach the bottom of the world."
+    objectives:
+      - {type: BREAK_BLOCK, target: DEEPSLATE, amount: 512, description: "Break deepslate"}
+    rewards:
+      money: 1500
+      xp: 350
+  miner_25:
+    name: "&7Diamond Hoard"
+    group: miner
+    icon: DIAMOND
+    description:
+      - "&7Prove you are the finest miner in the realm."
+    objectives:
+      - {type: COLLECT_ITEM, target: DIAMOND, amount: 16, description: "Bring diamonds"}
+    rewards:
+      money: 2000
+      xp: 450
+  miner_26:
+    name: "&7Into the Nether"
+    group: miner
+    icon: NETHERRACK
+    description:
+      - "&7The burning lands hide riches too."
+    objectives:
+      - {type: BREAK_BLOCK, target: NETHERRACK, amount: 256, description: "Break netherrack"}
+    rewards:
+      money: 2000
+      xp: 450
+  miner_27:
+    name: "&7Quartz Hunter"
+    group: miner
+    icon: QUARTZ
+    description:
+      - "&7White crystal from the red caves."
+    objectives:
+      - {type: COLLECT_ITEM, target: QUARTZ, amount: 64, description: "Bring nether quartz"}
+    rewards:
+      money: 2200
+      xp: 500
+  miner_28:
+    name: "&7Blaze Breaker"
+    group: miner
+    icon: BLAZE_ROD
+    description:
+      - "&7Fire spirits guard the fortresses. Break them."
+    objectives:
+      - {type: KILL_ENTITY, target: BLAZE, amount: 10, description: "Slay blazes"}
+    rewards:
+      money: 2500
+      xp: 550
+  miner_29:
+    name: "&7Ancient Debris"
+    group: miner
+    icon: ANCIENT_DEBRIS
+    description:
+      - "&7The oldest metal in the world lies in the deepest fire."
+    objectives:
+      - {type: COLLECT_ITEM, target: ANCIENT_DEBRIS, amount: 4, description: "Bring ancient debris"}
+    rewards:
+      money: 3500
+      xp: 700
+  miner_30:
+    name: "&7Legend of the Mine"
+    group: miner
+    icon: NETHERITE_INGOT
+    description:
+      - "&7Forge the metal of legends and your name is carved in stone."
+    objectives:
+      - {type: COLLECT_ITEM, target: NETHERITE_INGOT, amount: 1, description: "Bring a netherite ingot"}
+    rewards:
+      money: 5000
+      xp: 1000
+
+  # ---------------------------------------------------------------- Lumberjack
+  lumberjack_01:
+    name: "&2First Chop"
+    group: lumberjack
+    icon: WOODEN_AXE
+    description:
+      - "&7Grab an axe. The forest won't cut itself."
+    objectives:
+      - {type: BREAK_BLOCK, target: OAK_LOG, amount: 32, description: "Chop oak logs"}
+    rewards:
+      money: 150
+      xp: 40
+  lumberjack_02:
+    name: "&2Kindling"
+    group: lumberjack
+    icon: STICK
+    description:
+      - "&7Every fire starts small. Every house too."
+    objectives:
+      - {type: CRAFT, target: STICK, amount: 64, description: "Craft sticks"}
+    rewards:
+      money: 150
+      xp: 40
+  lumberjack_03:
+    name: "&2Planks for the Village"
+    group: lumberjack
+    icon: OAK_PLANKS
+    description:
+      - "&7The carpenters cry for planks."
+    objectives:
+      - {type: CRAFT, target: OAK_PLANKS, amount: 128, description: "Craft oak planks"}
+    rewards:
+      money: 200
+      xp: 50
+  lumberjack_04:
+    name: "&2Replant the Grove"
+    group: lumberjack
+    icon: OAK_SAPLING
+    description:
+      - "&7Take a tree, give a tree. That is the law of the woods."
+    objectives:
+      - {type: PLACE_BLOCK, target: OAK_SAPLING, amount: 16, description: "Plant oak saplings"}
+    rewards:
+      money: 200
+      xp: 60
+  lumberjack_05:
+    name: "&2Birch Bark"
+    group: lumberjack
+    icon: BIRCH_LOG
+    description:
+      - "&7White wood for the healer's hut."
+    objectives:
+      - {type: BREAK_BLOCK, target: BIRCH_LOG, amount: 64, description: "Chop birch logs"}
+    rewards:
+      money: 300
+      xp: 70
+  lumberjack_06:
+    name: "&2Spruce for the Halls"
+    group: lumberjack
+    icon: SPRUCE_LOG
+    description:
+      - "&7Tall spruce makes the strongest beams."
+    objectives:
+      - {type: BREAK_BLOCK, target: SPRUCE_LOG, amount: 64, description: "Chop spruce logs"}
+    rewards:
+      money: 300
+      xp: 80
+  lumberjack_07:
+    name: "&2Wolves in the Woods"
+    group: lumberjack
+    icon: BONE
+    description:
+      - "&7The pack has been stalking my cutters."
+    objectives:
+      - {type: KILL_ENTITY, target: WOLF, amount: 5, description: "Slay wolves"}
+    rewards:
+      money: 350
+      xp: 80
+  lumberjack_08:
+    name: "&2Charcoal Burner"
+    group: lumberjack
+    icon: CHARCOAL
+    description:
+      - "&7When coal runs dry, wood still burns."
+    objectives:
+      - {type: COLLECT_ITEM, target: CHARCOAL, amount: 32, description: "Bring charcoal"}
+    rewards:
+      money: 400
+      xp: 100
+  lumberjack_09:
+    name: "&2Fence the Fields"
+    group: lumberjack
+    icon: OAK_FENCE
+    description:
+      - "&7Keep the sheep in and the wolves out."
+    objectives:
+      - {type: CRAFT, target: OAK_FENCE, amount: 32, description: "Craft oak fences"}
+    rewards:
+      money: 400
+      xp: 100
+  lumberjack_10:
+    name: "&2Jungle Giants"
+    group: lumberjack
+    icon: JUNGLE_LOG
+    description:
+      - "&7Trees as tall as towers grow in the south."
+    objectives:
+      - {type: BREAK_BLOCK, target: JUNGLE_LOG, amount: 64, description: "Chop jungle logs"}
+    rewards:
+      money: 500
+      xp: 120
+  lumberjack_11:
+    name: "&2Dark Oak Timber"
+    group: lumberjack
+    icon: DARK_OAK_LOG
+    description:
+      - "&7Dark oak for the lord's long table."
+    objectives:
+      - {type: BREAK_BLOCK, target: DARK_OAK_LOG, amount: 96, description: "Chop dark oak logs"}
+    rewards:
+      money: 550
+      xp: 130
+  lumberjack_12:
+    name: "&2Spiders in the Canopy"
+    group: lumberjack
+    icon: STRING
+    description:
+      - "&7Webs in every branch. Clear the canopy."
+    objectives:
+      - {type: KILL_ENTITY, target: SPIDER, amount: 15, description: "Slay spiders"}
+    rewards:
+      money: 550
+      xp: 130
+  lumberjack_13:
+    name: "&2Chests for Everyone"
+    group: lumberjack
+    icon: CHEST
+    description:
+      - "&7Every new family needs a place for its things."
+    objectives:
+      - {type: CRAFT, target: CHEST, amount: 16, description: "Craft chests"}
+    rewards:
+      money: 600
+      xp: 150
+  lumberjack_14:
+    name: "&2Acacia Sun"
+    group: lumberjack
+    icon: ACACIA_LOG
+    description:
+      - "&7Orange wood from the savanna."
+    objectives:
+      - {type: BREAK_BLOCK, target: ACACIA_LOG, amount: 96, description: "Chop acacia logs"}
+    rewards:
+      money: 650
+      xp: 160
+  lumberjack_15:
+    name: "&2Woodcutter's Toll"
+    group: lumberjack
+    icon: OAK_LOG
+    description:
+      - "&7The village eats wood faster than fire does."
+    objectives:
+      - {type: COLLECT_ITEM, target: OAK_LOG, amount: 128, description: "Bring oak logs"}
+    rewards:
+      money: 700
+      xp: 180
+  lumberjack_16:
+    name: "&2Barrels and Casks"
+    group: lumberjack
+    icon: BARREL
+    description:
+      - "&7Ale, apples and arrows all need barrels."
+    objectives:
+      - {type: CRAFT, target: BARREL, amount: 16, description: "Craft barrels"}
+    rewards:
+      money: 750
+      xp: 190
+  lumberjack_17:
+    name: "&2Cherry Blossom"
+    group: lumberjack
+    icon: CHERRY_LOG
+    description:
+      - "&7Pink wood for the festival stage."
+    objectives:
+      - {type: BREAK_BLOCK, target: CHERRY_LOG, amount: 64, description: "Chop cherry logs"}
+    rewards:
+      money: 800
+      xp: 200
+  lumberjack_18:
+    name: "&2Mangrove Roots"
+    group: lumberjack
+    icon: MANGROVE_LOG
+    description:
+      - "&7Swamp wood that never rots."
+    objectives:
+      - {type: BREAK_BLOCK, target: MANGROVE_LOG, amount: 64, description: "Chop mangrove logs"}
+    rewards:
+      money: 850
+      xp: 210
+  lumberjack_19:
+    name: "&2Forest Guardian"
+    group: lumberjack
+    icon: ROTTEN_FLESH
+    description:
+      - "&7The dead shamble out of the dark forest at night."
+    objectives:
+      - {type: KILL_ENTITY, target: ZOMBIE, amount: 30, description: "Slay zombies"}
+    rewards:
+      money: 900
+      xp: 220
+  lumberjack_20:
+    name: "&2Ship Builder"
+    group: lumberjack
+    icon: OAK_BOAT
+    description:
+      - "&7The fishermen need boats before the season."
+    objectives:
+      - {type: CRAFT, target: OAK_BOAT, amount: 8, description: "Craft oak boats"}
+    rewards:
+      money: 950
+      xp: 230
+  lumberjack_21:
+    name: "&2Bookshelves for the Sage"
+    group: lumberjack
+    icon: BOOKSHELF
+    description:
+      - "&7The wizard wants a library. Of course he does."
+    objectives:
+      - {type: CRAFT, target: BOOKSHELF, amount: 16, description: "Craft bookshelves"}
+    rewards:
+      money: 1100
+      xp: 260
+  lumberjack_22:
+    name: "&2Grand Harvest"
+    group: lumberjack
+    icon: SPRUCE_LOG
+    description:
+      - "&7A great hall needs a forest of spruce."
+    objectives:
+      - {type: COLLECT_ITEM, target: SPRUCE_LOG, amount: 256, description: "Bring spruce logs"}
+    rewards:
+      money: 1300
+      xp: 300
+  lumberjack_23:
+    name: "&2Pillager Raid"
+    group: lumberjack
+    icon: CROSSBOW
+    description:
+      - "&7Raiders camp in the woods. Drive them off."
+    objectives:
+      - {type: KILL_ENTITY, target: PILLAGER, amount: 10, description: "Slay pillagers"}
+    rewards:
+      money: 1400
+      xp: 320
+  lumberjack_24:
+    name: "&2Crimson Stems"
+    group: lumberjack
+    icon: CRIMSON_STEM
+    description:
+      - "&7Even the Nether has trees, if you dare."
+    objectives:
+      - {type: BREAK_BLOCK, target: CRIMSON_STEM, amount: 64, description: "Chop crimson stems"}
+    rewards:
+      money: 1500
+      xp: 350
+  lumberjack_25:
+    name: "&2Warped Stems"
+    group: lumberjack
+    icon: WARPED_STEM
+    description:
+      - "&7Blue wood that smells of another world."
+    objectives:
+      - {type: BREAK_BLOCK, target: WARPED_STEM, amount: 64, description: "Chop warped stems"}
+    rewards:
+      money: 1600
+      xp: 360
+  lumberjack_26:
+    name: "&2Master Carpenter"
+    group: lumberjack
+    icon: CRAFTING_TABLE
+    description:
+      - "&7Every workshop in the realm needs a bench."
+    objectives:
+      - {type: CRAFT, target: CRAFTING_TABLE, amount: 32, description: "Craft crafting tables"}
+    rewards:
+      money: 1800
+      xp: 400
+  lumberjack_27:
+    name: "&2Endless Forest"
+    group: lumberjack
+    icon: OAK_LOG
+    description:
+      - "&7Cut a forest. Then plant it again."
+    objectives:
+      - {type: BREAK_BLOCK, target: OAK_LOG, amount: 512, description: "Chop oak logs"}
+    rewards:
+      money: 2200
+      xp: 480
+  lumberjack_28:
+    name: "&2Evoker's Grove"
+    group: lumberjack
+    icon: TOTEM_OF_UNDYING
+    description:
+      - "&7Dark mages rule the woodland mansions."
+    objectives:
+      - {type: KILL_ENTITY, target: EVOKER, amount: 2, description: "Slay evokers"}
+    rewards:
+      money: 2800
+      xp: 600
+  lumberjack_29:
+    name: "&2Timber Lord"
+    group: lumberjack
+    icon: DARK_OAK_LOG
+    description:
+      - "&7Build me a fortress of dark oak."
+    objectives:
+      - {type: COLLECT_ITEM, target: DARK_OAK_LOG, amount: 512, description: "Bring dark oak logs"}
+    rewards:
+      money: 3500
+      xp: 700
+  lumberjack_30:
+    name: "&2Legend of the Woods"
+    group: lumberjack
+    icon: NETHERITE_AXE
+    description:
+      - "&7A thousand trees. Then the forest will know your name."
+    objectives:
+      - {type: BREAK_BLOCK, target: SPRUCE_LOG, amount: 1024, description: "Chop spruce logs"}
+    rewards:
+      money: 5000
+      xp: 1000

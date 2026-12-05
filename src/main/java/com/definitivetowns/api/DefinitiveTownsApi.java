@@ -59,6 +59,14 @@ public interface DefinitiveTownsApi {
     ItemStack customItem(String id, int amount);
     String customItemId(ItemStack item);
 
+    // quests (a player has at most one active quest)
+    /** Name of the player's active quest, or empty when none is active. */
+    Optional<String> activeQuestName(Player player);
+    /** Progress of the active quest over all its objectives (0 when none is active). */
+    int activeQuestProgress(Player player);
+    /** What the active quest asks for over all its objectives (0 when none is active). */
+    int activeQuestTarget(Player player);
+
     /** Same values as the %dtowns_...% PlaceholderAPI placeholders (identifier without prefix). */
     String placeholder(OfflinePlayer player, String identifier);
 

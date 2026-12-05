@@ -2,6 +2,20 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.15.0 — Townsfolk quests
+- Quests menu (book in the Banker / Classes menu, `config.yml quest-menu`): 30 quests per NPC, ten per page,
+  done in order from top left to bottom right. Book and quill = not taken (click to accept), enchanted book =
+  active (click to turn in once done, shift + right click to abandon), book = completed. Arrows switch pages;
+  the left arrow on the first page goes back to the NPC's menu.
+- `npc-quests.yml` (new file): 30 quests each for the Banker, Miner and Lumberjack (collecting, mining,
+  chopping, crafting and hunting, rising rewards). Every turned-in quest counts for the town towards the NPC's
+  upgrades.
+- Only one quest can be active at a time ("You can't have more than one quest active"); `quests.yml
+  settings.max-active` is gone.
+- PlaceholderAPI: `%dtowns_quest_name%`, `%dtowns_quest_progress%`, `%dtowns_quest_target%` (active quest,
+  "No active quest" when none), and `%dtowns_quest_<id>_name|status|progress|target%` for one quest (e.g.
+  `%dtowns_quest_miner_01_progress%`). API: `activeQuestName`, `activeQuestProgress`, `activeQuestTarget`.
+
 ## 0.14.0 — Classes menu
 - Classes menu (right-click a Miner, Lumberjack or another class NPC; `config.yml class-menu`): the NPC's tool on
   top (material follows its tier, enchanted at the last one) with tier and health, anvil = tool upgrades of the

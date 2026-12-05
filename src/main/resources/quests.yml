@@ -7,8 +7,7 @@
 #          or ANY. REACH_LEVEL uses "amount" as the level.
 #  rewards.items: "MATERIAL:amount" or "custom:<id>:amount"; commands run from console (%player%).
 # ============================================================================
-settings:
-  max-active: 5
+# A player has only one active quest at a time. Townsfolk quests (Banker, Miner, Lumberjack): npc-quests.yml.
 
 quests:
   wolf_hunter:

@@ -504,13 +504,93 @@ public final class Menus {
                 e -> npcUpgrades(p, town, d));
         gui.set(cfgSlot(base + "quests", 31), cfgIcon(base + "quests", Material.BOOK)
                         .name(msg().get(mt + "quests-name")).lore(msg().list(mt + "quests-lore", "npc", tn.name(d))).build(),
-                e -> msg().send(p, "gui.village-upgrades-menu.coming-soon", "upgrade", msg().get(mt + "quests-name")));
+                e -> npcQuests(p, npc, 0));
         gui.set(cfgSlot(base + "move", 49), cfgIcon(base + "move", Material.ENDER_PEARL)
                         .name(msg().get(mt + "move-name", "npc", tn.name(d))).lore(msg().list(mt + "move-lore")).build(),
                 e -> {
                     p.closeInventory();
                     tn.pickUp(p, town, d).send(p);
                 });
+        gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
+    }
+
+    /**
+     * Quests menu (design 2026-12-05; book in a townsfolk's menu), layout in config.yml {@code quest-menu}: the
+     * NPC's quests (npc-quests.yml, group = NPC id) ten per page, done in order from top left to bottom right.
+     * Book and quill = not taken yet (click to accept), enchanted book = active (click to turn in once done,
+     * shift + right click to abandon), book = completed. One active quest at a time. Arrows: pages (the left
+     * one on the first page goes back to the NPC's menu).
+     */
+    public static void npcQuests(Player p, com.definitivetowns.npc.NpcData npc, int page) {
+        if (!guard(p, Feature.QUESTS)) return;
+        var tn = plugin().townNpcs();
+        Town town = tn.townOfNpc(npc);
+        var d = tn.defOfNpc(npc);
+        if (town == null || d == null) return;
+        QuestManager qm = plugin().quests();
+        String base = "quest-menu.";
+        String mt = "gui.quest-menu.";
+        var cfg = plugin().configs().main();
+        List<Quest> list = qm.inGroup(d.id());
+        List<Integer> slots = cfg.getIntegerList(base + "quest-slots");
+        int per = Math.max(1, slots.size());
+        int pages = Math.max(1, (list.size() + per - 1) / per);
+        int current = Math.max(0, Math.min(page, pages - 1));
+        Gui gui = new Gui(msg().get(mt + "title", "npc", tn.name(d), "page", current + 1, "pages", pages));
+        ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "corner.slots")) gui.set(slot, corner);
+        ItemStack accent = accentPane(base, town);
+        for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
+        int done = 0;
+        for (Quest q : list) if (qm.state(p, q) == QuestManager.State.DONE) done++;
+        gui.set(cfgSlot(base + "sign", 4), cfgIcon(base + "sign", Material.OAK_HANGING_SIGN)
+                .name(msg().get(mt + "sign-name", "npc", tn.name(d)))
+                .lore(msg().list(mt + "sign-lore", "npc", tn.name(d), "done", done, "total", list.size(),
+                        "town_done", tn.questsDone(town, d))).build());
+
+        for (int i = 0; i < per; i++) {
+            int index = current * per + i;
+            if (index >= list.size()) break;
+            Quest q = list.get(index);
+            QuestManager.State st = qm.state(p, q);
+            boolean active = st == QuestManager.State.ACTIVE || st == QuestManager.State.READY;
+            List<String> lore = new ArrayList<>(Text.color(q.description()));
+            lore.add("");
+            for (int o = 0; o < q.objectives().size(); o++) {
+                Quest.Objective obj = q.objectives().get(o);
+                int prog = active ? qm.progress(p, q, o) : st == QuestManager.State.DONE ? obj.amount() : 0;
+                lore.add(msg().get("gui.quests.objective", "description", Text.color(obj.description()), "progress",
+                        Math.min(prog, obj.amount()), "amount", obj.amount()));
+            }
+            Quest.Reward r = q.reward();
+            if (r.money() > 0) lore.add(msg().get("gui.quests.reward-money", "amount", money(r.money())));
+            if (r.xp() > 0) lore.add(msg().get("gui.quests.reward-xp", "amount", Text.num(r.xp())));
+            for (String it : r.items()) lore.add(msg().get("gui.quests.reward-item", "item", it));
+            lore.add("");
+            lore.add(msg().get(mt + "state-" + st.name().toLowerCase(java.util.Locale.ROOT)));
+            String icon = st == QuestManager.State.DONE ? "done" : active ? "active" : "open";
+            Material fallback = st == QuestManager.State.DONE ? Material.BOOK : active ? Material.ENCHANTED_BOOK : Material.WRITABLE_BOOK;
+            gui.set(slots.get(i), cfgIcon(base + icon, fallback)
+                            .name(msg().get(mt + "quest-name", "number", index + 1, "quest", Text.color(q.name()))).lore(lore).build(),
+                    st == QuestManager.State.DONE ? null : e -> {
+                        Result res;
+                        if (active && e.isShiftClick() && e.isRightClick()) res = qm.abandon(p, q);
+                        else if (st == QuestManager.State.READY) res = qm.turnIn(p, q);
+                        else if (active) res = Result.fail("gui.quest-menu.not-finished", "quest", q.name(),
+                                "progress", qm.totalProgress(p, q), "target", qm.totalTarget(q));
+                        else res = qm.accept(p, q);
+                        after(p, res, () -> npcQuests(p, npc, current));
+                    });
+        }
+        // arrows: pages; the left one on the first page goes back to the NPC's menu
+        gui.set(cfgSlot(base + "previous", 38), cfgIcon(base + "previous", Material.ARROW)
+                .name(msg().get(current > 0 ? "gui.previous" : "gui.back")).build(), e -> {
+            if (current > 0) npcQuests(p, npc, current - 1);
+            else plugin().townNpcs().open(p, npc);
+        });
+        gui.set(cfgSlot(base + "next", 42), cfgIcon(base + "next", Material.SPECTRAL_ARROW)
+                        .name(msg().get(current < pages - 1 ? "gui.next" : "gui.members-menu.page", "page", current + 1, "pages", pages)).build(),
+                current < pages - 1 ? e -> npcQuests(p, npc, current + 1) : null);
         gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }
 
@@ -544,7 +624,7 @@ public final class Menus {
                 e -> npcUpgrades(p, town, d));
         gui.set(cfgSlot(base + "quests", 31), cfgIcon(base + "quests", Material.BOOK)
                         .name(msg().get(mt + "quests-name")).lore(msg().list(mt + "quests-lore")).build(),
-                e -> msg().send(p, "gui.village-upgrades-menu.coming-soon", "upgrade", msg().get(mt + "quests-name")));
+                e -> npcQuests(p, npc, 0));
         gui.set(cfgSlot(base + "move", 49), cfgIcon(base + "move", Material.ENDER_PEARL)
                         .name(msg().get(mt + "move-name")).lore(msg().list(mt + "move-lore")).build(),
                 e -> {

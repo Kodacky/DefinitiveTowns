@@ -36,6 +36,13 @@ help:
 
 placeholders:
   none: "-"
+  no-quest: "No active quest"
+  quest-locked: "Locked"
+  quest-available: "Available"
+  quest-active: "Active"
+  quest-ready: "Ready to turn in"
+  quest-cooldown: "Cooldown"
+  quest-done: "Completed"
 
 town:
   not-in-town: "%prefix%&cYou swear allegiance to no settlement."
@@ -533,7 +540,8 @@ quests:
   already-done: "%prefix%&cYou have already completed this quest."
   cooldown: "%prefix%&cThe quest board has nothing new for you. Return in %time%s."
   level-too-low: "%prefix%&cThis quest is for level %level% heroes and above."
-  too-many: "%prefix%&cYour journal is full - only %max% active quests at once."
+  one-active: "%prefix%&cYou can't have more than one quest active."
+  previous-first: "%prefix%&cFinish %quest% &cfirst - the tasks must be done in order."
   not-active: "%prefix%&cYou are not on that quest."
   not-complete: "%prefix%&cThe quest isn't finished yet."
 
@@ -716,6 +724,24 @@ gui:
     state-locked: "&cOnly for level %level% heroes"
     state-cooldown: "&7Return in %time%s"
     state-done: "&8Completed"
+  quest-menu:
+    title: "&8%npc% &7- Tasks %page%/%pages%"
+    sign-name: "&6&lTasks of %npc%"
+    sign-lore:
+      - "&7\"Do the work in order, and do it well."
+      - "&7Every task you finish strengthens me"
+      - "&7and our settlement.\""
+      - ""
+      - "&7Your tasks done: &e%done%&7/&e%total%"
+      - "&7Done by your settlement: &e%town_done%"
+    quest-name: "&8#%number% &r%quest%"
+    state-available: "&eClick to accept the quest"
+    state-active: "&7Underway &8(shift + right-click to abandon)"
+    state-ready: "&aClick to claim your reward!"
+    state-locked: "&cFinish the task before first"
+    state-cooldown: "&7Not yet"
+    state-done: "&8Completed"
+    not-finished: "%prefix%&7%quest%&7: &e%progress%&7/&e%target% &7- not finished yet."
   materials:
     material-name: "&e%material%"
     material-name-done: "&a%material% &2(gathered)"

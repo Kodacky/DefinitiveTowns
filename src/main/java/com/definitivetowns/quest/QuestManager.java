@@ -24,6 +24,8 @@ import java.util.Map;
 public final class QuestManager {
     private final DefinitiveTowns plugin;
     private final Map<String, Quest> quests = new LinkedHashMap<>();
+    /** Quests of npc-quests.yml: done in order within their group. */
+    private final java.util.Set<String> ordered = new java.util.HashSet<>();
 
     public QuestManager(DefinitiveTowns plugin) {
         this.plugin = plugin;
@@ -31,7 +33,13 @@ public final class QuestManager {
 
     public void load() {
         quests.clear();
-        ConfigurationSection root = plugin.configs().quests().getConfigurationSection("quests");
+        ordered.clear();
+        loadFrom(plugin.configs().quests().getConfigurationSection("quests"), false);
+        loadFrom(plugin.configs().get("npc-quests.yml").getConfigurationSection("quests"), true);
+        plugin.getLogger().info("Loaded " + quests.size() + " quests.");
+    }
+
+    private void loadFrom(ConfigurationSection root, boolean inOrder) {
         if (root == null) return;
         for (String id : root.getKeys(false)) {
             ConfigurationSection s = root.getConfigurationSection(id);
@@ -57,11 +65,45 @@ public final class QuestManager {
                         plugin.compat().material(s.getString("icon", "PAPER"), Material.PAPER),
                         s.getString("group", "default"), s.getInt("required-level", 0), s.getBoolean("repeatable", false),
                         s.getLong("cooldown-seconds", 0), objectives, reward));
+                if (inOrder) ordered.add(id);
             } catch (RuntimeException e) {
                 plugin.getLogger().warning("Quest '" + id + "' is invalid: " + e.getMessage());
             }
         }
-        plugin.getLogger().info("Loaded " + quests.size() + " quests.");
+    }
+
+    /** The quest before this one in its group when quests of the group are done in order, else null. */
+    public Quest previous(Quest q) {
+        if (!ordered.contains(q.id())) return null;
+        Quest prev = null;
+        for (Quest other : quests.values()) {
+            if (other == q) return prev;
+            if (ordered.contains(other.id()) && other.group().equalsIgnoreCase(q.group())) prev = other;
+        }
+        return null;
+    }
+
+    /** The player's active quest (a player has at most one), or null. */
+    public Quest active(Player player) {
+        for (String id : plugin.profiles().get(player).activeQuests().keySet()) {
+            Quest q = quests.get(id);
+            if (q != null) return q;
+        }
+        return null;
+    }
+
+    /** Progress of a quest over all its objectives (each capped at its amount). */
+    public int totalProgress(Player player, Quest q) {
+        int sum = 0;
+        for (int i = 0; i < q.objectives().size(); i++) sum += Math.min(progress(player, q, i), q.objectives().get(i).amount());
+        return sum;
+    }
+
+    /** What a quest asks for over all its objectives. */
+    public int totalTarget(Quest q) {
+        int sum = 0;
+        for (Quest.Objective o : q.objectives()) sum += o.amount();
+        return sum;
     }
 
     public Quest get(String id) {
@@ -91,6 +133,8 @@ public final class QuestManager {
             if (System.currentTimeMillis() < done + q.cooldownSeconds() * 1000L) return State.COOLDOWN;
         }
         if (p.level() < q.requiredLevel()) return State.LOCKED;
+        Quest prev = previous(q);
+        if (prev != null && !p.completedQuests().containsKey(prev.id())) return State.LOCKED;
         return State.AVAILABLE;
     }
 
@@ -125,11 +169,15 @@ public final class QuestManager {
             case ACTIVE, READY -> { return Result.fail("quests.already-active"); }
             case DONE -> { return Result.fail("quests.already-done"); }
             case COOLDOWN -> { return Result.fail("quests.cooldown", "time", cooldownLeftSeconds(player, q)); }
-            case LOCKED -> { return Result.fail("quests.level-too-low", "level", q.requiredLevel()); }
+            case LOCKED -> {
+                Quest prev = previous(q);
+                if (prev != null && !p.completedQuests().containsKey(prev.id())) return Result.fail("quests.previous-first", "quest", prev.name());
+                return Result.fail("quests.level-too-low", "level", q.requiredLevel());
+            }
             default -> { }
         }
-        int max = plugin.configs().quests().getInt("settings.max-active", 5);
-        if (p.activeQuests().size() >= max) return Result.fail("quests.too-many", "max", max);
+        // one quest at a time
+        if (!p.activeQuests().isEmpty()) return Result.fail("quests.one-active");
         p.activeQuests().put(q.id(), new int[q.objectives().size()]);
         return Result.ok("quests.accepted", "quest", q.name());
     }

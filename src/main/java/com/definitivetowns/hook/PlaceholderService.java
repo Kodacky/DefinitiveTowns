@@ -27,7 +27,9 @@ public final class PlaceholderService {
             "level", "xp", "xp_needed", "xp_progress", "points",
             "strength", "intelligence", "agility", "health_regen", "mana_regen",
             "mana", "max_mana", "dodge_chance", "magic_multiplier", "health_regen_rate", "mana_regen_rate",
-            "mob_level_here", "active_quests", "completed_quests", "market_chests", "platform");
+            "mob_level_here", "active_quests", "completed_quests", "market_chests", "platform",
+            "quest_name", "quest_progress", "quest_target", "quest_<id>_name", "quest_<id>_status",
+            "quest_<id>_progress", "quest_<id>_target");
 
     private final DefinitiveTowns plugin;
 
@@ -84,6 +86,7 @@ public final class PlaceholderService {
 
         Player online = player.getPlayer();
         if (online == null) return "";
+        if (id.startsWith("quest_")) return quest(online, id);
         switch (id) {
             case "strength": return String.valueOf(plugin.stats().effective(online, com.definitivetowns.player.Stat.STRENGTH));
             case "intelligence": return String.valueOf(plugin.stats().effective(online, com.definitivetowns.player.Stat.INTELLIGENCE));
@@ -108,5 +111,47 @@ public final class PlaceholderService {
             }
             default: return null;
         }
+    }
+
+    /**
+     * Quest placeholders: quest_name / quest_progress / quest_target (the active quest, "No active quest" when
+     * there is none) and quest_<id>_name / _status / _progress / _target for one quest.
+     */
+    private String quest(Player p, String id) {
+        var qm = plugin.quests();
+        String noQuest = plugin.messages().raw("placeholders.no-quest");
+        switch (id) {
+            case "quest_name": {
+                var q = qm.active(p);
+                return q == null ? noQuest : Text.color(q.name());
+            }
+            case "quest_progress": {
+                var q = qm.active(p);
+                return q == null ? noQuest : String.valueOf(qm.totalProgress(p, q));
+            }
+            case "quest_target": {
+                var q = qm.active(p);
+                return q == null ? noQuest : String.valueOf(qm.totalTarget(q));
+            }
+            default: break;
+        }
+        for (String part : new String[]{"name", "status", "progress", "target"}) {
+            String suffix = "_" + part;
+            if (!id.endsWith(suffix) || id.length() <= 6 + suffix.length()) continue;
+            var q = qm.get(id.substring(6, id.length() - suffix.length()));
+            if (q == null) return null;
+            switch (part) {
+                case "name": return Text.color(q.name());
+                case "status": return plugin.messages().raw("placeholders.quest-" + qm.state(p, q).name().toLowerCase(Locale.ROOT));
+                case "progress": {
+                    var st = qm.state(p, q);
+                    if (st == com.definitivetowns.quest.QuestManager.State.DONE) return String.valueOf(qm.totalTarget(q));
+                    return st == com.definitivetowns.quest.QuestManager.State.ACTIVE || st == com.definitivetowns.quest.QuestManager.State.READY
+                            ? String.valueOf(qm.totalProgress(p, q)) : "0";
+                }
+                default: return String.valueOf(qm.totalTarget(q));
+            }
+        }
+        return null;
     }
 }
