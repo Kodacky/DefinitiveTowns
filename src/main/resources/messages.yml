@@ -1041,16 +1041,9 @@ gui:
       - "&7Now: %current%"
       - "&7Step: &e%level%&7/&e%max%"
     none: "&7nothing yet"
-    first-step: "&7First step: %upgrade%"
-    status-unlock: "&eClick to unlock"
-    info-name: "%upgrade%"
-    info-lore:
-      - "&7Step: &e%level%&7/&e%max%"
-      - "&7Now: %current%"
     step-name: "&eStep %step%"
     step-lore: "%upgrade%"
     status-buy: "&eClick to buy"
-    first-click: "%prefix%&cUnlock the first step of %upgrade% &cfirst - click its icon at the top."
     locked-click: "%prefix%&cBuy %upgrade% &cfirst - the steps go in order."
   npc-upgrade-menu:
     title: "&8Training of %npc%"

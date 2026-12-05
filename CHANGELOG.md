@@ -2,6 +2,11 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.15.4 — bugfix
+- Crop Growth / Claim Size menus: the smithing template is gone and all five steps are panes in the middle
+  (`npc-upgrade-menu.path-bar`, slots 11-15), red until bought, then green; click the next one to buy. The icon on
+  top only shows the progress (enchanted at the last step) and no longer buys anything.
+
 ## 0.15.3 — bugfix
 - Village NPC menu: a bought Miner / Lumberjack showed the wooden tool from the menu layout at every tier and was
   enchanted as soon as it was bought. It now shows its tier's tool (wood, stone, iron, diamond, netherite) and is

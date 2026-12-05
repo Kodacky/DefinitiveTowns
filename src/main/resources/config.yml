@@ -379,7 +379,8 @@ npc-upgrade-menu:
   bar: [12, 13, 14, 15]
   bar-open: {material: RED_STAINED_GLASS_PANE, custom-model-data: 0}
   bar-owned: {material: GREEN_STAINED_GLASS_PANE, custom-model-data: 0}
-  # Crop Growth / Claim Size (Village Upgrades) use this layout too, with these icons on top
+  # Crop Growth / Claim Size (Village Upgrades) use this frame too: these icons on top and one pane per step
+  path-bar: [11, 12, 13, 14, 15]
   crop-growth: {material: WHEAT, custom-model-data: 0}
   claim-size: {material: GRASS_BLOCK, custom-model-data: 0}
 

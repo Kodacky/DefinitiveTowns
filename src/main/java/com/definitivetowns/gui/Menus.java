@@ -302,10 +302,10 @@ public final class Menus {
     }
 
     /**
-     * Crop Growth / Claim Size (wheat / grass block in Village Upgrades). Same layout as the NPC upgrade menu
-     * (config.yml {@code npc-upgrade-menu}): the path's icon on top (click it to buy the first step; enchanted at
-     * the last step), the smithing template with step x/y and the current bonus, and one pane per further step
-     * (village-upgrades.yml) red until bought, then green; clicking the next red pane buys it.
+     * Crop Growth / Claim Size (wheat / grass block in Village Upgrades). The NPC upgrade menu's frame
+     * (config.yml {@code npc-upgrade-menu}): the path's icon on top with step x/y and the current bonus (enchanted
+     * at the last step) and five panes in the middle ({@code path-bar}), one per step of village-upgrades.yml,
+     * red until bought, then green; clicking the next red pane buys it.
      */
     public static void villagePath(Player p, com.definitivetowns.town.VillageUpgradeService.Path path) {
         if (!guard(p, Feature.TOWN_UPGRADES) || path == null) return;
@@ -327,28 +327,18 @@ public final class Menus {
         for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
 
         String current = level <= 0 ? msg().get(pt + "none") : vu.stepName(path, steps.get(level - 1));
-        // top: the path's icon; buys the first step
+        // top: the path's icon with its progress (enchanted at the last step)
         String iconPath = base + path.key();
         Material iconFallback = path == com.definitivetowns.town.VillageUpgradeService.Path.CLAIM_SIZE ? Material.GRASS_BLOCK : Material.WHEAT;
-        List<String> iconLore = new ArrayList<>(msg().list(pt + "icon-lore", "current", current, "level", level, "max", max));
-        if (level == 0 && !steps.isEmpty()) {
-            iconLore.add("");
-            iconLore.add(msg().get(pt + "first-step", "upgrade", vu.stepName(path, steps.get(0))));
-            iconLore.add(msg().get(mt + "price", "price", money(steps.get(0).price())));
-            iconLore.add(msg().get(manage ? pt + "status-unlock" : mt + "status-no-permission"));
-        }
-        gui.set(cfgSlot(base + "tool", 4), cfgIcon(iconPath, iconFallback).name(vu.pathName(path)).lore(iconLore)
-                        .glow(max > 0 && level >= max).build(),
-                level == 0 && !steps.isEmpty() ? e -> after(p, vu.buy(p, town, path), () -> villagePath(p, path)) : null);
-        gui.set(cfgSlot(base + "info", 11), cfgIcon(base + "info", Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE)
-                .name(msg().get(pt + "info-name", "upgrade", vu.pathName(path)))
-                .lore(msg().list(pt + "info-lore", "level", level, "max", max, "current", current)).build());
+        gui.set(cfgSlot(base + "tool", 4), cfgIcon(iconPath, iconFallback).name(vu.pathName(path))
+                .lore(msg().list(pt + "icon-lore", "current", current, "level", level, "max", max))
+                .glow(max > 0 && level >= max).build());
 
-        // panes: steps 2, 3, ... (the first one is the icon)
-        List<Integer> bar = cfg.getIntegerList(base + "bar");
-        for (int i = 0; i < bar.size() && i + 1 < steps.size(); i++) {
-            int stepNo = i + 2;
-            var step = steps.get(stepNo - 1);
+        // middle: one pane per step (1 to 5), red until bought, then green
+        List<Integer> bar = cfg.getIntegerList(base + "path-bar");
+        for (int i = 0; i < bar.size() && i < steps.size(); i++) {
+            int stepNo = i + 1;
+            var step = steps.get(i);
             boolean owned = level >= stepNo;
             boolean next = level == stepNo - 1;
             List<String> lore = new ArrayList<>();
@@ -363,7 +353,6 @@ public final class Menus {
                             owned ? Material.GREEN_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE)
                             .name(msg().get(pt + "step-name", "step", stepNo)).lore(lore).build(),
                     owned ? null : next ? e -> after(p, vu.buy(p, town, path), () -> villagePath(p, path))
-                            : level == 0 ? e -> msg().send(p, pt + "first-click", "upgrade", vu.pathName(path))
                             : e -> msg().send(p, pt + "locked-click", "upgrade", vu.stepName(path, steps.get(level))));
         }
         gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
