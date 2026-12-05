@@ -2,6 +2,13 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.15.6 — bugfix
+- Crop Growth stopped some plants for good: it raised the "age" of every growing block, but for kelp, cave /
+  weeping / twisting vines and chorus flowers age is how much longer they may grow, and two-block (pitcher) and
+  modded crops could get stuck. It now only speeds up crops whose age is their ripeness, listed in
+  `village-upgrades.yml crop-growth-blocks` (wheat, carrots, potatoes, beetroots, nether wart, cocoa, sweet
+  berries, melon / pumpkin stems, torchflower). Plants already stopped have to be broken and replanted.
+
 ## 0.15.5 — bugfix
 - Upgrade menus: the top icon always explains the menu in the RPG style - what the upgrade does (Crop Growth,
   Claim Size, Banker, Miner, Lumberjack), the current step / tier, and the next step / tier with its price and

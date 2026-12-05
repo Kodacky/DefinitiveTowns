@@ -6,6 +6,9 @@
 #  crop-growth   percent: how much less time crops need to grow fully on the settlement's own land
 #  claim-size    size: side of the land around the Town Manager in chunks (an even side such as 10 reaches
 #                one chunk further east / south)
+#  crop-growth-blocks: the crops Crop Growth speeds up - blocks whose "age" is their ripeness. Do NOT add kelp,
+#                cave / weeping / twisting vines or chorus flowers (their age is how much longer they may grow,
+#                so they would stop), pitcher crops (two blocks) or modded crops you haven't tested.
 #  Townsfolk upgrades (Banker, Miner, Lumberjack) are in town-npcs.yml.
 # ============================================================================
 crop-growth:
@@ -20,3 +23,4 @@ claim-size:
   - {size: 9, price: 15000}
   - {size: 10, price: 25000}
   - {size: 11, price: 50000}
+crop-growth-blocks: [WHEAT, CARROTS, POTATOES, BEETROOTS, NETHER_WART, COCOA, SWEET_BERRY_BUSH, MELON_STEM, PUMPKIN_STEM, TORCHFLOWER_CROP]
