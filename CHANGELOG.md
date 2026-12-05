@@ -2,6 +2,24 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.11.0 — Village townsfolk, Banker, custom health
+- Village NPC menu (piglin head in Village Upgrades, single chest, `config.yml village-npc-menu`): Miner
+  (wooden pickaxe), Lumberjack (wooden axe), Banker (gold block), $5,000 each. Clicking buys the NPC (managers
+  only) and gives the buyer its egg; the egg is placed on the village's land. A bought but unplaced NPC gives a
+  replacement egg.
+- Upgrade payments stack: the town treasury pays first, then the buyer's personal account, then their wallet.
+  If all three together fall short, nothing is taken and chat says how much is missing. Used by village NPCs,
+  Town upgrades, Town NPC hiring and bought chunks.
+- Banker menu (right-click the Banker, `banker-menu`): sign with the banker's tier and HP, gold block = the
+  treasury, smithing template = banker upgrades (later), book = quests (later), ender pearl = move the banker
+  to where you stand.
+- Townsfolk tiers: an NPC starts at tier 1; `town-npcs.yml health` gives HP per tier (Banker 100k, 125k, 150k,
+  250k, 500k) and `max-tier` caps it per settlement tier (Village: 5). NPCs can't be hurt yet.
+- Custom health (`modules.custom-health`, `config.yml health`): the plugin keeps every player's and mob's HP
+  itself; vanilla hearts only show the share left. Max HP, damage and healing are vanilla values x 5 by default
+  (a player has 100 HP). The action bar shows the custom HP; health regen from stats heals custom HP.
+- Servers: delete `town-npcs.yml` to get the Banker's health tiers.
+
 ## 0.10.1 — bugfix
 - Residents menu: head slots without a player stay empty instead of showing black panes.
 

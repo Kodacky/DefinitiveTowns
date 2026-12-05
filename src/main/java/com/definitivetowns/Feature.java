@@ -13,6 +13,7 @@ public enum Feature {
     PLOTS("plots"),
     PERSONAL_BANK("personal-bank"),
     DEATH_PENALTY("death-penalty"),
+    CUSTOM_HEALTH("custom-health"),
     CLAIMS("claims"),
     TREASURY("treasury"),
     CASH("cash"),

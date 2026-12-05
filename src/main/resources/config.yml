@@ -30,6 +30,8 @@ modules:
   plots: true
   # Dying loses part of the wallet (money in the personal account / treasury is safe).
   death-penalty: true
+  # Custom health and damage for players and mobs (config.yml health). Needs a restart.
+  custom-health: true
   claims: true
   treasury: true
   cash: true
@@ -341,6 +343,51 @@ village-upgrades-menu:
   npcs: {slot: 11, material: PIGLIN_HEAD, custom-model-data: 0}
   claim-size: {slot: 13, material: GRASS_BLOCK, custom-model-data: 0}
   crop-growth: {slot: 15, material: WHEAT, custom-model-data: 0}
+
+# Village NPC menu (piglin head in Village Upgrades). Single chest: slots 0-26.
+# npcs: townsfolk from town-npcs.yml with their icon, slot and price. Clicking buys it (managers only) and gives
+# the buyer its egg; the egg is placed on the village's land. Paid like every upgrade: town treasury first,
+# then the buyer's personal account, then their wallet.
+village-npc-menu:
+  rows: 3
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 18, 26]}
+  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 12, 14, 17, 19, 25]}
+  # every other empty slot
+  filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
+  npcs:
+    - {npc: miner, slot: 11, material: WOODEN_PICKAXE, price: 5000}
+    - {npc: lumberjack, slot: 13, material: WOODEN_AXE, price: 5000}
+    - {npc: banker, slot: 15, material: GOLD_BLOCK, price: 5000}
+  # the egg handed to the buyer
+  egg: {material: VILLAGER_SPAWN_EGG, custom-model-data: 0, glow: true}
+
+# Banker menu (right-click the Banker NPC). Double chest: slots 0-53.
+banker-menu:
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
+  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 11, 12, 14, 15, 17, 28, 29, 33, 34, 36, 39, 41, 44, 46, 47, 51, 52]}
+  # Towns (tier 2) use orange accents in the same slots
+  accent-tier-2: {material: ORANGE_STAINED_GLASS_PANE, custom-model-data: 0}
+  # every other empty slot
+  filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
+  sign: {slot: 4, material: OAK_HANGING_SIGN, custom-model-data: 0}
+  # the treasury (personal account + town treasury)
+  bank: {slot: 20, material: GOLD_BLOCK, custom-model-data: 0}
+  # banker upgrades (menu comes later)
+  upgrades: {slot: 24, material: NETHERITE_UPGRADE_SMITHING_TEMPLATE, custom-model-data: 0}
+  # quests (menu comes later)
+  quests: {slot: 31, material: BOOK, custom-model-data: 0}
+  # move the banker to where you stand (managers, on town land)
+  move: {slot: 49, material: ENDER_PEARL, custom-model-data: 0}
+
+# Custom health (modules.custom-health): the plugin keeps every player's and mob's HP itself; vanilla hearts
+# only show the share left. Town NPCs have their own HP (town-npcs.yml health) and can't be hurt yet.
+health:
+  # max HP = vanilla max health (with level / stat bonuses) x this: a player's 20 becomes 100 HP
+  hp-per-vanilla-point: 5
+  # damage taken = vanilla damage (after armour) x this
+  damage-per-vanilla-point: 5
+  # healing (food, potions, regen stat) = vanilla healing x this
+  heal-per-vanilla-point: 5
 
 # Village Settings GUI (lectern in the Village Management Menu).
 settings-menu:

@@ -16,6 +16,7 @@ public final class Keys {
     public final NamespacedKey mobHealth;
     public final NamespacedKey townEgg;
     public final NamespacedKey chunkWand;
+    public final NamespacedKey npcEgg;
     private final Plugin plugin;
 
     public Keys(Plugin plugin) {
@@ -31,6 +32,7 @@ public final class Keys {
         mobHealth = key("mob_level_health");
         townEgg = key("town_egg");
         chunkWand = key("chunk_wand");
+        npcEgg = key("npc_egg");
     }
 
     public NamespacedKey key(String path) {

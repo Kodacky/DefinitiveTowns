@@ -79,6 +79,7 @@ public final class DefinitiveTowns extends JavaPlugin {
     private FoundingService founding;
     private TierService tiers;
     private TownUpgradeService townUpgrades;
+    private com.definitivetowns.combat.HealthService health;
     private ChunkShopService chunkShop;
     private PlotService plots;
     private DiplomacyService diplomacy;
@@ -140,6 +141,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         founding = new FoundingService(this);
         tiers = new TierService(this);
         townUpgrades = new TownUpgradeService(this);
+        health = new com.definitivetowns.combat.HealthService(this);
         chunkShop = new ChunkShopService(this);
         plots = new PlotService(this);
         diplomacy = new DiplomacyService(this);
@@ -245,7 +247,11 @@ public final class DefinitiveTowns extends JavaPlugin {
         if (isEnabled(Feature.CLAIMS)) register(new ClaimProtectionListener(this));
         if (isEnabled(Feature.MOB_SCALING)) register(new MobListener(this));
         if (isEnabled(Feature.MARKET)) register(new MarketListener(this));
-        if (isEnabled(Feature.NPCS)) register(new NpcListener(this));
+        if (isEnabled(Feature.NPCS)) {
+            register(new NpcListener(this));
+            register(new com.definitivetowns.town.TownNpcEggListener(this));
+        }
+        if (isEnabled(Feature.CUSTOM_HEALTH)) register(new com.definitivetowns.combat.HealthListener(this));
         if (isEnabled(Feature.QUESTS)) register(new QuestListener(this));
         if (isEnabled(Feature.TOWN_FOUNDING)) register(new FoundingListener(this));
     }
@@ -313,6 +319,7 @@ public final class DefinitiveTowns extends JavaPlugin {
     public FoundingService founding() { return founding; }
     public TierService tiers() { return tiers; }
     public TownUpgradeService townUpgrades() { return townUpgrades; }
+    public com.definitivetowns.combat.HealthService health() { return health; }
     public ChunkShopService chunkShop() { return chunkShop; }
     public PlotService plots() { return plots; }
     public DiplomacyService diplomacy() { return diplomacy; }

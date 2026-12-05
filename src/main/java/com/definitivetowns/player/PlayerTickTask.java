@@ -33,7 +33,12 @@ public final class PlayerTickTask extends BukkitRunnable {
 
             AttributeInstance mh = maxHealthAttr == null ? null : p.getAttribute(maxHealthAttr);
             double maxHealth = mh == null ? 20 : mh.getValue();
-            if (!p.isDead() && p.getHealth() < maxHealth) {
+            var hs = plugin.health();
+            boolean custom = hs.tracks(p);
+            if (custom) {
+                // regen per second is in vanilla health points; custom HP scales it like any other heal
+                if (!p.isDead()) hs.heal(p, hs.healFromVanilla(plugin.stats().healthRegen(p)));
+            } else if (!p.isDead() && p.getHealth() < maxHealth) {
                 p.setHealth(Math.min(maxHealth, p.getHealth() + plugin.stats().healthRegen(p)));
             }
             double maxMana = plugin.stats().maxMana(p);
@@ -41,7 +46,7 @@ public final class PlayerTickTask extends BukkitRunnable {
 
             if (actionBar && !format.isBlank()) {
                 Text.actionBar(p, Text.color(Text.replace(format,
-                        "health", Text.one(p.getHealth()), "max_health", Text.one(maxHealth),
+                        "health", Text.one(custom ? hs.hp(p) : p.getHealth()), "max_health", Text.one(custom ? hs.max(p) : maxHealth),
                         "mana", Text.one(profile.mana()), "max_mana", Text.one(maxMana),
                         "level", profile.level(), "points", profile.unspentPoints())));
             }

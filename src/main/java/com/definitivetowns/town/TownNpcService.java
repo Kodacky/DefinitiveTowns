@@ -7,11 +7,17 @@ import com.definitivetowns.gui.Gui;
 import com.definitivetowns.npc.NpcData;
 import com.definitivetowns.npc.NpcType;
 import com.definitivetowns.util.Result;
+import com.definitivetowns.util.ItemBuilder;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -28,10 +34,16 @@ import java.util.Map;
  * is the single entry point for that.
  *
  * <p>An NPC's link (stored in its NpcData quest-group field) is "townId|npcId".</p>
+ *
+ * <p>Villages buy townsfolk in the Village NPC menu (config.yml {@code village-npc-menu}): paying gives the buyer
+ * an NPC egg that is placed on the village's land. A bought NPC has a tier (1 at first, raised by its own
+ * upgrades later), stored in the town's upgrade map as {@code npc_tier_<id>}; its HP comes from {@code health}
+ * per tier and the settlement tier caps the NPC tier ({@code max-tier}).</p>
  */
 public final class TownNpcService {
     public record Def(String id, Material icon, int slot, int statusSlot, double price, String entity,
-                      String variant, String skinType, String skinValue, List<String> services) {
+                      String variant, String skinType, String skinValue, List<String> services,
+                      List<Double> health, Map<Integer, Integer> maxTier) {
     }
 
     private final DefinitiveTowns plugin;
@@ -48,16 +60,31 @@ public final class TownNpcService {
         for (String id : root.getKeys(false)) {
             ConfigurationSection s = root.getConfigurationSection(id);
             if (s == null) continue;
+            Map<Integer, Integer> maxTier = new LinkedHashMap<>();
+            ConfigurationSection mt = s.getConfigurationSection("max-tier");
+            if (mt != null) {
+                for (String k : mt.getKeys(false)) {
+                    try {
+                        maxTier.put(Integer.parseInt(k), mt.getInt(k));
+                    } catch (NumberFormatException ignored) {
+                        plugin.getLogger().warning("town-npcs.yml " + id + ".max-tier: keys must be settlement tiers (numbers)");
+                    }
+                }
+            }
             defs.put(id, new Def(id, plugin.compat().material(s.getString("icon"), Material.EMERALD), s.getInt("slot", -1),
                     s.getInt("status-slot", -1), s.getDouble("price", 50000), s.getString("entity", "easy_npc:humanoid"),
                     s.getString("variant", ""), s.getString("skin.type", ""), s.getString("skin.value", ""),
-                    s.getStringList("services")));
+                    s.getStringList("services"), s.getDoubleList("health"), maxTier));
         }
         plugin.getLogger().info("Loaded " + defs.size() + " town NPCs.");
     }
 
     public List<Def> all() {
         return Collections.unmodifiableList(new ArrayList<>(defs.values()));
+    }
+
+    public Def get(String id) {
+        return defs.get(id);
     }
 
     public String name(Def d) {
@@ -69,13 +96,19 @@ public final class TownNpcService {
     }
 
     private Def defOf(NpcData npc) {
-        String link = npc.questGroup();
+        return defOfLink(npc.questGroup());
+    }
+
+    private Town townOf(NpcData npc) {
+        return townOfLink(npc.questGroup());
+    }
+
+    private Def defOfLink(String link) {
         int bar = link == null ? -1 : link.indexOf('|');
         return bar < 0 ? null : defs.get(link.substring(bar + 1));
     }
 
-    private Town townOf(NpcData npc) {
-        String link = npc.questGroup();
+    private Town townOfLink(String link) {
         int bar = link == null ? -1 : link.indexOf('|');
         try {
             return bar < 0 ? null : plugin.towns().byId(java.util.UUID.fromString(link.substring(0, bar)));
@@ -93,6 +126,34 @@ public final class TownNpcService {
 
     public boolean unlocked(Town town) {
         return plugin.townUpgrades().effect(town, "unlock-npcs", 0) > 0;
+    }
+
+    // ------------------------------------------------------------------ tiers / health
+
+    private static String tierKey(Def d) {
+        return "npc_tier_" + d.id();
+    }
+
+    /** The town paid for this NPC (Village NPC menu); it may still be an egg. */
+    public boolean bought(Town town, Def d) {
+        return town.upgradeLevel(tierKey(d)) > 0 || hired(town, d) != null;
+    }
+
+    /** NPC tier: 1 once bought, raised by the NPC's own upgrades (later). */
+    public int tier(Town town, Def d) {
+        return Math.max(1, town.upgradeLevel(tierKey(d)));
+    }
+
+    /** Highest NPC tier the settlement's tier allows (town-npcs.yml max-tier), else every health step. */
+    public int maxTier(Town town, Def d) {
+        int steps = Math.max(1, d.health().size());
+        return Math.min(steps, d.maxTier().getOrDefault(town.tier(), steps));
+    }
+
+    /** The NPC's HP at its tier (town-npcs.yml health, one value per tier); 0 when not configured. */
+    public double health(Town town, Def d) {
+        if (d.health().isEmpty()) return 0;
+        return d.health().get(Math.min(tier(town, d), d.health().size()) - 1);
     }
 
     // ------------------------------------------------------------------ entity / look
@@ -139,6 +200,8 @@ public final class TownNpcService {
             if (!paid.success()) return paid;
         }
         Location loc = p.getLocation();
+        if (town.upgradeLevel(tierKey(d)) <= 0) town.setUpgradeLevel(tierKey(d), 1);
+        plugin.towns().save(true);
         plugin.npcs().create(NpcType.TOWN_NPC, loc, name(d), link(town, d));
         plugin.towns().broadcast(town, "town-npcs.hired-broadcast", "player", p.getName(), "npc", name(d));
         return Result.ok("town-npcs.hired", "npc", name(d), "price", plugin.economy().format(d.price()));
@@ -171,7 +234,111 @@ public final class TownNpcService {
             plugin.messages().send(p, "plot.npc-needs-land", "days", plugin.plots().daysLeft(p.getUniqueId(), town));
             return;
         }
+        if (d.id().equals("banker")) {
+            com.definitivetowns.gui.Menus.banker(p, npc);
+            return;
+        }
         new Gui(plugin.messages().get("town-npcs." + d.id() + ".title", "town", town.name())).open(p);
+    }
+
+    /** Town and definition of a hired NPC (null when it is not a town NPC). */
+    public Town townOfNpc(NpcData npc) {
+        return townOf(npc);
+    }
+
+    public Def defOfNpc(NpcData npc) {
+        return defOf(npc);
+    }
+
+    // ------------------------------------------------------------------ Village NPC menu: buying an egg
+
+    /**
+     * Buys a townsfolk for a village (managers only): paid from the treasury, then the buyer's personal account,
+     * then their wallet; the buyer receives the NPC egg. If it was bought but the egg was never placed, a
+     * replacement egg is handed out for free.
+     */
+    public Result buy(Player p, Town town, Def d, double price) {
+        if (!plugin.isEnabled(Feature.NPCS)) return Result.fail("module-disabled");
+        boolean cheat = plugin.cheat(p);
+        if (!cheat && !town.role(p.getUniqueId()).canManage()) return Result.fail("town-npcs.no-permission");
+        if (hired(town, d) != null) return Result.fail("town-npcs.already-hired", "npc", name(d));
+        if (bought(town, d)) {
+            giveEgg(p, town, d);
+            return Result.ok("town-npcs.egg-regiven", "npc", name(d));
+        }
+        if (!cheat) {
+            Result paid = plugin.townUpgrades().charge(p, town, price);
+            if (!paid.success()) return paid;
+        }
+        town.setUpgradeLevel(tierKey(d), 1);
+        plugin.towns().save(true);
+        giveEgg(p, town, d);
+        plugin.towns().broadcast(town, "town-npcs.bought-broadcast", "player", p.getName(), "npc", name(d));
+        return Result.ok("town-npcs.bought", "npc", name(d), "price", plugin.economy().format(price));
+    }
+
+    public ItemStack egg(Town town, Def d) {
+        var cfg = plugin.configs().main();
+        String base = "village-npc-menu.egg.";
+        Material mat = plugin.compat().material(cfg.getString(base + "material"), Material.VILLAGER_SPAWN_EGG);
+        ItemStack item = new ItemBuilder(mat)
+                .name(plugin.messages().get("town-npcs.egg-name", "npc", name(d), "town", town.name()))
+                .lore(plugin.messages().list("town-npcs.egg-lore", "npc", name(d), "town", town.name()))
+                .modelData(cfg.getInt(base + "custom-model-data", 0))
+                .glow(cfg.getBoolean(base + "glow", true))
+                .build();
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.getPersistentDataContainer().set(plugin.keys().npcEgg, PersistentDataType.STRING, link(town, d));
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+    private void giveEgg(Player p, Town town, Def d) {
+        for (ItemStack left : p.getInventory().addItem(egg(town, d)).values()) {
+            p.getWorld().dropItemNaturally(p.getLocation(), left);
+        }
+    }
+
+    public boolean isEgg(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) return false;
+        ItemMeta meta = item.getItemMeta();
+        return meta != null && meta.getPersistentDataContainer().has(plugin.keys().npcEgg, PersistentDataType.STRING);
+    }
+
+    /** Places a townsfolk from its egg: a manager of its town, on that town's land, once. */
+    public Result placeEgg(Player p, EquipmentSlot hand, ItemStack egg, Location loc) {
+        String link = egg.getItemMeta().getPersistentDataContainer().get(plugin.keys().npcEgg, PersistentDataType.STRING);
+        Town town = townOfLink(link);
+        Def d = defOfLink(link);
+        if (town == null || d == null) {
+            consume(p, hand);
+            return Result.fail("town-npcs.egg-invalid");
+        }
+        if (!town.isMember(p.getUniqueId()) || (!town.role(p.getUniqueId()).canManage() && !plugin.cheat(p))) {
+            return Result.fail("town-npcs.egg-not-yours", "town", town.name());
+        }
+        if (hired(town, d) != null) {
+            consume(p, hand);
+            return Result.fail("town-npcs.already-hired", "npc", name(d));
+        }
+        Claim c = plugin.claims().at(loc);
+        if (c == null || !c.townLand() || !town.id().equals(c.townId())) return Result.fail("town-npcs.not-on-town-land");
+        if (town.upgradeLevel(tierKey(d)) <= 0) town.setUpgradeLevel(tierKey(d), 1);
+        plugin.towns().save(true);
+        plugin.npcs().create(NpcType.TOWN_NPC, loc, name(d), link(town, d));
+        consume(p, hand);
+        return Result.ok("town-npcs.placed", "npc", name(d));
+    }
+
+    private static void consume(Player player, EquipmentSlot hand) {
+        PlayerInventory inv = player.getInventory();
+        ItemStack it = hand == EquipmentSlot.OFF_HAND ? inv.getItemInOffHand() : inv.getItemInMainHand();
+        if (it == null) return;
+        it.setAmount(it.getAmount() - 1);
+        if (hand == EquipmentSlot.OFF_HAND) inv.setItemInOffHand(it.getAmount() <= 0 ? null : it);
+        else inv.setItemInMainHand(it.getAmount() <= 0 ? null : it);
     }
 
     /** Disbanding: the town's NPCs leave. */

@@ -286,15 +286,102 @@ public final class Menus {
         for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
         gui.set(cfgSlot(base + "sign", 4), cfgIcon(base + "sign", Material.OAK_HANGING_SIGN)
                 .name(msg().get(mt + "sign-name", "town", town.name())).lore(msg().list(mt + "sign-lore")).build());
-        // the three upgrade paths (their menus come later)
+        // the three upgrade paths: townsfolk (Village NPC menu); land and harvest menus come later
         String[][] paths = {{"npcs", "PIGLIN_HEAD", "11"}, {"claim-size", "GRASS_BLOCK", "13"}, {"crop-growth", "WHEAT", "15"}};
         for (String[] path : paths) {
             String key = path[0];
             gui.set(cfgSlot(base + key, Integer.parseInt(path[2])), cfgIcon(base + key, Material.valueOf(path[1]))
                             .name(msg().get(mt + key + "-name")).lore(msg().list(mt + key + "-lore"))
                             .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
-                    e -> msg().send(p, "gui.village-upgrades-menu.coming-soon", "upgrade", msg().get(mt + key + "-name")));
+                    e -> {
+                        if (key.equals("npcs")) villageNpcMenu(p);
+                        else msg().send(p, "gui.village-upgrades-menu.coming-soon", "upgrade", msg().get(mt + key + "-name"));
+                    });
         }
+        gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
+    }
+
+    /**
+     * Village NPC menu (design 2026-12-05; piglin head in Village Upgrades). A single chest, layout in config.yml
+     * {@code village-npc-menu}: the townsfolk a village can buy (wooden pickaxe = Miner, wooden axe = Lumberjack,
+     * gold block = Banker). Clicking one buys it (managers only; treasury, then personal account, then wallet)
+     * and hands the buyer its egg; a bought but unplaced NPC gives a replacement egg.
+     */
+    public static void villageNpcMenu(Player p) {
+        if (!guard(p, Feature.NPCS)) return;
+        Town town = requireTown(p);
+        if (town == null) return;
+        String base = "village-npc-menu.";
+        String mt = "gui.village-npc-menu.";
+        var cfg = plugin().configs().main();
+        var tn = plugin().townNpcs();
+        boolean manage = town.role(p.getUniqueId()).canManage() || plugin().cheat(p);
+        Gui gui = new Gui(Math.max(1, cfg.getInt(base + "rows", 3)), msg().get(mt + "title", "town", town.name()));
+        ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "corner.slots")) gui.set(slot, corner);
+        ItemStack accent = cfgIcon(base + "accent", Material.BLUE_STAINED_GLASS_PANE).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
+
+        for (Map<?, ?> entry : cfg.getMapList(base + "npcs")) {
+            var d = tn.get(String.valueOf(entry.get("npc")));
+            if (d == null || !(entry.get("slot") instanceof Number slotNum)) continue;
+            double price = entry.get("price") instanceof Number n ? n.doubleValue() : d.price();
+            Material icon = plugin().compat().material(String.valueOf(entry.get("material")), d.icon());
+            boolean bought = tn.bought(town, d);
+            boolean placed = tn.hired(town, d) != null;
+            List<String> lore = new ArrayList<>(msg().list("town-npcs." + d.id() + ".lore"));
+            lore.add("");
+            if (bought) {
+                lore.add(msg().get(mt + "tier", "tier", tn.tier(town, d), "max", tn.maxTier(town, d)));
+                lore.add(msg().get(placed ? mt + "status-placed" : mt + "status-egg"));
+            } else {
+                lore.add(msg().get(mt + "price", "price", money(price)));
+                lore.add(msg().get(manage ? mt + "hint-buy" : mt + "hint-no-permission"));
+            }
+            gui.set(slotNum.intValue(), new ItemBuilder(icon).name(tn.name(d)).lore(lore).glow(bought)
+                            .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
+                    placed ? null : e -> after(p, tn.buy(p, town, d, price), () -> villageNpcMenu(p)));
+        }
+        gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
+    }
+
+    /**
+     * Banker menu (design 2026-12-05; right-click the Banker NPC), layout in config.yml {@code banker-menu}:
+     * sign = the banker's tier and HP, gold block = the treasury, smithing template = banker upgrades (later),
+     * book = quests (later), ender pearl = move the banker to where you stand (managers, on town land).
+     */
+    public static void banker(Player p, com.definitivetowns.npc.NpcData npc) {
+        var tn = plugin().townNpcs();
+        Town town = tn.townOfNpc(npc);
+        var d = tn.defOfNpc(npc);
+        if (town == null || d == null) return;
+        String base = "banker-menu.";
+        String mt = "gui.banker-menu.";
+        var cfg = plugin().configs().main();
+        Gui gui = new Gui(msg().get(mt + "title", "npc", tn.name(d), "town", town.name()));
+        ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "corner.slots")) gui.set(slot, corner);
+        ItemStack accent = accentPane(base, town);
+        for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
+        gui.set(cfgSlot(base + "sign", 4), cfgIcon(base + "sign", Material.OAK_HANGING_SIGN)
+                .name(msg().get(mt + "sign-name", "npc", tn.name(d)))
+                .lore(msg().list(mt + "sign-lore", "npc", tn.name(d), "town", town.name(), "tier", tn.tier(town, d),
+                        "max", tn.maxTier(town, d), "health", Text.num(tn.health(town, d)))).build());
+        gui.set(cfgSlot(base + "bank", 20), cfgIcon(base + "bank", Material.GOLD_BLOCK)
+                .name(msg().get(mt + "bank-name")).lore(msg().list(mt + "bank-lore")).build(), e -> treasury(p));
+        gui.set(cfgSlot(base + "upgrades", 24), cfgIcon(base + "upgrades", Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE)
+                        .name(msg().get(mt + "upgrades-name")).lore(msg().list(mt + "upgrades-lore", "tier", tn.tier(town, d),
+                                "max", tn.maxTier(town, d))).build(),
+                e -> msg().send(p, "gui.village-upgrades-menu.coming-soon", "upgrade", msg().get(mt + "upgrades-name")));
+        gui.set(cfgSlot(base + "quests", 31), cfgIcon(base + "quests", Material.BOOK)
+                        .name(msg().get(mt + "quests-name")).lore(msg().list(mt + "quests-lore")).build(),
+                e -> msg().send(p, "gui.village-upgrades-menu.coming-soon", "upgrade", msg().get(mt + "quests-name")));
+        gui.set(cfgSlot(base + "move", 49), cfgIcon(base + "move", Material.ENDER_PEARL)
+                        .name(msg().get(mt + "move-name")).lore(msg().list(mt + "move-lore")).build(),
+                e -> {
+                    p.closeInventory();
+                    tn.move(p, town, d).send(p);
+                });
         gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }
 

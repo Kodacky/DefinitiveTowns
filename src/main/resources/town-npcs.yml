@@ -15,6 +15,10 @@
 #    skin               optional own skin instead of the variant:
 #                         {type: PLAYER, value: "<Minecraft player name>"}  or  {type: URL, value: "https://...png"}
 #    services           what the NPC will offer (item upgrades, quests, buying items) - reserved, GUIs come later
+#    health             HP per NPC tier (tier 1 first). NPCs start at tier 1; their upgrades raise it (later).
+#                       NPCs can't be hurt yet: the HP is kept for the war system.
+#    max-tier           highest NPC tier per settlement tier, e.g. {1: 5} = a Village's NPC reaches tier 5
+#  Villages buy townsfolk in the Village NPC menu (config.yml village-npc-menu: icon, slot and price there).
 # ============================================================================
 npcs:
   banker:
@@ -25,6 +29,8 @@ npcs:
     entity: "easy_npc:humanoid"
     variant: PROFESSOR_01
     services: []
+    health: [100000, 125000, 150000, 250000, 500000]
+    max-tier: {1: 5}
   real_estate:
     icon: OAK_FENCE
     slot: 20
