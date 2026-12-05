@@ -16,13 +16,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Per-tier settlement upgrades (tier-upgrades.yml), e.g. the six Village upgrades: bigger land, higher bank
- * limits, the protection settings, the daily dividend. Bought once each; every upgrade of the current tier must
- * be owned before the town can found the next tier. Texts: messages.yml {@code town-upgrades.<id>}.
+ * Per-tier settlement upgrades (tier-upgrades.yml), currently the Town's (tier 2). Bought once each; every
+ * upgrade of the current tier must be owned before the town can found the next tier. Texts: messages.yml
+ * {@code town-upgrades.<id>}. Village upgrades have their own menu (Menus.villageUpgrades), still to come.
  *
  * <p>Effects (the highest value of all owned upgrades counts, never lower than the tier's own value):
- * {@code claim-radius}, {@code bank-limit}, {@code treasury-limit}, {@code unlock-settings},
- * {@code dividend-percent}.</p>
+ * see the tier-upgrades.yml header.</p>
  */
 public final class TownUpgradeService {
     /** One upgrade of a tier. */
@@ -104,14 +103,6 @@ public final class TownUpgradeService {
     /** Town core radius: the tier's, or bigger through upgrades (1 = 3x3, 2 = 5x5, 4 = 9x9, 5 = 11x11). */
     public int claimRadius(Town town) {
         return (int) effect(town, "claim-radius", plugin.tiers().of(town).claimRadius());
-    }
-
-    public boolean settingsUnlocked(Town town) {
-        return !plugin.isEnabled(Feature.TOWN_UPGRADES) || effect(town, "unlock-settings", 0) > 0;
-    }
-
-    public double dividendPercent(Town town) {
-        return effect(town, "dividend-percent", 0);
     }
 
     public boolean canBuy(Player p, Town town) {

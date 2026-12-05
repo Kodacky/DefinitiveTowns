@@ -1,6 +1,6 @@
 # ============================================================================
 #  Definitive Towns - main configuration
-#  Other files: messages.yml, levels.yml, mobs.yml, items.yml, upgrades.yml,
+#  Other files: messages.yml, levels.yml, mobs.yml, items.yml,
 #               quests.yml, market.yml, tiers.yml
 #  /dt reload reloads all files. Changing "modules" needs a server restart.
 # ============================================================================
@@ -22,7 +22,7 @@ modules:
   town-tiers: true
   # Personal bank (chest in the Town Manager menu, /dt bank).
   personal-bank: true
-  # Settlement upgrades per tier (tier-upgrades.yml): bigger land, limits, settings, dividend.
+  # Settlement upgrades: Village Upgrades menu and the Town upgrades of tier-upgrades.yml.
   town-upgrades: true
   # /dt chunkwand: buying single chunks around a town ("Unlimited Chunks" upgrade).
   chunk-shop: true
@@ -31,7 +31,6 @@ modules:
   # Dying loses part of the wallet (money in the personal account / treasury is safe).
   death-penalty: true
   claims: true
-  upgrades: true
   treasury: true
   cash: true
   npcs: true
@@ -62,7 +61,7 @@ towns:
   name-pattern: "^[A-Za-z0-9_]+$"
   # Money taken when the town is created (with town-founding: when the last material is delivered).
   creation-cost: 0.0
-  # Member limit = leader + the tier's member-slots (tiers.yml) + the "member-limit" upgrade effect.
+  # Member limit = leader + the tier's member-slots (tiers.yml), or a "max-members" upgrade.
   invite-expire-seconds: 120
   # Most managers a settlement may have (the leader + assistants).
   max-managers: 3
@@ -127,10 +126,6 @@ treasury:
   disband-refund-to-mayor: true
   deposit-amounts: [100, 1000, 10000]
   withdraw-amounts: [100, 1000, 10000]
-  interest:
-    # Interest is paid from the "treasury-interest" upgrade effect (percent of balance).
-    interval-minutes: 60
-    max-per-interval: 1000
 
 cash:
   # Bill name / lore: messages.yml cash.bill-name / cash.bill-lore.
@@ -237,18 +232,19 @@ bank:
 
 # Village Management Menu (Town Manager after founding, also /dt menu). Double chest: slots 0-53.
 # Every element: slot, material and custom-model-data (for resource-pack graphics).
-village-menu:
+# Lectern = settings, player head = members, hopper minecart = village upgrades, smithing template = tier up.
+# Optional extra button: treasury: {slot: <n>, material: GOLD_INGOT} (left out of this design).
+village-main-menu:
   corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
-  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 17, 20, 21, 23, 24, 36, 38, 39, 40, 41, 42, 44, 46, 52]}
+  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 10, 13, 16, 17, 21, 23, 28, 30, 31, 34, 36, 41, 44, 46, 47, 51, 52]}
   # every other empty slot
   filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
   sign: {slot: 4, material: OAK_HANGING_SIGN, custom-model-data: 0}
   info: {slot: 22, material: LECTERN, custom-model-data: 0}
   # the player head always shows the viewer
-  invite: {slot: 28}
-  upgrades: {slot: 30, material: HOPPER_MINECART, custom-model-data: 0}
-  treasury: {slot: 32, material: GOLD_INGOT, custom-model-data: 0}
-  anvil: {slot: 34, material: ANVIL, custom-model-data: 0}
+  invite: {slot: 29}
+  tier-up: {slot: 33, material: NETHERITE_UPGRADE_SMITHING_TEMPLATE, custom-model-data: 0}
+  upgrades: {slot: 40, material: HOPPER_MINECART, custom-model-data: 0}
 
 # Treasury GUI (gold ingot in the Village Management Menu, Banker NPC, /dt bank, /dt town bank).
 # Left: personal account, right: town treasury. Limits come from tiers.yml (bank-limit, treasury-limit).
@@ -333,21 +329,20 @@ npc-menu:
   status-free: {material: RED_STAINED_GLASS_PANE, custom-model-data: 0}
   status-hired: {material: GREEN_STAINED_GLASS_PANE, custom-model-data: 0}
 
-# Village Upgrades GUI (hopper minecart in the Village Management Menu). Upgrades: tier-upgrades.yml.
-upgrades-menu:
-  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
-  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 11, 12, 13, 14, 15, 17, 19, 25, 28, 34, 36, 38, 39, 40, 41, 42, 44, 46, 52]}
+# Village Upgrades GUI (hopper minecart in the Village Management Menu). Single chest: slots 0-26.
+# piglin head = NPC upgrades, grass block = claim size, wheat = crop growth speed (their menus come later).
+village-upgrades-menu:
+  rows: 3
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 18, 26]}
+  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 12, 14, 17, 19, 25]}
   # every other empty slot
   filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
   sign: {slot: 4, material: OAK_HANGING_SIGN, custom-model-data: 0}
-  back: {slot: 49, material: ARROW, custom-model-data: 0}
-  # the tier's upgrades in order (top left to bottom right)
-  slots: [21, 22, 23, 30, 31, 32]
-  available: {material: HOPPER_MINECART, custom-model-data: 0}
-  owned: {material: CHEST_MINECART, custom-model-data: 0}
+  npcs: {slot: 11, material: PIGLIN_HEAD, custom-model-data: 0}
+  claim-size: {slot: 13, material: GRASS_BLOCK, custom-model-data: 0}
+  crop-growth: {slot: 15, material: WHEAT, custom-model-data: 0}
 
 # Village Settings GUI (lectern in the Village Management Menu).
-# Protection laws are locked until the "Unlock Safety" upgrade (tier-upgrades.yml); rename and disband always work.
 settings-menu:
   corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
   accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 17, 19, 21, 23, 25, 29, 33, 36, 44, 46, 52]}
@@ -426,7 +421,7 @@ diplomacy:
   # How long a proposal can be accepted.
   proposal-expire-seconds: 300
 
-# Daily dividend ("Printing money" upgrade): collected from chat with [COLLECT] (/dt bank collect).
+# Daily dividend ("Personal Investment" upgrade): collected from chat with [COLLECT] (/dt bank collect).
 dividend:
   # Real-life hours between payouts.
   period-hours: 24

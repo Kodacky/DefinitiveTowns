@@ -137,9 +137,9 @@ public final class TownManager {
         return Collections.unmodifiableCollection(towns.values());
     }
 
-    /** The leader plus the tier's member slots plus the "member-limit" upgrade effect. */
+    /** The leader plus the tier's member slots (a Village: the leader alone), or more through a "max-members" upgrade. */
     public int memberLimit(Town town) {
-        int base = 1 + plugin.tiers().of(town).memberSlots() + (int) plugin.upgrades().effect(town, "member-limit");
+        int base = 1 + plugin.tiers().of(town).memberSlots();
         return (int) Math.max(base, plugin.townUpgrades().effect(town, "max-members", 0));
     }
 

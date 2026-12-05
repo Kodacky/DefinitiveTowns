@@ -51,7 +51,6 @@ import com.definitivetowns.economy.AccountActions;
 import com.definitivetowns.economy.MoneyListener;
 import com.definitivetowns.gui.ChatPrompts;
 import com.definitivetowns.town.TownManager;
-import com.definitivetowns.upgrade.UpgradeService;
 import com.definitivetowns.util.Keys;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
@@ -76,7 +75,6 @@ public final class DefinitiveTowns extends JavaPlugin {
     private EconomyHook economy;
     private ModRegistry mods;
     private CustomItemRegistry items;
-    private UpgradeService upgrades;
     private TownManager towns;
     private FoundingService founding;
     private TierService tiers;
@@ -137,7 +135,6 @@ public final class DefinitiveTowns extends JavaPlugin {
 
         mods = new ModRegistry(this);
         items = new CustomItemRegistry(this);
-        upgrades = new UpgradeService(this);
         quests = new QuestManager(this);
         towns = new TownManager(this);
         founding = new FoundingService(this);
@@ -200,11 +197,10 @@ public final class DefinitiveTowns extends JavaPlugin {
         instance = null;
     }
 
-    /** Loads config-driven content: mods scan, custom items, upgrade tree, quests. */
+    /** Loads config-driven content: mods scan, custom items, tiers, settlement upgrades, town NPCs. */
     private void loadContent() {
         if (isEnabled(Feature.MOD_SUPPORT)) mods.scan();
         items.load();
-        upgrades.load();
         tiers.load();
         townUpgrades.load();
         townNpcs.load();
@@ -281,10 +277,6 @@ public final class DefinitiveTowns extends JavaPlugin {
                 for (Player p : Bukkit.getOnlinePlayers()) levels.watch(p);
             }, watch, watch));
         }
-        if (isEnabled(Feature.TREASURY)) {
-            BukkitTask t = treasury.startInterestTask();
-            if (t != null) tasks.add(t);
-        }
         if (isEnabled(Feature.TOWN_UPGRADES)) tasks.add(dividends.start());
         if (isEnabled(Feature.CHUNK_SHOP)) tasks.add(chunkShop.start());
         if (isEnabled(Feature.PLOTS)) tasks.add(plots.start());
@@ -317,7 +309,6 @@ public final class DefinitiveTowns extends JavaPlugin {
     public EconomyHook economy() { return economy; }
     public ModRegistry mods() { return mods; }
     public CustomItemRegistry items() { return items; }
-    public UpgradeService upgrades() { return upgrades; }
     public TownManager towns() { return towns; }
     public FoundingService founding() { return founding; }
     public TierService tiers() { return tiers; }

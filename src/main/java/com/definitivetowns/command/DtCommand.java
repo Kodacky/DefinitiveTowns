@@ -30,7 +30,7 @@ import java.util.Locale;
 /** {@code /dt} — every player and admin command. */
 public final class DtCommand implements TabExecutor {
     private static final java.util.Set<String> PLAYER_COMMANDS = java.util.Set.of(
-            "create", "bank", "chunkwand", "plot", "town", "t", "claim", "c", "unclaim", "upgrades", "stats", "cash", "market", "m", "quests", "q", "menu");
+            "create", "bank", "chunkwand", "plot", "town", "t", "claim", "c", "unclaim", "stats", "cash", "market", "m", "quests", "q", "menu");
     private final DefinitiveTowns plugin;
 
     public DtCommand(DefinitiveTowns plugin) {
@@ -101,7 +101,6 @@ public final class DtCommand implements TabExecutor {
                     case "town", "t" -> town(p, rest);
                     case "claim", "c" -> claim(p, rest);
                     case "unclaim" -> plugin.claims().unclaim(p, plugin.claims().at(p.getLocation())).send(p);
-                    case "upgrades" -> Menus.upgrades(p);
                     case "stats" -> stats(p, rest);
                     case "cash" -> cash(p, rest);
                     case "market", "m" -> market(p, rest);
@@ -503,7 +502,7 @@ public final class DtCommand implements TabExecutor {
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         List<String> options = new ArrayList<>();
         if (args.length == 1) {
-            options.addAll(List.of("help", "create", "bank", "chunkwand", "plot", "menu", "town", "claim", "unclaim", "upgrades", "stats", "cash", "market", "quests", "version", "mods"));
+            options.addAll(List.of("help", "create", "bank", "chunkwand", "plot", "menu", "town", "claim", "unclaim", "stats", "cash", "market", "quests", "version", "mods"));
             if (sender.hasPermission("definitivetowns.admin")) options.addAll(List.of("reload", "item", "admin", "npc"));
         } else if (args.length == 2) {
             switch (args[0].toLowerCase(Locale.ROOT)) {

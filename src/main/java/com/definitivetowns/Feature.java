@@ -14,7 +14,6 @@ public enum Feature {
     PERSONAL_BANK("personal-bank"),
     DEATH_PENALTY("death-penalty"),
     CLAIMS("claims"),
-    UPGRADES("upgrades"),
     TREASURY("treasury"),
     CASH("cash"),
     NPCS("npcs"),

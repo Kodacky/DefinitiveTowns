@@ -18,8 +18,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Daily dividend ("Printing money" upgrade, effect {@code dividend-percent}): every real-life day the town
- * leader earns that percent of the town treasury (newly minted; the treasury is not reduced). It waits until they click [COLLECT] in chat
+ * Daily dividend ("Personal Investment" upgrade, effect {@code savings-dividend-percent}): every real-life day
+ * each member earns that percent of their own personal account (newly minted). It waits until they click [COLLECT] in chat
  * ({@code /dt bank collect}), which moves it to the wallet once: the pending amount is cleared before
  * paying, so it can't be collected twice. Missed days don't stack beyond config.yml dividend.max-stacked-days.
  */
@@ -57,12 +57,8 @@ public final class DividendService {
             return;
         }
         Town town = plugin.towns().townOf(p.getUniqueId());
-        // the leader earns a share of the treasury ("Printing Money"); with "Personal Investment" every
-        // member also earns a share of their own savings
-        boolean leader = town != null && town.mayor().equals(p.getUniqueId());
-        double treasuryPercent = leader ? plugin.townUpgrades().dividendPercent(town) : 0;
-        double savingsPercent = town == null ? 0 : plugin.townUpgrades().effect(town, "savings-dividend-percent", 0);
-        double percent = treasuryPercent + savingsPercent;
+        // "Personal Investment": every member earns a share of their own savings
+        double percent = town == null ? 0 : plugin.townUpgrades().effect(town, "savings-dividend-percent", 0);
         long now = System.currentTimeMillis();
         boolean added = false;
         if (percent > 0) {
@@ -73,9 +69,8 @@ public final class DividendService {
                 long periods = (now - prof.dividendLast()) / periodMillis();
                 if (periods > 0) {
                     int maxDays = Math.max(1, plugin.configs().main().getInt("dividend.max-stacked-days", 1));
-                    // percent of the town treasury, newly minted (the treasury itself is not reduced)
-                    double perDay = Math.floor(plugin.treasury().balance(town) * treasuryPercent) / 100.0
-                            + Math.floor(prof.bank() * savingsPercent) / 100.0;
+                    // percent of the personal account, newly minted
+                    double perDay = Math.floor(prof.bank() * percent) / 100.0;
                     double amount = perDay * Math.min(periods, maxDays);
                     prof.setDividendLast(prof.dividendLast() + periods * periodMillis());
                     if (amount > 0) {

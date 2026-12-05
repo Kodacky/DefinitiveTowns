@@ -16,7 +16,6 @@ import com.definitivetowns.town.FoundingProject;
 import com.definitivetowns.town.MaterialRequirement;
 import com.definitivetowns.town.Tier;
 import com.definitivetowns.town.Town;
-import com.definitivetowns.upgrade.UpgradeNode;
 import com.definitivetowns.util.ItemBuilder;
 import com.definitivetowns.util.Result;
 import com.definitivetowns.util.Text;
@@ -111,11 +110,11 @@ public final class Menus {
     }
 
     /**
-     * Village Management Menu (design 2026-11-29; Town Manager after founding, also {@code /dt menu}).
-     * Layout in config.yml {@code village-menu}: nether-star corners, blue accent panes, black panes on
-     * every other empty slot, the welcome sign (4), the lectern with the village information (22), and the
-     * buttons: player head = invitations (28), hopper minecart = village upgrades (30), gold ingot =
-     * treasury (32), anvil (34).
+     * Village Management Menu (design 2026-12-05; Town Manager after founding, also {@code /dt menu}).
+     * Layout in config.yml {@code village-main-menu}: nether-star corners, blue accent panes, black panes on
+     * every other empty slot, the welcome sign (4), the lectern = information + settings (22), player head =
+     * members (29), smithing template = tier up (33), hopper minecart = village upgrades (40).
+     * Towns use {@code town-main-menu} (adds treasury, anvil and NPC's).
      */
     public static void town(Player p) {
         if (!guard(p, Feature.TOWNS)) return;
@@ -129,7 +128,7 @@ public final class Menus {
         }
         // tier 1 = Village layout and texts, tier 2+ = Town (orange) when config.yml has town-main-menu
         boolean townTier = town.tier() >= 2 && plugin().configs().main().isConfigurationSection("town-main-menu");
-        String base = townTier ? "town-main-menu." : "village-menu.";
+        String base = townTier ? "town-main-menu." : "village-main-menu.";
         String mt = townTier ? "gui.town-main-menu." : "gui.village-menu.";
         var cfg = plugin().configs().main();
         var tiers = plugin().tiers();
@@ -178,21 +177,23 @@ public final class Menus {
             long owned = ups.ofTier(town.tier()).stream().filter(u -> ups.owned(town, u)).count();
             gui.set(cfgSlot(base + "upgrades", 30), cfgIcon(base + "upgrades", Material.HOPPER_MINECART)
                     .name(msg().get(mt + "upgrades-name"))
-                    .lore(msg().list(mt + "upgrades-lore", "tier", tiers.displayName(tier), "progress", progress,
-                            "owned", owned, "total", ups.ofTier(town.tier()).size())).build(),
+                    .lore(msg().list(townTier ? mt + "upgrades-lore" : mt + "upgrades-hint", "tier", tiers.displayName(tier),
+                            "progress", progress, "owned", owned, "total", ups.ofTier(town.tier()).size())).build(),
                     e -> villageUpgrades(p));
         }
-        // gold ingot: treasury
-        if (plugin().isEnabled(Feature.TREASURY)) {
+        // gold ingot: treasury (only where the layout has a treasury button)
+        if (plugin().isEnabled(Feature.TREASURY) && cfg.isConfigurationSection(base + "treasury")) {
             gui.set(cfgSlot(base + "treasury", 32), cfgIcon(base + "treasury", Material.GOLD_INGOT)
                     .name(msg().get(mt + "treasury-name"))
                     .lore(msg().list(mt + "treasury-lore", "balance", money(plugin().treasury().balance(town)),
                             "treasury_limit", Tier.unlimited(limit) ? msg().get("gui.unlimited") : money(limit))).build(),
                     e -> treasury(p));
         }
-        // anvil: Town Founding (Village -> Town)
-        gui.set(cfgSlot(base + "anvil", 34), cfgIcon(base + "anvil", Material.ANVIL)
-                .name(msg().get(mt + "anvil-name")).lore(msg().list(mt + "anvil-lore")).build(),
+        // tier up (smithing template in the Village menu, anvil in the Town menu): Town Founding
+        String tierUp = cfg.isConfigurationSection(base + "tier-up") ? base + "tier-up" : base + "anvil";
+        gui.set(cfgSlot(tierUp, 34), cfgIcon(tierUp, Material.ANVIL)
+                .name(msg().get(mt + "anvil-name")).lore(msg().list(mt + "anvil-lore"))
+                .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
                 e -> townFounding(p));
 
         // piglin head: NPC's (Town only; locked until an upgrade with the unlock-npcs effect is owned)
@@ -262,25 +263,56 @@ public final class Menus {
     // ------------------------------------------------------------------ village upgrades (hopper minecart)
 
     /**
-     * Village Upgrades (design 2026-11-29), layout in config.yml {@code upgrades-menu}: the current tier's
-     * upgrades (tier-upgrades.yml) in the slots listed under {@code upgrades-menu.slots} (top left to bottom
-     * right). Hopper minecart = not bought yet (click to buy), chest minecart = bought.
+     * Village Upgrades (design 2026-12-05; hopper minecart in the Village Management Menu). A single chest,
+     * layout in config.yml {@code village-upgrades-menu}: nether-star corners, blue accents, black panes, the
+     * sign (4) and three upgrade paths whose own menus come later: piglin head = NPC upgrades (11), grass
+     * block = claim size (13), wheat = crop growth speed (15). Towns open {@link #townUpgrades}.
      */
     public static void villageUpgrades(Player p) {
         if (!guard(p, Feature.TOWN_UPGRADES)) return;
         Town town = requireTown(p);
         if (town == null) return;
-        // tier 1 = Village Upgrades (blue), tier 2+ = Town Upgrades (orange) when config.yml has town-upgrades-menu
-        boolean townTier = town.tier() >= 2 && plugin().configs().main().isConfigurationSection("town-upgrades-menu");
-        String base = townTier ? "town-upgrades-menu." : "upgrades-menu.";
-        String mt = townTier ? "gui.town-upgrades-menu." : "gui.upgrades-menu.";
+        if (town.tier() >= 2) {
+            townUpgrades(p, town);
+            return;
+        }
+        String base = "village-upgrades-menu.";
+        String mt = "gui.village-upgrades-menu.";
+        var cfg = plugin().configs().main();
+        Gui gui = new Gui(Math.max(1, cfg.getInt(base + "rows", 3)), msg().get(mt + "title", "town", town.name()));
+        ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "corner.slots")) gui.set(slot, corner);
+        ItemStack accent = cfgIcon(base + "accent", Material.BLUE_STAINED_GLASS_PANE).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
+        gui.set(cfgSlot(base + "sign", 4), cfgIcon(base + "sign", Material.OAK_HANGING_SIGN)
+                .name(msg().get(mt + "sign-name", "town", town.name())).lore(msg().list(mt + "sign-lore")).build());
+        // the three upgrade paths (their menus come later)
+        String[][] paths = {{"npcs", "PIGLIN_HEAD", "11"}, {"claim-size", "GRASS_BLOCK", "13"}, {"crop-growth", "WHEAT", "15"}};
+        for (String[] path : paths) {
+            String key = path[0];
+            gui.set(cfgSlot(base + key, Integer.parseInt(path[2])), cfgIcon(base + key, Material.valueOf(path[1]))
+                            .name(msg().get(mt + key + "-name")).lore(msg().list(mt + key + "-lore"))
+                            .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
+                    e -> msg().send(p, "gui.village-upgrades-menu.coming-soon", "upgrade", msg().get(mt + key + "-name")));
+        }
+        gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
+    }
+
+    /**
+     * Town Upgrades (design 2026-11-29), layout in config.yml {@code town-upgrades-menu}: the current tier's
+     * upgrades (tier-upgrades.yml) in the slots listed under {@code town-upgrades-menu.slots} (top left to
+     * bottom right). Hopper minecart = not bought yet (click to buy), chest minecart = bought.
+     */
+    private static void townUpgrades(Player p, Town town) {
+        String base = "town-upgrades-menu.";
+        String mt = "gui.town-upgrades-menu.";
         var cfg = plugin().configs().main();
         var ups = plugin().townUpgrades();
         Gui gui = new Gui(msg().get(mt + "title", "town", town.name()));
 
         ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
         for (int slot : cfg.getIntegerList(base + "corner.slots")) gui.set(slot, corner);
-        ItemStack accent = cfgIcon(base + "accent", Material.BLUE_STAINED_GLASS_PANE).name(" ").build();
+        ItemStack accent = cfgIcon(base + "accent", Material.ORANGE_STAINED_GLASS_PANE).name(" ").build();
         for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
         gui.set(cfgSlot(base + "sign", 4), cfgIcon(base + "sign", Material.OAK_HANGING_SIGN)
                 .name(msg().get(mt + "sign-name")).lore(msg().list(mt + "sign-lore")).build());
@@ -303,7 +335,7 @@ public final class Menus {
             String icon = owned ? "owned" : "available";
             gui.set(slots.get(i), cfgIcon(base + icon, owned ? Material.CHEST_MINECART : Material.HOPPER_MINECART)
                             .name(ups.name(u)).lore(lore).glow(owned).build(),
-                    owned ? null : e -> after(p, ups.buy(p, town, u), () -> villageUpgrades(p)));
+                    owned ? null : e -> after(p, ups.buy(p, town, u), () -> townUpgrades(p, town)));
         }
         gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }
@@ -588,7 +620,7 @@ public final class Menus {
      * Village Settings (design 2026-11-29; lectern in the Village Management Menu), layout in config.yml
      * {@code settings-menu}: the seven protection laws (sword = PvP, zombie head = mob spawning, flint and
      * steel = fire spread, TNT = explosions, bricks = public building, door = public interaction, chest =
-     * public containers; locked until the "Unlock Safety" upgrade), name tag = rename the village (typed in
+     * public containers; always unlocked), name tag = rename the village (typed in
      * chat), barrier = disband (type "confirm" in chat), arrow = back.
      */
     public static void townSettings(Player p) {
@@ -600,7 +632,6 @@ public final class Menus {
         com.definitivetowns.town.TownRole role = town.role(p.getUniqueId());
         boolean manage = role.canManage();
         boolean leader = role == com.definitivetowns.town.TownRole.MAYOR;
-        boolean unlocked = plugin().townUpgrades().settingsUnlocked(town);
         Gui gui = new Gui(msg().get("gui.settings-menu.title", "town", town.name()));
 
         ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
@@ -622,8 +653,7 @@ public final class Menus {
                 List<String> lore = new ArrayList<>(msg().list("gui.settings-menu.flags." + key + ".lore"));
                 lore.add("");
                 lore.add(msg().get(on ? "gui.settings-menu.state-on" : "gui.settings-menu.state-off"));
-                lore.add(msg().get(!unlocked ? "gui.settings-menu.hint-locked"
-                        : manage ? "gui.settings-menu.hint-toggle" : "gui.settings-menu.hint-no-permission"));
+                lore.add(msg().get(manage ? "gui.settings-menu.hint-toggle" : "gui.settings-menu.hint-no-permission"));
                 Material icon = plugin().compat().material(cfg.getString(base + "flags." + key + ".material"), flag.icon());
                 gui.set(slot, new ItemBuilder(icon).name(msg().get("gui.settings-menu.flags." + key + ".name"))
                                 .lore(lore).glow(on).modelData(cfg.getInt(base + "flags." + key + ".custom-model-data", 0))
@@ -776,59 +806,6 @@ public final class Menus {
     private static AccountActions.Action clickAction(org.bukkit.event.inventory.InventoryClickEvent e) {
         if (!e.isRightClick()) return AccountActions.Action.DEPOSIT;
         return e.isShiftClick() ? AccountActions.Action.CASH : AccountActions.Action.WITHDRAW;
-    }
-
-    // ------------------------------------------------------------------ upgrades
-
-    public static void upgrades(Player p) {
-        if (!guard(p, Feature.UPGRADES)) return;
-        Town town = plugin().towns().townOf(p.getUniqueId());
-        if (town == null) {
-            msg().send(p, "town.not-in-town");
-            p.closeInventory();
-            return;
-        }
-        var ucfg = plugin().configs().upgrades();
-        int rows = Gui.ROWS;
-        Gui gui = new Gui(msg().get("gui.upgrades.title", "town", town.name()));
-
-        // tree connectors (decorative panes that light up once their upgrade is owned)
-        for (Map<?, ?> c : ucfg.getMapList("settings.connectors")) {
-            int slot = c.get("slot") instanceof Number n ? n.intValue() : -1;
-            String req = String.valueOf(c.get("requires"));
-            boolean lit = town.upgradeLevel(req) > 0;
-            gui.set(slot, new ItemBuilder(lit ? Material.LIME_STAINED_GLASS_PANE : Material.BLACK_STAINED_GLASS_PANE).name(" ").build());
-        }
-
-        int auto = 0;
-        for (UpgradeNode node : plugin().upgrades().nodes()) {
-            int slot = node.slot() >= 0 ? node.slot() : auto++;
-            int level = town.upgradeLevel(node.id());
-            boolean maxed = level >= node.maxLevel();
-            boolean unlocked = plugin().upgrades().prerequisitesMet(town, node);
-            List<String> lore = new ArrayList<>(Text.color(node.description()));
-            lore.add("");
-            lore.add(msg().get("gui.upgrades.level", "level", level, "max", node.maxLevel()));
-            if (!maxed) lore.add(msg().get("gui.upgrades.cost", "cost", money(node.cost(level + 1))));
-            for (Map.Entry<String, Double> eff : node.effectsPerLevel().entrySet()) {
-                lore.add(msg().get("gui.upgrades.effect", "effect", eff.getKey(), "value", Text.num(eff.getValue())));
-            }
-            for (Map.Entry<String, Integer> r : node.requires().entrySet()) {
-                UpgradeNode rn = plugin().upgrades().node(r.getKey());
-                boolean ok = town.upgradeLevel(r.getKey()) >= r.getValue();
-                lore.add(msg().get(ok ? "gui.upgrades.requires-met" : "gui.upgrades.requires-missing",
-                        "upgrade", rn == null ? r.getKey() : Text.color(rn.name()), "level", r.getValue()));
-            }
-            lore.add("");
-            lore.add(msg().get(maxed ? "gui.upgrades.status-max" : unlocked ? "gui.upgrades.status-buy" : "gui.upgrades.status-locked"));
-            Material icon = unlocked || maxed ? node.icon() : Material.GRAY_DYE;
-            gui.set(slot, new ItemBuilder(icon).name(node.name()).lore(lore).glow(maxed)
-                            .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
-                    e -> after(p, plugin().upgrades().purchase(p, town, node), () -> upgrades(p)));
-        }
-        gui.set(rows * 9 - 9, GuiItems.back(), e -> town(p));
-        gui.set(rows * 9 - 1, GuiItems.close(), e -> p.closeInventory());
-        gui.fill(GuiItems.filler()).open(p);
     }
 
     // ------------------------------------------------------------------ stats

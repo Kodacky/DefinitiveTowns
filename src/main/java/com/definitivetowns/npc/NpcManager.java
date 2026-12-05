@@ -44,7 +44,7 @@ public final class NpcManager {
             ConfigurationSection s = root.getConfigurationSection(id);
             if (s == null) continue;
             try {
-                npcs.put(id, new NpcData(id, NpcType.valueOf(s.getString("type", "TOWN")), s.getString("name", id),
+                npcs.put(id, new NpcData(id, typeOf(s.getString("type", "TOWN")), s.getString("name", id),
                         s.getString("world"), s.getDouble("x"), s.getDouble("y"), s.getDouble("z"),
                         (float) s.getDouble("yaw"), (float) s.getDouble("pitch"),
                         entityTypeOr(s.getString("entity", "VILLAGER")), s.getString("quest-group", "default")));
@@ -329,13 +329,21 @@ public final class NpcManager {
         return out;
     }
 
+    /** Saved type; NPCs of a removed type (the old UPGRADES tree) become town-menu NPCs. */
+    private static NpcType typeOf(String name) {
+        try {
+            return NpcType.valueOf(name);
+        } catch (IllegalArgumentException e) {
+            return NpcType.TOWN;
+        }
+    }
+
     public void open(Player player, NpcData npc) {
         switch (npc.type()) {
             case TOWN -> Menus.town(player);
             case BANKER -> Menus.treasury(player);
             case MARKET -> Menus.market(player, 0);
             case QUEST -> Menus.quests(player, npc.questGroup());
-            case UPGRADES -> Menus.upgrades(player);
             case STATS -> Menus.stats(player);
             case CLAIM -> Menus.claim(player);
             case TOWN_MANAGER -> plugin.founding().openManager(player, npc);

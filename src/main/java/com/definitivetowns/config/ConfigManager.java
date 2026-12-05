@@ -13,7 +13,7 @@ import java.util.Set;
 
 /**
  * Loads every configuration file. "Settings" files get the bundled jar copy as defaults, so
- * a missing key falls back to the shipped value. "Content" files (items, upgrades, quests) do not,
+ * a missing key falls back to the shipped value. "Content" files (items, quests, tiers, tier-upgrades, town-npcs) do not,
  * so that deleting an entry really removes it.
  */
 public final class ConfigManager {
@@ -22,7 +22,6 @@ public final class ConfigManager {
     public static final String LEVELS = "levels.yml";
     public static final String MOBS = "mobs.yml";
     public static final String ITEMS = "items.yml";
-    public static final String UPGRADES = "upgrades.yml";
     public static final String QUESTS = "quests.yml";
     public static final String MARKET = "market.yml";
     public static final String TIERS = "tiers.yml";
@@ -30,7 +29,7 @@ public final class ConfigManager {
     public static final String TOWN_NPCS = "town-npcs.yml";
 
     private static final Set<String> SETTINGS = Set.of(MAIN, MESSAGES, LEVELS, MOBS, MARKET);
-    private static final String[] ALL = {MAIN, MESSAGES, LEVELS, MOBS, ITEMS, UPGRADES, QUESTS, MARKET, TIERS, TIER_UPGRADES, TOWN_NPCS};
+    private static final String[] ALL = {MAIN, MESSAGES, LEVELS, MOBS, ITEMS, QUESTS, MARKET, TIERS, TIER_UPGRADES, TOWN_NPCS};
 
     private final JavaPlugin plugin;
     private final Map<String, YamlConfiguration> configs = new HashMap<>();
@@ -71,7 +70,6 @@ public final class ConfigManager {
     public YamlConfiguration levels() { return get(LEVELS); }
     public YamlConfiguration mobs() { return get(MOBS); }
     public YamlConfiguration items() { return get(ITEMS); }
-    public YamlConfiguration upgrades() { return get(UPGRADES); }
     public YamlConfiguration quests() { return get(QUESTS); }
     public YamlConfiguration market() { return get(MARKET); }
     public YamlConfiguration tiers() { return get(TIERS); }

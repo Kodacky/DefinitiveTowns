@@ -187,52 +187,6 @@ treasury-menu:
 
 # Settlement upgrades (tier-upgrades.yml): name + description per upgrade id.
 town-upgrades:
-  expand_land:
-    name: "&a&lExpand Your Land"
-    lore:
-      - "&7Push your borders past the old fences"
-      - "&7and stake a claim on the wilds."
-      - ""
-      - "&8» &fYour claim grows to &e5x5 &fchunks"
-  above_the_limits:
-    name: "&6&lAbove the Limits"
-    lore:
-      - "&7Reinforce the vaults and hire trusted"
-      - "&7bankers to guard a greater hoard."
-      - ""
-      - "&8» &fPersonal account: &e$50,000 &7» &a$100,000"
-      - "&8» &fTown treasury: &e$10,000 &7» &a$25,000"
-  unlock_safety:
-    name: "&b&lUnlock Safety"
-    lore:
-      - "&7Raise watchtowers and train a guard"
-      - "&7to keep fire and plunder at bay."
-      - ""
-      - "&8» &fUnlocks the protection settings"
-      - "&8  &7griefing, fire spread, explosions..."
-  big_village:
-    name: "&a&lThat's a Big Village"
-    lore:
-      - "&7Your people prosper and crave room"
-      - "&7to grow. Claim a far greater stretch."
-      - ""
-      - "&8» &fYour claim grows to &e9x9 &fchunks"
-  printing_money:
-    name: "&e&lPrinting Money"
-    lore:
-      - "&7Open a mint in the village square:"
-      - "&7every day it strikes fresh coin."
-      - ""
-      - "&8» &fThe leader earns a daily dividend"
-      - "&8  &fof &e5% &fof the town treasury"
-      - "&8» &7Claimed with &c[COLLECT] &7in chat"
-  final_expansion:
-    name: "&d&lFinal Expansion Pack"
-    lore:
-      - "&7Claim the last lands a village can"
-      - "&7hold before it rises into a town."
-      - ""
-      - "&8» &fYour claim grows to &e11x11 &fchunks"
   hall_of_townsfolk:
     name: "&d&lHall of Townsfolk"
     lore:
@@ -304,8 +258,7 @@ town-upgrades:
   no-money: "%prefix%&cThe coffers fall short! &e%upgrade% &ccosts &6%price% &7(treasury %treasury% + your wallet %wallet%)."
   no-money-treasury: "%prefix%&cThe treasury holds too little gold: &6%price% &cneeded, &6%treasury% &cin the vault."
   wrong-tier: "%prefix%&cThat upgrade belongs to another age of your settlement."
-  settings-locked: "%prefix%&cThe &bUnlock Safety &cupgrade is not purchased yet - your guards can't enforce this law."
-  founding-locked: "%prefix%&cA village must master every upgrade before it can rise into a town."
+  founding-locked: "%prefix%&cYour settlement must master every upgrade of its age before it can rise further."
   npcs-locked: "%prefix%&cNo townsfolk answer your call yet. Buy the &dHall of Townsfolk &cupgrade."
 
 # Town NPCs (town-npcs.yml): name, description and the title of their (later) service menu.
@@ -638,16 +591,6 @@ gui:
       - "&7Right-click: from the town treasury"
     deposit-personal: "&aCash the bill in your hand &7(to you)"
     deposit-town: "&6Cash the bill in your hand &7(to the treasury)"
-  upgrades:
-    title: "&8Improvements of &6%town%"
-    level: "&7Level: &e%level%&7/&e%max%"
-    cost: "&7Next level: &6%cost%"
-    effect: "&9+%value% %effect% &7per level"
-    requires-met: "&a✔ %upgrade% &7lvl %level%"
-    requires-missing: "&c✘ %upgrade% &7lvl %level%"
-    status-max: "&6Mastered"
-    status-buy: "&eClick to commission (paid by the treasury)"
-    status-locked: "&cNot yet earned"
   stats:
     title: "&8Your Powers"
     info-name: "&eLevel %level%"
@@ -909,9 +852,8 @@ gui:
       - ""
       - "&eClick to send invitations"
     upgrades-name: "&aVillage Upgrades"
-    upgrades-lore:
+    upgrades-hint:
       - "&7Current rank: %tier%"
-      - "&7Upgrades owned: &f%owned%/%total%"
       - ""
       - "&eClick to strengthen your village"
     treasury-name: "&6Town Treasury"
@@ -986,14 +928,34 @@ gui:
     action-deposit: "deposit"
     action-withdraw: "withdraw"
     action-cash: "withdraw as a bill"
-  upgrades-menu:
+  village-upgrades-menu:
     title: "&8Village Upgrades"
     sign-name: "&6&lVillage Upgrades"
     sign-lore:
       - "&7Great settlements aren't built in a day."
-      - "&7Spend your hard-earned resources to"
-      - "&7strengthen your village and unlock"
-      - "&7better advantages."
+      - "&7Choose the path your village shall grow"
+      - "&7along: loyal townsfolk, wider lands or"
+      - "&7richer harvests."
+    npcs-name: "&d&lTownsfolk"
+    npcs-lore:
+      - "&7Train and equip the folk who serve"
+      - "&7your village."
+      - ""
+      - "&eClick to view the townsfolk upgrades"
+    claim-size-name: "&a&lClaim Size"
+    claim-size-lore:
+      - "&7Push your borders past the old fences"
+      - "&7and stake a claim on the wilds."
+      - ""
+      - "&eClick to view the land upgrades"
+    crop-growth-name: "&e&lCrop Growth Speed"
+    crop-growth-lore:
+      - "&7Bless the fields so your harvests"
+      - "&7ripen ever faster."
+      - ""
+      - "&eClick to view the harvest upgrades"
+    coming-soon: "%prefix%&7The scribes are still drafting the plans for %upgrade%&7. Return another day."
+  upgrades-menu:
     price: "&7Price: &6%price%"
     status-owned: "&a✔ Yours"
     status-buy: "&eClick to commission this upgrade"
@@ -1012,7 +974,6 @@ gui:
     state-on: "&aIn force"
     state-off: "&cNot in force"
     hint-toggle: "&eClick to change this law"
-    hint-locked: "&cRequires the &bUnlock Safety &cupgrade"
     hint-no-permission: "&7Only the leader and assistants may change laws"
     flags:
       pvp:

@@ -157,8 +157,7 @@ public final class MarketService {
     // ------------------------------------------------------------------ chests
 
     public int chestLimit(UUID player) {
-        Town town = plugin.towns().townOf(player);
-        return cfg().getInt("base-chest-limit", 3) + (int) plugin.upgrades().effect(town, "market-chest-limit");
+        return cfg().getInt("base-chest-limit", 3);
     }
 
     public List<MarketChest> chestsOf(UUID owner) {
@@ -365,8 +364,7 @@ public final class MarketService {
     }
 
     public double taxPercent(UUID seller) {
-        Town town = plugin.towns().townOf(seller);
-        return Math.max(0, cfg().getDouble("tax-percent", 5) - plugin.upgrades().effect(town, "market-tax-reduction"));
+        return Math.max(0, cfg().getDouble("tax-percent", 5));
     }
 
     // ------------------------------------------------------------------ buying

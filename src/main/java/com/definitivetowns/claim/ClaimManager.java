@@ -128,11 +128,9 @@ public final class ClaimManager {
         return out;
     }
 
-    /** Personal claim limit: base value plus the town's "personal-claim-limit" upgrade effect. */
+    /** Personal claim limit (config.yml claims.base-personal-claims). */
     public int limit(UUID player) {
-        int base = plugin.configs().main().getInt("claims.base-personal-claims", 4);
-        Town town = plugin.towns().townOf(player);
-        return base + (town == null ? 0 : (int) plugin.upgrades().effect(town, "personal-claim-limit"));
+        return plugin.configs().main().getInt("claims.base-personal-claims", 4);
     }
 
     // ------------------------------------------------------------------ actions
@@ -257,7 +255,6 @@ public final class ClaimManager {
     public Result setTownFlag(Player player, Town town, ClaimFlag flag, boolean value) {
         TownRole role = town.role(player.getUniqueId());
         if (!bypass(player) && (role == null || !role.canManage())) return Result.fail("town.no-permission");
-        if (!plugin.townUpgrades().settingsUnlocked(town)) return Result.fail("town-upgrades.settings-locked");
         if (plugin.configs().main().getStringList("claims.locked-flags").contains(flag.configKey())) {
             return Result.fail("claim.flag-locked", "flag", flag.configKey());
         }

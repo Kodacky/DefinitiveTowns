@@ -122,20 +122,4 @@ public final class TreasuryService {
         }
         if (useBank()) plugin.economy().deleteBank(bankName(town));
     }
-
-    /** Pays the "treasury-interest" upgrade effect (percent of balance) every interval. */
-    public BukkitTask startInterestTask() {
-        long minutes = plugin.configs().main().getLong("treasury.interest.interval-minutes", 60);
-        if (minutes <= 0) return null;
-        long ticks = minutes * 60L * 20L;
-        return Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            double cap = plugin.configs().main().getDouble("treasury.interest.max-per-interval", 1000);
-            for (Town town : plugin.towns().all()) {
-                double rate = plugin.upgrades().effect(town, "treasury-interest");
-                if (rate <= 0) continue;
-                double gain = Math.min(cap, balance(town) * rate / 100.0);
-                if (gain > 0) addCapped(town, gain);
-            }
-        }, ticks, ticks);
-    }
 }

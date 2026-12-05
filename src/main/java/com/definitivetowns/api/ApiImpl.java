@@ -33,7 +33,7 @@ public final class ApiImpl implements DefinitiveTownsApi {
     @Override public int townTier(Town town) { return town.tier(); }
     @Override public double treasuryLimit(Town town) { return plugin.treasury().limit(town); }
     @Override public double bankBalance(OfflinePlayer player) { return plugin.bank().balance(player); }
-    @Override public double upgradeEffect(Town town, String effectKey) { return plugin.upgrades().effect(town, effectKey); }
+    @Override public double upgradeEffect(Town town, String effectKey) { return plugin.townUpgrades().effect(town, effectKey, 0); }
 
     @Override public int level(OfflinePlayer player) { return plugin.profiles().get(player.getUniqueId()).level(); }
     @Override public void addXp(Player player, double amount) { plugin.levels().addXp(player, amount); }

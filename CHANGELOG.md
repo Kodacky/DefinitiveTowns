@@ -2,6 +2,23 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.10.0 — new Village menus, upgrade rework begins
+- Village Management Menu redesigned (`config.yml village-main-menu`): lectern = information + settings,
+  player head = members, smithing template = tier up (Town Founding), hopper minecart = Village Upgrades.
+  The treasury button is no longer in the village menu (`/dt bank` still opens it).
+- Village Upgrades menu is now a single chest (`village-upgrades-menu`): piglin head = Townsfolk, grass block
+  = Claim Size, wheat = Crop Growth Speed. Their own menus come later.
+- Removed the six old Village upgrades (Expand Land, Above the Limits, Unlock Safety, Big Village, Printing
+  Money, Final Expansion). Printing Money (the leader's daily treasury dividend) is gone; Personal Investment
+  (Town) still pays. A Village no longer needs upgrades before Town Founding.
+- Protection laws in the settings menu are always unlocked.
+- A Village holds only its leader (`tiers.yml` tier 1 `member-slots: 0`).
+- Removed the old upgrade tree: `upgrades.yml`, `/dt upgrades`, the UPGRADES NPC type (saved ones become
+  town-menu NPCs) and its effects (treasury interest, extra market chests, market tax reduction, extra
+  personal claims).
+- Town (tier 2) menus and upgrades are unchanged.
+- Servers: delete `tiers.yml` and `tier-upgrades.yml` to get the new versions.
+
 ## 0.9.0 — Town NPCs
 - NPC's GUI (piglin head in the Town Management Menu, needs "Hall of Townsfolk"): seven townsfolk
   (`town-npcs.yml`) - Mordecai the Banker, Steve the Real Estate Manager, Jerry the Miner, John the

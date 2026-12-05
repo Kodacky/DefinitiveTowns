@@ -10,8 +10,6 @@ public enum NpcType {
     MARKET,
     /** Quest giver (uses the NPC's quest group). */
     QUEST,
-    /** Town upgrade tree. */
-    UPGRADES,
     /** Player stats / level points. */
     STATS,
     /** Claim management for the chunk the player stands in. */
