@@ -35,7 +35,8 @@ npcs:
     health: [100000, 125000, 150000, 250000, 500000]
     max-tier: {1: 5}
     upgrade-prices: [10000, 25000, 50000, 100000]
-    upgrade-icons: [COPPER_BLOCK, IRON_BLOCK, GOLD_BLOCK, DIAMOND_BLOCK, NETHERITE_BLOCK]
+    # one icon = the same at every tier
+    upgrade-icons: [GOLD_BLOCK]
   real_estate:
     icon: OAK_FENCE
     slot: 20

@@ -2,6 +2,10 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.12.1 — bugfix
+- The Banker's item in the NPC upgrade menu is always a gold block (no tier materials).
+  Servers: delete `town-npcs.yml` (or set the banker's `upgrade-icons: [GOLD_BLOCK]`).
+
 ## 0.12.0 — NPC upgrade menu
 - NPC upgrade menu (single chest, `config.yml npc-upgrade-menu`): opened from the Banker's smithing template
   or by clicking a placed NPC in the Village NPC menu. Top: the NPC's tool, whose material follows its tier
