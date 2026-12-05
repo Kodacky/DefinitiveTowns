@@ -471,6 +471,50 @@ public final class Menus {
     }
 
     /**
+     * Classes menu (design 2026-12-05; right-click a Miner, Lumberjack or another class NPC), layout in config.yml
+     * {@code class-menu}: the NPC's tool on top (material follows its tier, enchanted at the last one) with its
+     * tier and HP, anvil = tool upgrades of the class (later), smithing template = the NPC upgrade menu, book =
+     * quests (later), ender pearl = managers take the NPC back as its egg.
+     */
+    public static void classNpc(Player p, com.definitivetowns.npc.NpcData npc) {
+        var tn = plugin().townNpcs();
+        Town town = tn.townOfNpc(npc);
+        var d = tn.defOfNpc(npc);
+        if (town == null || d == null) return;
+        String base = "class-menu.";
+        String mt = "gui.class-menu.";
+        var cfg = plugin().configs().main();
+        int tier = tn.tier(town, d);
+        int max = tn.maxTier(town, d);
+        String health = tn.health(town, d) > 0 ? Text.num(tn.health(town, d)) : msg().get("gui.npc-upgrade-menu.health-unknown");
+        Gui gui = new Gui(msg().get(mt + "title", "npc", tn.name(d), "town", town.name()));
+        ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "corner.slots")) gui.set(slot, corner);
+        ItemStack accent = accentPane(base, town);
+        for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
+
+        gui.set(cfgSlot(base + "tool", 4), new ItemBuilder(tn.tierIcon(d, tier)).name(tn.name(d))
+                .lore(msg().list(mt + "tool-lore", "npc", tn.name(d), "tier", tier, "max", max, "health", health, "max_health", health))
+                .glow(tier >= tn.tierCount(d)).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build());
+        gui.set(cfgSlot(base + "tools", 20), cfgIcon(base + "tools", Material.ANVIL)
+                        .name(msg().get(mt + "tools-name")).lore(msg().list(mt + "tools-lore", "npc", tn.name(d))).build(),
+                e -> msg().send(p, "gui.village-upgrades-menu.coming-soon", "upgrade", msg().get(mt + "tools-name")));
+        gui.set(cfgSlot(base + "upgrades", 24), cfgIcon(base + "upgrades", Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE)
+                        .name(msg().get(mt + "upgrades-name")).lore(msg().list(mt + "upgrades-lore", "tier", tier, "max", max)).build(),
+                e -> npcUpgrades(p, town, d));
+        gui.set(cfgSlot(base + "quests", 31), cfgIcon(base + "quests", Material.BOOK)
+                        .name(msg().get(mt + "quests-name")).lore(msg().list(mt + "quests-lore", "npc", tn.name(d))).build(),
+                e -> msg().send(p, "gui.village-upgrades-menu.coming-soon", "upgrade", msg().get(mt + "quests-name")));
+        gui.set(cfgSlot(base + "move", 49), cfgIcon(base + "move", Material.ENDER_PEARL)
+                        .name(msg().get(mt + "move-name", "npc", tn.name(d))).lore(msg().list(mt + "move-lore")).build(),
+                e -> {
+                    p.closeInventory();
+                    tn.pickUp(p, town, d).send(p);
+                });
+        gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
+    }
+
+    /**
      * Banker menu (design 2026-12-05; right-click the Banker NPC), layout in config.yml {@code banker-menu}:
      * sign = the banker's tier and HP, gold block = the treasury, smithing template = banker upgrades,
      * book = quests (later), ender pearl = take the banker back as its egg (managers; others can't move it).

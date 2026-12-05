@@ -2,6 +2,12 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.14.0 — Classes menu
+- Classes menu (right-click a Miner, Lumberjack or another class NPC; `config.yml class-menu`): the NPC's tool on
+  top (material follows its tier, enchanted at the last one) with tier and health, anvil = tool upgrades of the
+  class (menu comes later), smithing template = the NPC upgrade menu (the same one the Village NPC menu opens),
+  book = quests (later), ender pearl = the leader and assistants take the NPC back as its egg.
+
 ## 0.13.1 — bugfix
 - Crop Growth and Claim Size menus use the NPC upgrade menu layout: the wheat / grass block icon on top buys the
   first step, the smithing template shows step x/5 and the current bonus, the four panes are steps 2-5 (red until

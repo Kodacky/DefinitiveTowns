@@ -383,6 +383,25 @@ npc-upgrade-menu:
   crop-growth: {material: WHEAT, custom-model-data: 0}
   claim-size: {material: GRASS_BLOCK, custom-model-data: 0}
 
+# Classes menu (right-click a Miner, Lumberjack or another class NPC). Double chest: slots 0-53.
+class-menu:
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
+  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 11, 12, 14, 15, 17, 28, 29, 33, 34, 36, 39, 41, 44, 46, 47, 51, 52]}
+  # Towns (tier 2) use orange accents in the same slots
+  accent-tier-2: {material: ORANGE_STAINED_GLASS_PANE, custom-model-data: 0}
+  # every other empty slot
+  filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
+  # the NPC's tool (town-npcs.yml upgrade-icons per tier) with its tier and health
+  tool: {slot: 4}
+  # tool upgrades of the class (menu comes later)
+  tools: {slot: 20, material: ANVIL, custom-model-data: 0}
+  # the NPC upgrade menu
+  upgrades: {slot: 24, material: NETHERITE_UPGRADE_SMITHING_TEMPLATE, custom-model-data: 0}
+  # quests (menu comes later)
+  quests: {slot: 31, material: BOOK, custom-model-data: 0}
+  # managers take the NPC back as its egg; others can't move it
+  move: {slot: 49, material: ENDER_PEARL, custom-model-data: 0}
+
 # Banker menu (right-click the Banker NPC). Double chest: slots 0-53.
 banker-menu:
   corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}

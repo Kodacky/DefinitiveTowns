@@ -1044,6 +1044,36 @@ gui:
     status-locked: "&7Train the tier before first"
     status-capped: "&cYour settlement must grow before this tier"
     status-no-permission: "&7Only the leader and assistants may train townsfolk"
+  class-menu:
+    title: "&8%npc%"
+    tool-lore:
+      - "&7Tier: &e%tier%&7/&e%max%"
+      - "&7Health: &c%health%&7/&c%max_health% ❤"
+    tools-name: "&6&lForge of the Trade"
+    tools-lore:
+      - "&7Have %npc% &7temper and improve"
+      - "&7the tools of their craft."
+      - ""
+      - "&eClick to upgrade your tools"
+    upgrades-name: "&b&lTraining"
+    upgrades-lore:
+      - "&7Raise this townsfolk's rank and strength."
+      - "&7Tier: &e%tier%&7/&e%max%"
+      - ""
+      - "&eClick to view the upgrades"
+    quests-name: "&a&lTasks"
+    quests-lore:
+      - "&7Errands and contracts from"
+      - "%npc%&7."
+      - ""
+      - "&eClick to view the tasks"
+    move-name: "&d&lRelocate %npc%"
+    move-lore:
+      - "&7They pack up and hand you their egg."
+      - "&7Place it anywhere on your settlement's land."
+      - ""
+      - "&eClick to take their egg"
+      - "&8Leader and assistants only"
   banker-menu:
     title: "&8%npc%"
     sign-name: "%npc%"

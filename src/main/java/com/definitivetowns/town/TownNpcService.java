@@ -3,7 +3,6 @@ package com.definitivetowns.town;
 import com.definitivetowns.DefinitiveTowns;
 import com.definitivetowns.Feature;
 import com.definitivetowns.claim.Claim;
-import com.definitivetowns.gui.Gui;
 import com.definitivetowns.npc.NpcData;
 import com.definitivetowns.npc.NpcType;
 import com.definitivetowns.util.Result;
@@ -326,11 +325,8 @@ public final class TownNpcService {
             plugin.messages().send(p, "plot.npc-needs-land", "days", plugin.plots().daysLeft(p.getUniqueId(), town));
             return;
         }
-        if (d.id().equals("banker")) {
-            com.definitivetowns.gui.Menus.banker(p, npc);
-            return;
-        }
-        new Gui(plugin.messages().get("town-npcs." + d.id() + ".title", "town", town.name())).open(p);
+        if (d.id().equals("banker")) com.definitivetowns.gui.Menus.banker(p, npc);
+        else com.definitivetowns.gui.Menus.classNpc(p, npc); // Miner, Lumberjack and the other classes
     }
 
     /** Town and definition of a hired NPC (null when it is not a town NPC). */
