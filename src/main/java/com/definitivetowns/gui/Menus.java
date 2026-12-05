@@ -330,8 +330,12 @@ public final class Menus {
         // top: the path's icon with its progress (enchanted at the last step)
         String iconPath = base + path.key();
         Material iconFallback = path == com.definitivetowns.town.VillageUpgradeService.Path.CLAIM_SIZE ? Material.GRASS_BLOCK : Material.WHEAT;
-        gui.set(cfgSlot(base + "tool", 4), cfgIcon(iconPath, iconFallback).name(vu.pathName(path))
-                .lore(msg().list(pt + "icon-lore", "current", current, "level", level, "max", max))
+        List<String> iconLore = new ArrayList<>(msg().list("village-upgrades." + path.key() + ".lore"));
+        iconLore.add("");
+        iconLore.addAll(msg().list(pt + "icon-lore", "current", current, "level", level, "max", max));
+        iconLore.add(level >= max ? msg().get(pt + "mastered")
+                : msg().get(pt + "next", "upgrade", vu.stepName(path, steps.get(level)), "price", money(steps.get(level).price())));
+        gui.set(cfgSlot(base + "tool", 4), cfgIcon(iconPath, iconFallback).name(vu.pathName(path)).lore(iconLore)
                 .glow(max > 0 && level >= max).build());
 
         // middle: one pane per step (1 to 5), red until bought, then green
@@ -428,8 +432,16 @@ public final class Menus {
         for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
 
         String health = tn.health(town, d) > 0 ? Text.num(tn.health(town, d)) : msg().get(mt + "health-unknown");
+        List<String> toolLore = new ArrayList<>(msg().list("town-npcs." + d.id() + ".upgrade-lore"));
+        if (!toolLore.isEmpty()) toolLore.add("");
+        toolLore.addAll(msg().list(mt + "tool-lore", "tier", tier, "max", max, "health", health, "max_health", health));
+        if (tier >= tn.tierCount(d)) toolLore.add(msg().get(mt + "mastered"));
+        else {
+            toolLore.add(msg().get(mt + "next", "tier", tier + 1, "price", money(Math.max(0, tn.upgradePrice(d, tier + 1)))));
+            for (String line : msg().list("town-npcs." + d.id() + ".tier-" + (tier + 1))) toolLore.add("  " + line);
+        }
         gui.set(cfgSlot(base + "tool", 4), new ItemBuilder(tn.tierIcon(d, tier)).name(tn.name(d))
-                .lore(msg().list(mt + "tool-lore", "tier", tier, "max", max)).glow(tier >= tn.tierCount(d))
+                .lore(toolLore).glow(tn.tierCount(d) > 1 && tier >= tn.tierCount(d))
                 .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build());
         gui.set(cfgSlot(base + "info", 11), cfgIcon(base + "info", Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE)
                 .name(msg().get(mt + "info-name", "npc", tn.name(d)))

@@ -275,9 +275,19 @@ village-upgrades:
   crop-growth:
     name: "&e&lCrop Growth"
     step: "&eGrow time -%value%%"
+    lore:
+      - "&7Bless the fields of your village and"
+      - "&7the harvest ripens ever sooner."
+      - "&8» &fCrops on your village's land need"
+      - "&8  &fless time to grow fully"
   claim-size:
     name: "&a&lClaim Size"
     step: "&aLand %size%x%size%"
+    lore:
+      - "&7Push your borders past the old fences"
+      - "&7and stake a claim on the wilds."
+      - "&8» &fYour village's land grows around"
+      - "&8  &fthe Town Manager"
   bought: "%prefix%&aThe deed is done! &e%upgrade% &ais yours for &6%price%&a."
   bought-broadcast: "%prefix%&e%player% &7has strengthened the village: %upgrade%&7!"
   max: "%prefix%&7%upgrade% &7is already fully mastered."
@@ -307,6 +317,10 @@ town-npcs:
   banker:
     name: "&a&lMordecai &7the Banker"
     title: "&8Mordecai the Banker"
+    upgrade-lore:
+      - "&7Train the banker to guard a greater"
+      - "&7hoard for your settlement."
+      - "&8» &fRaises the town treasury limit"
     tier-2: ["&7Town treasury limit: &a$15,000"]
     tier-3: ["&7Town treasury limit: &a$20,000"]
     tier-4: ["&7Town treasury limit: &a$30,000"]
@@ -323,6 +337,11 @@ town-npcs:
   miner:
     name: "&8&lJerry &7the Miner"
     title: "&8Jerry the Miner"
+    upgrade-lore:
+      - "&7Train the miner in deeper veins and"
+      - "&7sharper bargains."
+      - "&8» &fBetter prices when selling ore"
+      - "&8  &fand stone to the miner"
     tier-2: ["&7Sell price: &a+5%"]
     tier-3: ["&7Sell price: &a+10%"]
     tier-4: ["&7Sell price: &a+15%"]
@@ -333,6 +352,11 @@ town-npcs:
   lumberjack:
     name: "&2&lJohn &7the Lumberjack"
     title: "&8John the Lumberjack"
+    upgrade-lore:
+      - "&7Train the lumberjack to fell the"
+      - "&7finest timber."
+      - "&8» &fBetter prices when selling wood"
+      - "&8  &fto the lumberjack"
     tier-2: ["&7Sell price: &a+5%"]
     tier-3: ["&7Sell price: &a+10%"]
     tier-4: ["&7Sell price: &a+15%"]
@@ -1040,6 +1064,8 @@ gui:
     icon-lore:
       - "&7Now: %current%"
       - "&7Step: &e%level%&7/&e%max%"
+    next: "&7Next: %upgrade% &8(%price%)"
+    mastered: "&6✦ Fully mastered"
     none: "&7nothing yet"
     step-name: "&eStep %step%"
     step-lore: "%upgrade%"
@@ -1049,6 +1075,8 @@ gui:
     title: "&8Training of %npc%"
     tool-lore:
       - "&7Tier: &e%tier%&7/&e%max%"
+    next: "&7Next: &eTier %tier% &8(%price%)"
+    mastered: "&6✦ Fully trained"
     info-name: "&b&l%npc%"
     info-lore:
       - "&7Tier: &e%tier%&7/&e%max%"

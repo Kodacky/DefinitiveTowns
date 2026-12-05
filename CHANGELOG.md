@@ -2,6 +2,11 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.15.5 — bugfix
+- Upgrade menus: the top icon always explains the menu in the RPG style - what the upgrade does (Crop Growth,
+  Claim Size, Banker, Miner, Lumberjack), the current step / tier, and the next step / tier with its price and
+  what it gives, or "Fully mastered / trained" at the end.
+
 ## 0.15.4 — bugfix
 - Crop Growth / Claim Size menus: the smithing template is gone and all five steps are panes in the middle
   (`npc-upgrade-menu.path-bar`, slots 11-15), red until bought, then green; click the next one to buy. The icon on
