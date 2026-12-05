@@ -2,6 +2,9 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.10.1 — bugfix
+- Residents menu: head slots without a player stay empty instead of showing black panes.
+
 ## 0.10.0 — new Village menus, upgrade rework begins
 - Village Management Menu redesigned (`config.yml village-main-menu`): lectern = information + settings,
   player head = members, smithing template = tier up (Town Founding), hopper minecart = Village Upgrades.

@@ -592,7 +592,13 @@ public final class Menus {
         if (gui.getInventory().getItem(cfgSlot(base + "next", 35)) == null) {
             gui.set(cfgSlot(base + "next", 35), cfgIcon(base + "next", Material.SPECTRAL_ARROW).name(msg().get("gui.members-menu.page", "page", current + 1, "pages", pages)).build());
         }
-        gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
+        ItemStack filler = cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build();
+        gui.fill(filler);
+        // head slots nobody fills stay empty (no panes)
+        for (int slot : slots) {
+            if (slot >= 0 && slot < gui.size() && filler.isSimilar(gui.getInventory().getItem(slot))) gui.getInventory().setItem(slot, null);
+        }
+        gui.open(p);
     }
 
     /** Level, powers, purse and village of any player (online or offline). */
