@@ -18,6 +18,9 @@
 #    health             HP per NPC tier (tier 1 first). NPCs start at tier 1; their upgrades raise it (later).
 #                       NPCs can't be hurt yet: the HP is kept for the war system.
 #    max-tier           highest NPC tier per settlement tier, e.g. {1: 5} = a Village's NPC reaches tier 5
+#    upgrade-prices     price of each upgrade: tier 2, tier 3, ... (NPC upgrade menu; paid from the treasury,
+#                       then the buyer's personal account, then their wallet). Bonuses per tier come later.
+#    upgrade-icons      the NPC's tool in its upgrade menu per tier (tier 1 first)
 #  Villages buy townsfolk in the Village NPC menu (config.yml village-npc-menu: icon, slot and price there).
 # ============================================================================
 npcs:
@@ -31,6 +34,8 @@ npcs:
     services: []
     health: [100000, 125000, 150000, 250000, 500000]
     max-tier: {1: 5}
+    upgrade-prices: [10000, 25000, 50000, 100000]
+    upgrade-icons: [COPPER_BLOCK, IRON_BLOCK, GOLD_BLOCK, DIAMOND_BLOCK, NETHERITE_BLOCK]
   real_estate:
     icon: OAK_FENCE
     slot: 20
@@ -47,6 +52,9 @@ npcs:
     entity: "easy_npc:humanoid"
     variant: KAI
     services: []
+    max-tier: {1: 5}
+    upgrade-prices: [10000, 25000, 50000, 100000]
+    upgrade-icons: [WOODEN_PICKAXE, STONE_PICKAXE, IRON_PICKAXE, DIAMOND_PICKAXE, NETHERITE_PICKAXE]
   lumberjack:
     icon: NETHERITE_AXE
     slot: 22
@@ -55,6 +63,9 @@ npcs:
     entity: "easy_npc:humanoid"
     variant: FARMER_01
     services: []
+    max-tier: {1: 5}
+    upgrade-prices: [10000, 25000, 50000, 100000]
+    upgrade-icons: [WOODEN_AXE, STONE_AXE, IRON_AXE, DIAMOND_AXE, NETHERITE_AXE]
   wizard:
     icon: BREEZE_ROD
     slot: 23

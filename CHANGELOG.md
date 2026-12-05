@@ -2,6 +2,16 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.12.0 — NPC upgrade menu
+- NPC upgrade menu (single chest, `config.yml npc-upgrade-menu`): opened from the Banker's smithing template
+  or by clicking a placed NPC in the Village NPC menu. Top: the NPC's tool, whose material follows its tier
+  (wood, stone, iron, diamond, netherite; banker: copper, iron, gold, diamond, netherite block). Smithing
+  template: tier x/y and health. Four panes = tiers 2-5: red until bought, then green; clicking the next red
+  pane buys it (managers only, paid treasury first, then personal account, then wallet; cheat mode is free).
+- `town-npcs.yml`: `upgrade-prices` (default $10k, $25k, $50k, $100k) and `upgrade-icons` for the Banker,
+  Miner and Lumberjack; Miner and Lumberjack reach tier 5 in a Village too. Tier bonuses come later.
+- Servers: delete `town-npcs.yml` to get the upgrade prices and icons.
+
 ## 0.11.1 — bugfix
 - Banker menu ender pearl: the leader and assistants take the banker back as its egg (it keeps its tier) to place
   it elsewhere on their land; other players are told they can't move it.

@@ -361,6 +361,24 @@ village-npc-menu:
   # the egg handed to the buyer
   egg: {material: VILLAGER_SPAWN_EGG, custom-model-data: 0, glow: true}
 
+# NPC upgrade menu (smithing template in an NPC's menu, or a placed NPC in the Village NPC menu). Single chest.
+# tool: the NPC's tool, its material follows the NPC's tier (town-npcs.yml upgrade-icons).
+# info: tier x/y and HP. bar: one pane per upgrade (tier 2, 3, ...) - red until bought, then green;
+# clicking the next red pane buys it (prices: town-npcs.yml upgrade-prices).
+npc-upgrade-menu:
+  rows: 3
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 18, 26]}
+  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 17, 19, 25]}
+  # Towns (tier 2) use orange accents in the same slots
+  accent-tier-2: {material: ORANGE_STAINED_GLASS_PANE, custom-model-data: 0}
+  # every other empty slot
+  filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
+  tool: {slot: 4}
+  info: {slot: 11, material: NETHERITE_UPGRADE_SMITHING_TEMPLATE, custom-model-data: 0}
+  bar: [12, 13, 14, 15]
+  bar-open: {material: RED_STAINED_GLASS_PANE, custom-model-data: 0}
+  bar-owned: {material: GREEN_STAINED_GLASS_PANE, custom-model-data: 0}
+
 # Banker menu (right-click the Banker NPC). Double chest: slots 0-53.
 banker-menu:
   corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
@@ -372,7 +390,7 @@ banker-menu:
   sign: {slot: 4, material: OAK_HANGING_SIGN, custom-model-data: 0}
   # the treasury (personal account + town treasury)
   bank: {slot: 20, material: GOLD_BLOCK, custom-model-data: 0}
-  # banker upgrades (menu comes later)
+  # banker upgrades (NPC upgrade menu)
   upgrades: {slot: 24, material: NETHERITE_UPGRADE_SMITHING_TEMPLATE, custom-model-data: 0}
   # quests (menu comes later)
   quests: {slot: 31, material: BOOK, custom-model-data: 0}

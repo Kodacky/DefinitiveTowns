@@ -340,14 +340,67 @@ public final class Menus {
             }
             gui.set(slotNum.intValue(), new ItemBuilder(icon).name(tn.name(d)).lore(lore).glow(bought)
                             .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
-                    placed ? null : e -> after(p, tn.buy(p, town, d, price), () -> villageNpcMenu(p)));
+                    placed ? e -> npcUpgrades(p, town, d) : e -> after(p, tn.buy(p, town, d, price), () -> villageNpcMenu(p)));
+        }
+        gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
+    }
+
+    /**
+     * NPC upgrade menu (design 2026-12-05; smithing template in an NPC's menu, or a placed NPC in the Village NPC
+     * menu). A single chest, layout in config.yml {@code npc-upgrade-menu}: the NPC's tool on top, its material
+     * following the NPC's tier (town-npcs.yml upgrade-icons: wood, stone, iron, diamond, netherite), the smithing
+     * template with tier x/y and HP, and one pane per upgrade (tier 2, 3...): red until bought, then green.
+     * Clicking the next red pane buys that tier.
+     */
+    public static void npcUpgrades(Player p, Town town, com.definitivetowns.town.TownNpcService.Def d) {
+        if (!guard(p, Feature.NPCS)) return;
+        var tn = plugin().townNpcs();
+        String base = "npc-upgrade-menu.";
+        String mt = "gui.npc-upgrade-menu.";
+        var cfg = plugin().configs().main();
+        int tier = tn.tier(town, d);
+        int max = tn.maxTier(town, d);
+        boolean manage = town.role(p.getUniqueId()).canManage() || plugin().cheat(p);
+        Gui gui = new Gui(Math.max(1, cfg.getInt(base + "rows", 3)), msg().get(mt + "title", "npc", tn.name(d)));
+        ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "corner.slots")) gui.set(slot, corner);
+        ItemStack accent = accentPane(base, town);
+        for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
+
+        String health = tn.health(town, d) > 0 ? Text.num(tn.health(town, d)) : msg().get(mt + "health-unknown");
+        gui.set(cfgSlot(base + "tool", 4), new ItemBuilder(tn.tierIcon(d, tier)).name(tn.name(d))
+                .lore(msg().list(mt + "tool-lore", "tier", tier, "max", max))
+                .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build());
+        gui.set(cfgSlot(base + "info", 11), cfgIcon(base + "info", Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE)
+                .name(msg().get(mt + "info-name", "npc", tn.name(d)))
+                .lore(msg().list(mt + "info-lore", "tier", tier, "max", max, "health", health, "max_health", health)).build());
+
+        List<Integer> bar = cfg.getIntegerList(base + "bar");
+        for (int i = 0; i < bar.size(); i++) {
+            int toTier = i + 2;
+            if (toTier > tn.tierCount(d)) break;
+            boolean owned = tier >= toTier;
+            double price = Math.max(0, tn.upgradePrice(d, toTier));
+            List<String> lore = new ArrayList<>(msg().list(mt + "tier-lore", "tier", toTier));
+            lore.add("");
+            if (owned) lore.add(msg().get(mt + "status-owned"));
+            else {
+                lore.add(msg().get(mt + "price", "price", money(price)));
+                lore.add(msg().get(toTier > max ? mt + "status-capped"
+                        : toTier != tier + 1 ? mt + "status-locked"
+                        : manage ? mt + "status-buy" : mt + "status-no-permission"));
+            }
+            gui.set(bar.get(i), cfgIcon(base + (owned ? "bar-owned" : "bar-open"),
+                            owned ? Material.GREEN_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE)
+                            .name(msg().get(mt + "tier-name", "tier", toTier)).lore(lore).build(),
+                    owned || toTier != tier + 1 ? null : e -> after(p, tn.upgradeTier(p, town, d), () -> npcUpgrades(p, town, d)));
         }
         gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }
 
     /**
      * Banker menu (design 2026-12-05; right-click the Banker NPC), layout in config.yml {@code banker-menu}:
-     * sign = the banker's tier and HP, gold block = the treasury, smithing template = banker upgrades (later),
+     * sign = the banker's tier and HP, gold block = the treasury, smithing template = banker upgrades,
      * book = quests (later), ender pearl = take the banker back as its egg (managers; others can't move it).
      */
     public static void banker(Player p, com.definitivetowns.npc.NpcData npc) {
@@ -372,7 +425,7 @@ public final class Menus {
         gui.set(cfgSlot(base + "upgrades", 24), cfgIcon(base + "upgrades", Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE)
                         .name(msg().get(mt + "upgrades-name")).lore(msg().list(mt + "upgrades-lore", "tier", tn.tier(town, d),
                                 "max", tn.maxTier(town, d))).build(),
-                e -> msg().send(p, "gui.village-upgrades-menu.coming-soon", "upgrade", msg().get(mt + "upgrades-name")));
+                e -> npcUpgrades(p, town, d));
         gui.set(cfgSlot(base + "quests", 31), cfgIcon(base + "quests", Material.BOOK)
                         .name(msg().get(mt + "quests-name")).lore(msg().list(mt + "quests-lore")).build(),
                 e -> msg().send(p, "gui.village-upgrades-menu.coming-soon", "upgrade", msg().get(mt + "quests-name")));

@@ -43,7 +43,8 @@ import java.util.Map;
 public final class TownNpcService {
     public record Def(String id, Material icon, int slot, int statusSlot, double price, String entity,
                       String variant, String skinType, String skinValue, List<String> services,
-                      List<Double> health, Map<Integer, Integer> maxTier) {
+                      List<Double> health, Map<Integer, Integer> maxTier, List<Double> upgradePrices,
+                      List<String> upgradeIcons) {
     }
 
     private final DefinitiveTowns plugin;
@@ -74,7 +75,8 @@ public final class TownNpcService {
             defs.put(id, new Def(id, plugin.compat().material(s.getString("icon"), Material.EMERALD), s.getInt("slot", -1),
                     s.getInt("status-slot", -1), s.getDouble("price", 50000), s.getString("entity", "easy_npc:humanoid"),
                     s.getString("variant", ""), s.getString("skin.type", ""), s.getString("skin.value", ""),
-                    s.getStringList("services"), s.getDoubleList("health"), maxTier));
+                    s.getStringList("services"), s.getDoubleList("health"), maxTier,
+                    s.getDoubleList("upgrade-prices"), s.getStringList("upgrade-icons")));
         }
         plugin.getLogger().info("Loaded " + defs.size() + " town NPCs.");
     }
@@ -146,8 +148,50 @@ public final class TownNpcService {
 
     /** Highest NPC tier the settlement's tier allows (town-npcs.yml max-tier), else every health step. */
     public int maxTier(Town town, Def d) {
-        int steps = Math.max(1, d.health().size());
+        int steps = Math.max(1, Math.max(d.health().size(), d.upgradePrices().size() + 1));
         return Math.min(steps, d.maxTier().getOrDefault(town.tier(), steps));
+    }
+
+    /** Every tier the NPC has (tier 1 plus one per upgrade price). */
+    public int tierCount(Def d) {
+        return Math.max(1, Math.max(d.health().size(), d.upgradePrices().size() + 1));
+    }
+
+    /** Price of reaching {@code toTier} (2 = the first upgrade); -1 when it has no price. */
+    public double upgradePrice(Def d, int toTier) {
+        int i = toTier - 2;
+        return i < 0 || i >= d.upgradePrices().size() ? -1 : d.upgradePrices().get(i);
+    }
+
+    /** The tool shown for a tier (town-npcs.yml upgrade-icons, tier 1 first), else the NPC's icon. */
+    public Material tierIcon(Def d, int tier) {
+        if (d.upgradeIcons().isEmpty()) return d.icon();
+        return plugin.compat().material(d.upgradeIcons().get(Math.min(tier, d.upgradeIcons().size()) - 1), d.icon());
+    }
+
+    /**
+     * Buys the NPC's next tier (managers only; treasury, then personal account, then wallet). The settlement's
+     * tier caps how far an NPC can rise (max-tier). Its bonuses per tier come later.
+     */
+    public Result upgradeTier(Player p, Town town, Def d) {
+        if (!plugin.isEnabled(Feature.NPCS)) return Result.fail("module-disabled");
+        boolean cheat = plugin.cheat(p);
+        if (!cheat && !town.role(p.getUniqueId()).canManage()) return Result.fail("town-npcs.no-permission-upgrade");
+        if (!bought(town, d)) return Result.fail("town-npcs.not-hired", "npc", name(d));
+        int next = tier(town, d) + 1;
+        if (next > maxTier(town, d)) {
+            return Result.fail(next > tierCount(d) ? "town-npcs.tier-max" : "town-npcs.tier-capped", "npc", name(d),
+                    "tier", tier(town, d));
+        }
+        double price = Math.max(0, upgradePrice(d, next));
+        if (!cheat) {
+            Result paid = plugin.townUpgrades().charge(p, town, price);
+            if (!paid.success()) return paid;
+        }
+        town.setUpgradeLevel(tierKey(d), next);
+        plugin.towns().save(true);
+        plugin.towns().broadcast(town, "town-npcs.tier-broadcast", "player", p.getName(), "npc", name(d), "tier", next);
+        return Result.ok("town-npcs.tier-bought", "npc", name(d), "tier", next, "price", plugin.economy().format(price));
     }
 
     /** The NPC's HP at its tier (town-npcs.yml health, one value per tier); 0 when not configured. */

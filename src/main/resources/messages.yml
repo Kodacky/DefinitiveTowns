@@ -270,6 +270,11 @@ town-npcs:
   placed: "%prefix%&a%npc% &ahas arrived and takes up their post."
   egg-invalid: "%prefix%&cThis egg has lost its magic (its village or townsfolk no longer exists)."
   egg-not-yours: "%prefix%&cOnly the leaders of &e%town% &ccan call this townsfolk."
+  no-permission-upgrade: "%prefix%&cOnly the leader and assistants may train the townsfolk."
+  tier-bought: "%prefix%&a%npc% &ahas grown stronger: &eTier %tier%&a! &7(%price%)"
+  tier-broadcast: "%prefix%&e%player% &7has trained %npc% &7to &eTier %tier%&7!"
+  tier-max: "%prefix%&7%npc% &7has mastered every tier."
+  tier-capped: "%prefix%&c%npc% &ccan't rise above Tier %tier% until your settlement grows."
   cannot-move: "%prefix%&c%npc% &cwon't leave their post on your word. Only the leader and assistants may move them."
   picked-up: "%prefix%&7%npc% &7packs up and hands you their egg. Place it on your land to call them back."
   egg-name: "&6%npc% &7Egg"
@@ -979,6 +984,24 @@ gui:
     tier: "&7Tier: &e%tier%&7/&e%max%"
     status-placed: "&a✔ Serving your village"
     status-egg: "&eClick for a replacement egg &7(not placed yet)"
+  npc-upgrade-menu:
+    title: "&8Training of %npc%"
+    tool-lore:
+      - "&7Tier: &e%tier%&7/&e%max%"
+    info-name: "&b&l%npc%"
+    info-lore:
+      - "&7Tier: &e%tier%&7/&e%max%"
+      - "&7Health: &c%health%&7/&c%max_health% ❤"
+    health-unknown: "-"
+    tier-name: "&eTier %tier%"
+    tier-lore:
+      - "&7Train them to tier &e%tier%&7."
+    price: "&7Price: &6%price% &8(treasury, then account, then purse)"
+    status-owned: "&a✔ Trained"
+    status-buy: "&eClick to train"
+    status-locked: "&7Train the tier before first"
+    status-capped: "&cYour settlement must grow before this tier"
+    status-no-permission: "&7Only the leader and assistants may train townsfolk"
   banker-menu:
     title: "&8%npc%"
     sign-name: "%npc%"
