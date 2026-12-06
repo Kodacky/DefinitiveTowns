@@ -387,6 +387,20 @@ public final class DtCommand implements TabExecutor {
             plugin.messages().send(p, on ? "admin.cheat-on" : "admin.cheat-off");
             return;
         }
+        if (a.length > 0 && a[0].equalsIgnoreCase("resetclass")) {
+            if (!perm(s, "definitivetowns.admin.level")) return;
+            Player target = a.length > 1 ? Bukkit.getPlayerExact(a[1]) : (s instanceof Player self ? self : null);
+            if (target == null) { plugin.messages().send(s, "player-not-found", "player", a.length > 1 ? a[1] : "?"); return; }
+            var prof = plugin.profiles().get(target);
+            String old = plugin.classes().displayName(target);
+            prof.setPlayerClass(null);
+            prof.setClassPointsSpent(0);
+            plugin.profiles().save(prof);
+            plugin.stats().apply(target, true);
+            plugin.messages().send(s, "admin.class-reset", "player", target.getName(), "class", old);
+            if (target != s) plugin.messages().send(target, "classes.reset");
+            return;
+        }
         if (a.length > 0 && a[0].equalsIgnoreCase("mob")) {
             if (!perm(s, "definitivetowns.admin.mob")) return;
             if (!(s instanceof Player p)) { plugin.messages().send(s, "players-only"); return; }
@@ -602,7 +616,7 @@ public final class DtCommand implements TabExecutor {
                 case "cash" -> options.addAll(List.of("withdraw", "deposit", "townwithdraw", "towndeposit"));
                 case "market", "m" -> options.addAll(List.of("open", "addchest", "removechest", "price", "unprice", "offers"));
                 case "item" -> options.addAll(List.of("list", "give"));
-                case "admin" -> options.addAll(List.of("setlevel", "givexp", "addpoints", "cheat", "crops", "mob"));
+                case "admin" -> options.addAll(List.of("setlevel", "givexp", "addpoints", "cheat", "crops", "mob", "resetclass"));
                 case "npc" -> options.addAll(List.of("create", "remove", "list", "clearforeign"));
                 default -> { }
             }

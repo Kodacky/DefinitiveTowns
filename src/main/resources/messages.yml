@@ -592,6 +592,7 @@ admin:
   done: "%prefix%&a%player%: level %level%, points %points%."
   cheat-on: "%prefix%&d&lCheat mode ON. &7Founding, upgrades and tier-ups skip their requirements and cost nothing for you. &8(/dt admin cheat to turn off; a restart turns it off)"
   cheat-off: "%prefix%&7Cheat mode &cOFF&7. The realm's rules apply to you again."
+  class-reset: "%prefix%&a%player% &ais an Adept again &7(was %class%&7). Class points refunded."
   mob-spawned: "%prefix%&aSpawned a &e%mob% &7(level %level%, %rank%)&a."
   mob-unknown: "%prefix%&cNo living mob called &e%type%&c."
   mob-none: "%prefix%&7Look at a mob (up to 32 blocks away)."
@@ -618,6 +619,7 @@ classes:
   level-too-low: "%prefix%&cOnly heroes of level &e%level% &ccan choose a class."
   unlocked: "%prefix%&6&lA new path opens! &7Open &e/dt stats &7and choose your class. &8(%points% class point)"
   point-gained: "%prefix%&aYou gained a class point! &7(%points% unspent)"
+  reset: "%prefix%&7Your path has been reset by an admin. Choose a new class in &e/dt stats&7."
   gatherer:
     name: "Gatherer"
     lore:

@@ -2,6 +2,10 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.21.11 — tweak
+- `/dt admin resetclass [player]` (permission `definitivetowns.admin.level`): the player is an Adept again with
+  every class point back, and can choose a class anew (yourself when no player is given).
+
 ## 0.21.10 — bugfix
 - Hits sometimes didn't land on burning mobs: every burn tick gave the mob vanilla invulnerability frames, during
   which a hit only counts if it is stronger than the last damage. Burning, poison, wither and freezing no longer
