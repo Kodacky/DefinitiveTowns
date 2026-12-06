@@ -69,6 +69,9 @@ public final class CropGrowthListener implements Listener {
     public void onGrow(BlockGrowEvent e) {
         Material type = e.getNewState().getType();
         if (excluded(type)) return;
+        // timed crops (crops.yml): the timer applies Crop Growth itself (this only runs for bone meal there)
+        if (plugin.cropTimer().enabled() && (plugin.cropTimer().rule(type) != null
+                || plugin.cropTimer().rule(e.getBlock().getType()) != null)) return;
         Integer maxHeight = stackHeight(type);
         boolean ripening = maxHeight == null && e.getNewState().getBlockData() instanceof Ageable && listed("crop-growth-blocks", type);
         if (maxHeight == null && !ripening) return;

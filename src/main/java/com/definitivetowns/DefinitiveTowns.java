@@ -81,6 +81,7 @@ public final class DefinitiveTowns extends JavaPlugin {
     private TownUpgradeService townUpgrades;
     private com.definitivetowns.combat.HealthService health;
     private com.definitivetowns.town.CropWatchService cropWatch;
+    private com.definitivetowns.farming.CropTimerService cropTimer;
     private com.definitivetowns.town.VillageUpgradeService villageUpgrades;
     private ChunkShopService chunkShop;
     private PlotService plots;
@@ -145,6 +146,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         townUpgrades = new TownUpgradeService(this);
         health = new com.definitivetowns.combat.HealthService(this);
         cropWatch = new com.definitivetowns.town.CropWatchService(this);
+        cropTimer = new com.definitivetowns.farming.CropTimerService(this);
         villageUpgrades = new com.definitivetowns.town.VillageUpgradeService(this);
         chunkShop = new ChunkShopService(this);
         plots = new PlotService(this);
@@ -172,6 +174,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         cash.load();
         market.load();
         npcs.load();
+        cropTimer.load();
         founding.load();
         plots.load();
         diplomacy.load();
@@ -210,6 +213,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         tiers.load();
         townUpgrades.load();
         villageUpgrades.load();
+        cropTimer.loadRules();
         townNpcs.load();
         quests.load();
     }
@@ -231,6 +235,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         founding.save(async);
         plots.save(async);
         diplomacy.save(async);
+        cropTimer.save(async);
         profiles.saveAll(async);
     }
 
@@ -258,6 +263,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         }
         if (isEnabled(Feature.CUSTOM_HEALTH)) register(new com.definitivetowns.combat.HealthListener(this));
         if (isEnabled(Feature.TOWN_UPGRADES)) register(new com.definitivetowns.town.CropGrowthListener(this));
+        if (isEnabled(Feature.TIMED_CROPS)) register(new com.definitivetowns.farming.CropTimerListener(this));
         if (isEnabled(Feature.QUESTS)) register(new QuestListener(this));
         if (isEnabled(Feature.TOWN_FOUNDING)) register(new FoundingListener(this));
     }
@@ -292,6 +298,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         if (isEnabled(Feature.TOWN_UPGRADES)) tasks.add(dividends.start());
         if (isEnabled(Feature.CHUNK_SHOP)) tasks.add(chunkShop.start());
         if (isEnabled(Feature.PLOTS)) tasks.add(plots.start());
+        if (isEnabled(Feature.TIMED_CROPS)) tasks.add(cropTimer.start());
         if (isEnabled(Feature.JOURNEYMAP)) {
             BukkitTask t = journeyMap.start();
             if (t != null) tasks.add(t);
@@ -327,6 +334,7 @@ public final class DefinitiveTowns extends JavaPlugin {
     public TownUpgradeService townUpgrades() { return townUpgrades; }
     public com.definitivetowns.combat.HealthService health() { return health; }
     public com.definitivetowns.town.CropWatchService cropWatch() { return cropWatch; }
+    public com.definitivetowns.farming.CropTimerService cropTimer() { return cropTimer; }
     public com.definitivetowns.town.VillageUpgradeService villageUpgrades() { return villageUpgrades; }
     public ChunkShopService chunkShop() { return chunkShop; }
     public PlotService plots() { return plots; }

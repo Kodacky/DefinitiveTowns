@@ -32,6 +32,8 @@ modules:
   death-penalty: true
   # Custom health and damage for players and mobs (config.yml health). Needs a restart.
   custom-health: true
+  # Crops grow on a fixed timer instead of vanilla random ticks (crops.yml).
+  timed-crops: true
   claims: true
   treasury: true
   cash: true

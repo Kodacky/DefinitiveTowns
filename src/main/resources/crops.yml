@@ -1,0 +1,54 @@
+# ============================================================================
+#  Timed crops (modules.timed-crops in config.yml). Crops no longer grow by vanilla's random ticks but on a fixed
+#  timer: crops planted at the same moment ripen at the same moment. Bone meal still works. Crops keep growing
+#  while their chunk is unloaded and catch up when it loads. Times are game time (/tick rate speeds them up;
+#  /gamerule randomTickSpeed no longer does).
+#
+#  Growth speed = speed-multiplier x the village's Crop Growth bonus (-50% time = twice as fast)
+#                 x dry-farmland-multiplier when the farmland under the crop is dry.
+#  Entries: a block name (WHEAT), a namespaced key (cobblemon:oran_berry) or "namespace:*" for a whole mod.
+#  Kelp, vines, chorus flowers and pitcher plants always grow the vanilla way.
+# ============================================================================
+
+# Testing: 10 = everything grows ten times faster. Normal play: 1.
+speed-multiplier: 1.0
+# How often (ticks) due crops are grown. Lower = more exact, higher = less work.
+check-interval-ticks: 20
+# Crops that need light don't grow below this (block light or sky light, any time of day - like vanilla).
+require-light: 9
+# These grow in the dark.
+light-free: [NETHER_WART, COCOA, SUGAR_CANE, CACTUS]
+# Speed on dry farmland (0.5 = half).
+dry-farmland-multiplier: 0.5
+
+# Minutes from planted to fully grown. Every stage takes the same share.
+times:
+  WHEAT: 20
+  CARROTS: 20
+  POTATOES: 20
+  BEETROOTS: 20
+  TORCHFLOWER_CROP: 20
+  MELON_STEM: 20
+  PUMPKIN_STEM: 20
+  COCOA: 20
+  NETHER_WART: 30
+  SWEET_BERRY_BUSH: 15
+# A crop that turns into another block after its last stage.
+transforms:
+  TORCHFLOWER_CROP: TORCHFLOWER
+
+# Plants that grow by adding a block on top: minutes per new block and their highest column.
+stacking:
+  SUGAR_CANE: {minutes: 6, max-height: 3}
+  CACTUS: {minutes: 8, max-height: 3}
+  BAMBOO: {minutes: 2, max-height: 16}
+
+# Modded crops: on start every modded block with an "age" (ripeness) is found and timed.
+modded:
+  scan: true
+  default-minutes: 25
+  # Own time per modded crop, e.g. "cobblemon:oran_berry": 30
+  times: {}
+
+# Never timed (vanilla growth), e.g. a modded block whose "age" is not ripeness.
+exclude: []

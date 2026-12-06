@@ -596,6 +596,8 @@ admin:
   crops-off: "%prefix%&7Crop inspector &cOFF&7."
   crops-stats-header: "%prefix%&6Crop growth since the start (or the last reset). &7Steps = vanilla growth steps, bonus = extra steps from Crop Growth (-20% time = +25% steps, -50% = +100%):"
   crops-stats-line: "&e%crop% &8[%land%&8] &7steps &f%steps% &7+ bonus &a%bonus% &8(+%extra%%) &7| avg &f%per_stage% &7per stage"
+  crops-timed-line: "&e%crop% &7timed: &f%count% &8| &7fully grown in &f%time% &8(&b-50%: %half%&8)"
+  crops-timed-stack-line: "&e%crop% &7timed: &f%count% &8| &7a new block every &f%time% &8(&b-50%: %half%&8)"
   crops-stats-empty: "%prefix%&7No crop has grown yet since the start (or the last reset)."
   crops-reset: "%prefix%&7Crop statistics cleared."
 
@@ -604,6 +606,9 @@ crop-inspector:
   bar: "&e%crop% &f%stage%/%max% &8| &a%percent%% &8| &f%left% &7left &8| %bonus%"
   ripe: "&e%crop% &f%stage%/%max% &8| &a&lRipe &8| %bonus%"
   none: "&7Look at a crop"
+  stack: "&e%crop% &f%height%/%max% &7blocks &8| &a%percent%% &7of the next &8| &f%left% &7left &8| %bonus%"
+  stack-full: "&e%crop% &f%height%/%max% &7blocks &8| &a&lFull height &8| %bonus%"
+  paused: "&cpaused (too dark)"
   measuring: "&7measuring..."
   bonus: "&bCrop Growth -%percent%%"
   no-bonus: "&7no bonus"

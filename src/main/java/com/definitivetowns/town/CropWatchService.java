@@ -120,12 +120,49 @@ public final class CropWatchService {
             Player p = Bukkit.getPlayer(id);
             if (p == null) continue;
             Block b = p.getTargetBlockExact(8);
+            var timer = plugin.cropTimer();
+            if (b != null && timer.enabled() && timer.rule(b.getType()) != null) {
+                Text.actionBar(p, describeTimed(b));
+                continue;
+            }
             if (b == null || !(b.getBlockData() instanceof Ageable)) {
                 Text.actionBar(p, plugin.messages().get("crop-inspector.none"));
                 continue;
             }
             Text.actionBar(p, describe(b));
         }
+    }
+
+    /** Action bar text for a timed crop (crops.yml): exact share grown and time left from the timer. */
+    private String describeTimed(Block b) {
+        var msg = plugin.messages();
+        var timer = plugin.cropTimer();
+        var entry = timer.track(b); // starts timing a crop that wasn't known yet
+        String name = Text.pretty(b.getType().name());
+        int bonusPercent = timer.bonusPercent(b);
+        String bonusText = bonusPercent > 0 ? msg.get("crop-inspector.bonus", "percent", bonusPercent) : msg.get("crop-inspector.no-bonus");
+        var rule = timer.rule(b.getType());
+        if (entry == null || rule == null) return msg.get("crop-inspector.none");
+        // the entry of a stacking plant is its lowest block
+        Block base = b;
+        if (rule.kind() == com.definitivetowns.farming.CropTimerService.Kind.STACK) {
+            while (base.getRelative(org.bukkit.block.BlockFace.DOWN).getType() == b.getType()) base = base.getRelative(org.bukkit.block.BlockFace.DOWN);
+        }
+        double share = timer.share(base, entry);
+        double left = timer.ticksLeft(base, entry);
+        String percent = String.format(java.util.Locale.ROOT, "%.1f", share * 100);
+        if (rule.kind() == com.definitivetowns.farming.CropTimerService.Kind.STACK) {
+            int height = 1;
+            for (Block up = base.getRelative(org.bukkit.block.BlockFace.UP); up.getType() == b.getType(); up = up.getRelative(org.bukkit.block.BlockFace.UP)) height++;
+            if (height >= rule.maxHeight()) return msg.get("crop-inspector.stack-full", "crop", name, "height", height, "max", rule.maxHeight(), "bonus", bonusText);
+            return msg.get("crop-inspector.stack", "crop", name, "height", height, "max", rule.maxHeight(), "percent", percent,
+                    "left", left < 0 ? msg.get("crop-inspector.paused") : time(left), "bonus", bonusText);
+        }
+        int stage = base.getBlockData() instanceof Ageable a ? a.getAge() : 0;
+        int max = base.getBlockData() instanceof Ageable a ? a.getMaximumAge() : 0;
+        if (share >= 1) return msg.get("crop-inspector.ripe", "crop", name, "stage", stage, "max", max, "bonus", bonusText);
+        return msg.get("crop-inspector.bar", "crop", name, "stage", stage, "max", max, "percent", percent,
+                "left", left < 0 ? msg.get("crop-inspector.paused") : time(left), "bonus", bonusText);
     }
 
     /** Action bar text for a crop. */
@@ -170,6 +207,18 @@ public final class CropWatchService {
     public List<String> report() {
         var msg = plugin.messages();
         List<String> out = new ArrayList<>();
+        var timer = plugin.cropTimer();
+        if (timer.enabled()) {
+            double speed = plugin.configs().get("crops.yml").getDouble("speed-multiplier", 1);
+            for (var r : timer.rules().entrySet()) {
+                int count = timer.count(r.getKey());
+                if (count == 0) continue;
+                double ticks = r.getValue().ticks() / Math.max(0.0001, speed);
+                out.add(msg.get(r.getValue().kind() == com.definitivetowns.farming.CropTimerService.Kind.STACK
+                                ? "admin.crops-timed-stack-line" : "admin.crops-timed-line",
+                        "crop", Text.pretty(r.getKey().name()), "count", count, "time", time(ticks), "half", time(ticks / 2)));
+            }
+        }
         for (var e : stats.entrySet()) {
             for (var lvl : e.getValue().entrySet()) {
                 Stats s = lvl.getValue();

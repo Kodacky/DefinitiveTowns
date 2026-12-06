@@ -14,6 +14,7 @@ public enum Feature {
     PERSONAL_BANK("personal-bank"),
     DEATH_PENALTY("death-penalty"),
     CUSTOM_HEALTH("custom-health"),
+    TIMED_CROPS("timed-crops"),
     CLAIMS("claims"),
     TREASURY("treasury"),
     CASH("cash"),

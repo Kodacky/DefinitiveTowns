@@ -2,6 +2,22 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.18.0 — timed crops
+- Crops grow on a fixed timer instead of vanilla random ticks (`modules.timed-crops`, new file `crops.yml`):
+  wheat, carrots, potatoes, beetroot, torchflower, melon / pumpkin stems and cocoa 20 min, nether wart 30 min,
+  sweet berries 15 min from planted to fully grown, every stage an equal share; sugar cane a new block every
+  6 min (3 high), cactus 8 min (3 high), bamboo 2 min (16 high). Vanilla's random growth of these is cancelled;
+  bone meal, berry picking and villager farming still work.
+- Modded crops: on start every modded block with an age is found and gets 25 minutes
+  (`modded.default-minutes`, own times in `modded.times`, `exclude` to leave one vanilla).
+- Crops keep growing while their chunk is unloaded and catch up when it loads. Light (9+, block or sky, any time
+  of day) is still needed where vanilla needs it; dry farmland grows at half speed. `speed-multiplier` speeds
+  everything up for testing (/gamerule randomTickSpeed no longer affects these crops; /tick rate does).
+- Crop Growth (village upgrade) now makes timed crops exactly faster: -50% time = ripe in half the time.
+- Crop inspector shows the exact share grown and time left of timed crops (and the next block of sugar cane,
+  cactus, bamboo); `/dt admin crops stats` lists timed crops with their full-grow time.
+- Crops are tracked from planting (or the first time vanilla tries to grow an older crop) in `data/crops.yml`.
+
 ## 0.17.1 — bugfix
 - Crop inspector blinked: the HP / mana / level action bar overwrote it every second. That bar now pauses while the
   inspector is on and comes back when it is turned off.
