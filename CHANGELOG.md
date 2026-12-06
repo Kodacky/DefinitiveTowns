@@ -2,6 +2,11 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.21.10 — bugfix
+- Hits sometimes didn't land on burning mobs: every burn tick gave the mob vanilla invulnerability frames, during
+  which a hit only counts if it is stronger than the last damage. Burning, poison, wither and freezing no longer
+  give invulnerability frames, so they never swallow a player's hit.
+
 ## 0.21.9 — tweak
 - RPG tooltips for vanilla weapons and armour (`messages.yml item-tooltip`): kind ("One-handed Sword", "Battle Axe",
   "Chestplate"...), damage range, attack speed (Quick / Steady / Heavy), armour, a short flavour line per material

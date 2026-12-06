@@ -20,6 +20,10 @@ import org.bukkit.event.entity.EntityRegainHealthEvent;
  */
 public final class HealthListener implements Listener {
     private final DefinitiveTowns plugin;
+    /** Damage over time: it must not block hits (see onDamage). */
+    private static final java.util.Set<EntityDamageEvent.DamageCause> TICKING = java.util.EnumSet.of(
+            EntityDamageEvent.DamageCause.FIRE_TICK, EntityDamageEvent.DamageCause.POISON,
+            EntityDamageEvent.DamageCause.WITHER, EntityDamageEvent.DamageCause.FREEZE);
 
     public HealthListener(DefinitiveTowns plugin) {
         this.plugin = plugin;
@@ -54,6 +58,14 @@ public final class HealthListener implements Listener {
         if (hp > 0) correctLater(living, hp);
         plugin.mobs().refreshName(living, Math.max(0, hp));
         if (custom > 0) plugin.indicators().show(living, -custom, critical); // any HP loss: hits, fire, poison...
+        // Vanilla gives invulnerability frames after any damage, and while they last a hit only lands if it is
+        // stronger than the last one. Burning, poison and wither tick all the time, so they would swallow player
+        // hits; ticking damage gives no invulnerability frames.
+        if (TICKING.contains(e.getCause())) {
+            plugin.getServer().getScheduler().runTask(plugin, () -> {
+                if (living.isValid()) living.setNoDamageTicks(0);
+            });
+        }
     }
 
     /** One tick later the hearts show exactly the share of HP (in case the server applied vanilla's damage). */
