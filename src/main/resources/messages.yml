@@ -671,6 +671,38 @@ classes:
 # %player%; \n = new line).
 chat:
   prefix: "&8[&eLv.%level%&8] &8[%class%&8] &r"
+# Staffs (staffs.yml).
+staffs:
+  kind: "Magic Staff"
+  damage: "&d✦ &7Magic damage: &f%min% &7- &f%max%"
+  speed: "&e⚡ &7Speed: &f%speed% &7casts / second"
+  range: "&b➶ &7Range: &f%range% &7blocks"
+  use: "&8Right-click (or hold) to cast"
+  rarity-color:
+    common: "&f"
+    uncommon: "&a"
+    rare: "&9"
+    epic: "&5"
+    legendary: "&6"
+  flint:
+    name: "Flint Staff"
+    flavor: ["&7&o\"A spark struck from stone.\""]
+  iron:
+    name: "Iron Staff"
+    flavor: ["&7&o\"Cold metal hums with power.\""]
+  gold:
+    name: "Golden Staff"
+    flavor: ["&7&o\"Gold remembers every spell.\""]
+  emerald:
+    name: "Emerald Staff"
+    flavor: ["&7&o\"The villagers' treasure, turned to magic.\""]
+  diamond:
+    name: "Diamond Staff"
+    flavor: ["&7&o\"Clear as thought, sharp as will.\""]
+  netherite:
+    name: "Netherite Staff"
+    flavor: ["&7&o\"It burns with the hunger of the deep.\""]
+
 damage-indicator:
   normal: "&c-%damage%"
   critical: "&6&l-%damage%!"

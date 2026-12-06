@@ -37,6 +37,8 @@ public final class DamageService {
     private final Map<UUID, Long> lastReset = new HashMap<>();
     /** Whether the last computed player hit was a critical (for the damage number). */
     private boolean lastCritical;
+    /** Damage of the magic bolt being applied right now (-1 = none), see {@link #magicHit}. */
+    private double pendingMagic = -1;
     final NamespacedKey shotWeapon;
     final NamespacedKey shotPower;
 
@@ -97,7 +99,10 @@ public final class DamageService {
         Entity source = damager instanceof Projectile pr && pr.getShooter() instanceof Entity shooter ? shooter : damager;
         double damage;
         int attackerLevel;
-        if (source instanceof Player attacker) {
+        if (source instanceof Player attacker && pendingMagic >= 0) {
+            attackerLevel = plugin.profiles().get(attacker).level();
+            damage = pendingMagic; // a staff bolt: already rolled with spell power
+        } else if (source instanceof Player attacker) {
             attackerLevel = plugin.profiles().get(attacker).level();
             damage = playerDamage(attacker, damager, e, vanilla);
         } else if (source instanceof LivingEntity mob) {
@@ -114,6 +119,23 @@ public final class DamageService {
     private double environment(LivingEntity victim, double vanilla) {
         if (!cfg().getBoolean("environment-percent-of-max-hp", true)) return vanilla * plugin.configs().main().getDouble("health.hp-per-vanilla-point", 5);
         return vanilla * plugin.health().max(victim) / 20.0 * resistance(victim);
+    }
+
+    /**
+     * A magic hit (staff bolt) from a player: goes through the normal damage event (claims, PvP rules, knockback,
+     * the hit flash) with this damage; armour blocks it like a physical hit.
+     */
+    public void magicHit(Player caster, LivingEntity target, double damage) {
+        if (!plugin.health().tracks(target)) {
+            target.damage(Math.max(0.5, damage / 5.0), caster); // no custom HP (e.g. a Pokemon): a vanilla-sized hit
+            return;
+        }
+        pendingMagic = damage;
+        try {
+            target.damage(1, caster);
+        } finally {
+            pendingMagic = -1;
+        }
     }
 
     // ------------------------------------------------------------------ attackers
@@ -162,7 +184,8 @@ public final class DamageService {
 
     /** Min-max of the item in hand (combat.yml weapons); unlisted items: vanilla attack damage x 5 +/- 20%. */
     public int[] meleeRange(Player p, ItemStack hand) {
-        String key = hand == null || hand.getType().isAir() ? "HAND" : hand.getType().name();
+        // a staff is no club: hitting with it deals fist damage
+        String key = hand == null || hand.getType().isAir() || plugin.staffs().of(hand) != null ? "HAND" : hand.getType().name();
         if (cfg().isList("weapons." + key)) return range("weapons." + key, 4, 6);
         if (!plugin.compat().key(hand.getType()).startsWith("minecraft:") || plugin.items().of(hand) != null) {
             Attribute a = plugin.compat().attribute("attack_damage");

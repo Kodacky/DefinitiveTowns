@@ -34,6 +34,8 @@ modules:
   custom-health: true
   # Crops grow on a fixed timer instead of vanilla random ticks (crops.yml).
   timed-crops: true
+  # Staffs and magic bolts (staffs.yml).
+  magic: true
   claims: true
   treasury: true
   cash: true

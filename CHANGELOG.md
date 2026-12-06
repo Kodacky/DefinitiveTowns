@@ -2,6 +2,16 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.22.0 — staffs
+- Staffs (`staffs.yml`, `modules.magic`): a stick with flint, an iron nugget, a gold nugget, an emerald, a diamond
+  or a netherite ingot on top (any crafting grid). Damage 15% below the matching sword: flint 13-21, iron 21-30,
+  gold 22-31, emerald 24-34, diamond 26-36, netherite 30-43.
+- Right-click shoots a bolt of coloured particles (grey, silver, gold, green, aqua, dark purple) that flies 24 blocks
+  and hits the first creature: the roll x spell power (Intelligence, Wizard / Paladin), armour blocks it like a
+  physical hit; knockback and the hit flash are vanilla. Holding right-click keeps casting at 1.25 casts per second
+  (`attacks-per-second` per staff). Right-clicking a usable block uses the block (sneak to cast anyway).
+- Hitting a mob with the staff itself deals fist damage (4-6). Staffs don't stack and have an RPG tooltip (COMMON).
+
 ## 0.21.11 — tweak
 - `/dt admin resetclass [player]` (permission `definitivetowns.admin.level`): the player is an Adept again with
   every class point back, and can choose a class anew (yourself when no player is given).

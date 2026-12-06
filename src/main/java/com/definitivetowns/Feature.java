@@ -15,6 +15,7 @@ public enum Feature {
     DEATH_PENALTY("death-penalty"),
     CUSTOM_HEALTH("custom-health"),
     TIMED_CROPS("timed-crops"),
+    MAGIC("magic"),
     CLAIMS("claims"),
     TREASURY("treasury"),
     CASH("cash"),

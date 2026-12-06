@@ -1,0 +1,71 @@
+# ============================================================================
+#  Staffs (modules.magic). Crafted from a stick with the material on top (any crafting grid).
+#  Right-click shoots a coloured magic bolt; holding right-click keeps firing at the staff's speed.
+#  Bolt damage = a random whole number between min and max x spell power (Intelligence, Wizard / Paladin bonus);
+#  armour blocks it like physical damage. Hitting something with the staff itself only deals fist damage.
+#  Damage is 15% below the matching sword (wooden 15-25 -> flint 13-21 ...). Names / texts: messages.yml staffs.
+#
+#  Per staff:  ingredient (on top of the stick), damage [min, max], attacks-per-second, range (blocks),
+#              speed (blocks per tick), color (hex, the bolt), rarity, material + custom-model-data (the item)
+# ============================================================================
+staffs:
+  flint:
+    ingredient: FLINT
+    damage: [13, 21]          # wooden sword 15-25
+    attacks-per-second: 1.25
+    range: 24
+    speed: 1.5
+    color: "8A8A8A"
+    rarity: common
+    material: STICK
+    custom-model-data: 0
+  iron:
+    ingredient: IRON_NUGGET
+    damage: [21, 30]          # iron sword 25-35
+    attacks-per-second: 1.25
+    range: 24
+    speed: 1.5
+    color: "E6E6E6"
+    rarity: common
+    material: STICK
+    custom-model-data: 0
+  gold:
+    ingredient: GOLD_NUGGET
+    damage: [22, 31]          # between iron and diamond (a golden sword is weaker than iron)
+    attacks-per-second: 1.25
+    range: 24
+    speed: 1.5
+    color: "FFD83D"
+    rarity: common
+    material: STICK
+    custom-model-data: 0
+  emerald:
+    ingredient: EMERALD
+    damage: [24, 34]          # between iron and diamond
+    attacks-per-second: 1.25
+    range: 24
+    speed: 1.5
+    color: "3BD16F"
+    rarity: common
+    material: STICK
+    custom-model-data: 0
+  diamond:
+    ingredient: DIAMOND
+    damage: [26, 36]          # diamond sword 30-42
+    attacks-per-second: 1.25
+    range: 24
+    speed: 1.5
+    color: "4DE8E0"
+    rarity: common
+    material: STICK
+    custom-model-data: 0
+  netherite:
+    ingredient: NETHERITE_INGOT
+    damage: [30, 43]          # netherite sword 35-50
+    attacks-per-second: 1.25
+    range: 24
+    speed: 1.5
+    color: "7A3D6B"
+    rarity: common
+    material: STICK
+    custom-model-data: 0
