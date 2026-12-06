@@ -88,16 +88,44 @@ public final class MobScalingService {
         return "ranks." + r.name().toLowerCase(java.util.Locale.ROOT) + ".";
     }
 
-    /** Rolls Elite / Boss with their chance (x ranks.chance-multiplier). */
-    private Rank rollRank() {
+    /** Where and when Elites / Bosses last appeared (rank-limits cooldown). */
+    private record RankSpawn(java.util.UUID world, double x, double z, long at) {
+    }
+
+    private final java.util.Map<Rank, java.util.List<RankSpawn>> recentRanks = new java.util.EnumMap<>(Rank.class);
+
+    /**
+     * Rolls Elite / Boss with their chance (mobs.yml rank-limits.<rank>.chance x ranks.chance-multiplier). A rank
+     * can't appear again within radius blocks of the last one for cooldown-minutes - mobs spawn many times a minute,
+     * so without it even a tiny chance comes up again and again in the same area.
+     */
+    private Rank rollRank(Location loc) {
         YamlConfiguration c = cfg();
         double mult = c.getDouble("ranks.chance-multiplier", 1);
         double roll = ThreadLocalRandom.current().nextDouble(100);
-        double boss = c.getDouble(rankPath(Rank.BOSS) + "chance", 0.3) * mult;
-        double elite = c.getDouble(rankPath(Rank.ELITE) + "chance", 3) * mult;
-        if (roll < boss) return Rank.BOSS;
-        if (roll < boss + elite) return Rank.ELITE;
-        return Rank.NORMAL;
+        double boss = rankChance(Rank.BOSS, 0.03) * mult;
+        double elite = rankChance(Rank.ELITE, 3) * mult;
+        Rank rank = roll < boss ? Rank.BOSS : roll < boss + elite ? Rank.ELITE : Rank.NORMAL;
+        if (rank == Rank.NORMAL || loc == null || loc.getWorld() == null) return rank;
+        String path = "rank-limits." + rank.name().toLowerCase(java.util.Locale.ROOT) + ".";
+        long cooldown = (long) (c.getDouble(path + "cooldown-minutes", rank == Rank.BOSS ? 30 : 0) * 60_000);
+        if (cooldown <= 0) return rank;
+        double radius = c.getDouble(path + "radius", rank == Rank.BOSS ? 512 : 64);
+        long now = System.currentTimeMillis();
+        var list = recentRanks.computeIfAbsent(rank, r -> new java.util.ArrayList<>());
+        list.removeIf(s -> now - s.at() >= cooldown);
+        java.util.UUID world = loc.getWorld().getUID();
+        for (RankSpawn s : list) {
+            if (s.world().equals(world) && Math.hypot(s.x() - loc.getX(), s.z() - loc.getZ()) <= radius) return Rank.NORMAL;
+        }
+        list.add(new RankSpawn(world, loc.getX(), loc.getZ(), now));
+        return rank;
+    }
+
+    private double rankChance(Rank rank, double fallback) {
+        YamlConfiguration c = cfg();
+        String limit = "rank-limits." + rank.name().toLowerCase(java.util.Locale.ROOT) + ".chance";
+        return c.isSet(limit) ? c.getDouble(limit) : c.getDouble(rankPath(rank) + "chance", fallback);
     }
 
     public Rank rank(Entity e) {
@@ -145,7 +173,7 @@ public final class MobScalingService {
     public void apply(LivingEntity e, int level, Rank forced) {
         YamlConfiguration c = cfg();
         level = Math.max(1, Math.min(c.getInt("max-level", 100), level));
-        Rank rank = forced != null ? forced : rollRank();
+        Rank rank = forced != null ? forced : rollRank(e.getLocation());
         var pdc = e.getPersistentDataContainer();
         pdc.set(plugin.keys().mobLevel, PersistentDataType.INTEGER, level);
         pdc.set(plugin.keys().key("mob_rank"), PersistentDataType.STRING, rank.name());

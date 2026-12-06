@@ -63,17 +63,24 @@ hp-levels:
   75: 70.0
   100: 177.0
 
-# Elites and Bosses: chance in percent per spawn (x chance-multiplier) and their multipliers.
+# Elites and Bosses: their multipliers and looks (the spawn chance is rank-limits below).
 # scale-min / scale-max: how much bigger (0.25 = +25%, a random size between the two); glowing: outline seen
 # through walls; particle: a Bukkit particle name (WAX_ON, SOUL_FIRE_FLAME, FLAME, WITCH, END_ROD...), every half
 # second, particle-count of them.
 ranks:
   chance-multiplier: 1.0
   name-always-visible: true
-  elite: {chance: 3.0, hp: 3, damage: 1.5, xp: 5, money: 5, name: "&6&lElite &r", scale-min: 0.25, scale-max: 0.25,
+  elite: {hp: 3, damage: 1.5, xp: 5, money: 5, name: "&6&lElite &r", scale-min: 0.25, scale-max: 0.25,
           glowing: false, particle: WAX_ON, particle-count: 6}
-  boss: {chance: 0.3, hp: 10, damage: 2.5, xp: 25, money: 25, name: "&4&lBoss &r", scale-min: 0.5, scale-max: 1.5,
+  boss: {hp: 10, damage: 2.5, xp: 25, money: 25, name: "&4&lBoss &r", scale-min: 0.5, scale-max: 1.5,
          glowing: true, particle: SOUL_FIRE_FLAME, particle-count: 12}
+
+# How often Elites / Bosses appear: chance in percent per mob spawn (x ranks.chance-multiplier). Mobs spawn many
+# times a minute around every player, so after one appears no other of that rank can appear within radius blocks
+# for cooldown-minutes. Boss: 0.03% and one per 512 blocks every 30 minutes at most - a rare event.
+rank-limits:
+  elite: {chance: 3.0, cooldown-minutes: 3, radius: 64}
+  boss: {chance: 0.03, cooldown-minutes: 30, radius: 512}
 
 name-tag:
   enabled: true

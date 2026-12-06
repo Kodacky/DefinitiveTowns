@@ -2,6 +2,10 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.23.1 — tweak
+- Bosses are rare now: 0.03% per spawn (was 0.3%) and after one appears no other Boss can appear within 512 blocks
+  for 30 minutes. Elites keep 3% but at most one per 64 blocks every 3 minutes. Settings: `mobs.yml rank-limits`.
+
 ## 0.23.0 — kill rewards, Elite / Boss notices, custom drops
 - Every kill of a levelled mob shows one chat line with the mob, the XP and the coins received
   (`messages.yml mobs.kill-reward`, own lines for Elites and Bosses).
