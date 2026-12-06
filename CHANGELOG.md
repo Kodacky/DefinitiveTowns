@@ -2,6 +2,13 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.22.1 — tweak
+- Smoother mob curve, the wall moved from level 15-20 to level 30-35. Mob HP and damage now follow "level:
+  multiplier" points (`mobs.yml hp-levels`, `combat.yml mob-damage-levels`), added to existing files on their own.
+- Zombie HP: level 3 109 (was 139), 10 150 (339), 20 260 (829), 30 550 (1,598), 35 900, 50 2,200, 100 unchanged.
+  Zombie damage: level 10 21 (was 33), 20 32 (59), 30 54, 35 78, 100 unchanged.
+- With matching gear a same-level mob takes about 4-6 hits up to level 20, 8 at 25, 11 at 30 and 17 at 35.
+
 ## 0.22.0 — staffs
 - Staffs (`staffs.yml`, `modules.magic`): a stick with flint, an iron nugget, a gold nugget, an emerald, a diamond
   or a netherite ingot on top (any crafting grid). Damage 15% below the matching sword: flint 13-21, iron 21-30,

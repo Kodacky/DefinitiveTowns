@@ -32,14 +32,26 @@ hostile-only: true
 excluded-types: [ENDER_DRAGON, WITHER, WARDEN]
 ignored-spawn-reasons: [SPAWNER_EGG, CUSTOM, COMMAND]
 
-# Max HP = base-hp x (vanilla max health / 20) x (1 + growth x (level - 1)) ^ power  x rank hp
-#   zombie: level 1 = 100, 5 = 185, 10 = 339, 15 = 552, 20 = 829, 30 = 1,598, 50 = 4,131, 100 = 17,709
-#   With a diamond sword and every point in Strength: 3 hits at level 1, 8 at 10, 13 at 15, 18 at 20, 66 at 50 -
-#   the wall comes around level 15-20 without better gear.
+# Max HP = base-hp x (vanilla max health / 20) x the hp-levels multiplier x rank hp
+# hp-levels: "level: multiplier" points; between two points HP grows by the same percent every level.
+#   zombie: level 1 = 100, 5 = 120, 10 = 150, 20 = 260, 25 = 340, 30 = 550, 35 = 900, 50 = 2,200, 100 = 17,700
+#   Hits to kill a same-level mob with matching gear (stone -> iron -> diamond -> netherite, half the points in
+#   Strength): 4 at level 1-10, 6 at 20, 8 at 25, 11 at 30, 17 at 35, 38 at 50 - the wall is level 30-35.
+# (hp-curve growth / power is the old formula, only used when hp-levels is missing.)
 hp-curve:
   base-hp: 100
   growth: 0.07
   power: 2.5
+hp-levels:
+  1: 1.0
+  10: 1.5
+  20: 2.6
+  25: 3.4
+  30: 5.5
+  35: 9.0
+  50: 22.0
+  75: 70.0
+  100: 177.0
 
 # Elites and Bosses: chance in percent per spawn (x chance-multiplier) and their multipliers.
 # scale-min / scale-max: how much bigger (0.25 = +25%, a random size between the two); glowing: outline seen

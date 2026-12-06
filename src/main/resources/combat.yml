@@ -87,13 +87,25 @@ defense:
   base-k: 100
   k-per-level: 8
 
-# Mob attacks (melee, arrows, explosions...): vanilla damage x damage-scale x (1 + growth x (level - 1)) ^ power
-#  x Elite / Boss multiplier. A zombie hits for 15 at level 1, 33 at 10, 45 at 15, 59 at 20, 177 at 50, 490 at 100
-#  (before armour). In diamond with every point in Strength a level 20 zombie kills you in about 7 hits.
+# Mob attacks (melee, arrows, explosions...): vanilla damage x damage-scale x the mob-damage-levels multiplier
+#  x Elite / Boss multiplier. "level: multiplier" points; between two points damage grows by the same percent every
+#  level. A zombie hits for 15 at level 1, 21 at 10, 32 at 20, 54 at 30, 78 at 35, 150 at 50, 490 at 100 (before
+#  armour). Hits to die with matching gear and half the points in Strength: about 9 up to level 20, 6 at 30, 4-5 at 35.
+# (growth / power is the old formula, only used when mob-damage-levels is missing.)
 mob-damage-curve:
   damage-scale: 5
   growth: 0.06
   power: 1.8
+mob-damage-levels:
+  1: 1.0
+  10: 1.4
+  20: 2.1
+  25: 2.6
+  30: 3.6
+  35: 5.2
+  50: 10.0
+  75: 20.0
+  100: 32.7
 # Falling, fire, lava, drowning, starving...: vanilla damage x (max HP / 20), so it feels like vanilla at any HP
 # (falling for 5 vanilla damage takes a quarter of your health).
 environment-percent-of-max-hp: true

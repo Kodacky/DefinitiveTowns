@@ -109,16 +109,15 @@ public final class MobScalingService {
     }
 
     /**
-     * Max HP of a mob: hp-curve.base-hp x (vanilla max health / 20) x (1 + growth x (level - 1)) ^ power x rank:
-     * a level 1 zombie has 100, level 10 339, 20 829, 50 4,131, 100 17,709 (spiders 80%, endermen 200%...).
+     * Max HP of a mob: hp-curve.base-hp x (vanilla max health / 20) x the hp-levels multiplier x rank:
+     * a level 1 zombie has 100, level 10 150, 20 260, 30 550, 35 900, 50 2,200, 100 17,700 (spiders 80%, endermen 200%...).
      */
     public double maxHp(LivingEntity e, int level, Rank rank) {
         YamlConfiguration c = cfg();
         Attribute a = plugin.compat().attribute("max_health");
         AttributeInstance inst = a == null ? null : e.getAttribute(a);
         double vanilla = inst == null ? 20 : inst.getBaseValue();
-        double hp = c.getDouble("hp-curve.base-hp", 100) * (vanilla / 20.0)
-                * Math.pow(1 + c.getDouble("hp-curve.growth", 0.07) * (level - 1), c.getDouble("hp-curve.power", 2.5));
+        double hp = c.getDouble("hp-curve.base-hp", 100) * (vanilla / 20.0) * hpMultiplier(level);
         return hp * (rank == Rank.NORMAL ? 1 : c.getDouble(rankPath(rank) + "hp", 1));
     }
 
@@ -260,9 +259,45 @@ public final class MobScalingService {
         double vanilla = inst == null ? 0 : inst.getValue();
         var c = plugin.configs().get("combat.yml");
         int level = Math.max(1, level(e));
-        return vanilla * c.getDouble("mob-damage-curve.damage-scale", 5)
-                * Math.pow(1 + c.getDouble("mob-damage-curve.growth", 0.06) * (level - 1), c.getDouble("mob-damage-curve.power", 1.8))
-                * rankDamage(e);
+        return vanilla * c.getDouble("mob-damage-curve.damage-scale", 5) * damageMultiplier(level) * rankDamage(e);
+    }
+
+    /** HP x of a level (mobs.yml hp-levels; old servers without it: the hp-curve power formula). */
+    public double hpMultiplier(int level) {
+        YamlConfiguration c = cfg();
+        double v = levelCurve(c.getConfigurationSection("hp-levels"), level);
+        return v > 0 ? v : Math.pow(1 + c.getDouble("hp-curve.growth", 0.07) * (level - 1), c.getDouble("hp-curve.power", 2.5));
+    }
+
+    /** Damage x of a level (combat.yml mob-damage-levels; without it: the mob-damage-curve power formula). */
+    public double damageMultiplier(int level) {
+        var c = plugin.configs().get("combat.yml");
+        double v = levelCurve(c.getConfigurationSection("mob-damage-levels"), level);
+        return v > 0 ? v : Math.pow(1 + c.getDouble("mob-damage-curve.growth", 0.06) * (level - 1), c.getDouble("mob-damage-curve.power", 1.8));
+    }
+
+    /**
+     * A curve given as "level: multiplier" points. Between two points the multiplier grows by the same percent every
+     * level (geometric), below the first / above the last point it stays at that point. -1 when there are no points.
+     */
+    public static double levelCurve(org.bukkit.configuration.ConfigurationSection points, int level) {
+        if (points == null) return -1;
+        java.util.TreeMap<Integer, Double> map = new java.util.TreeMap<>();
+        for (String k : points.getKeys(false)) {
+            try {
+                double v = points.getDouble(k);
+                if (v > 0) map.put(Integer.parseInt(k.trim()), v);
+            } catch (NumberFormatException ignored) {
+                // not a level
+            }
+        }
+        if (map.isEmpty()) return -1;
+        var lo = map.floorEntry(level);
+        var hi = map.ceilingEntry(level);
+        if (lo == null) return hi.getValue();
+        if (hi == null || hi.getKey().equals(lo.getKey())) return lo.getValue();
+        double t = (level - lo.getKey()) / (double) (hi.getKey() - lo.getKey());
+        return Math.exp(Math.log(lo.getValue()) * (1 - t) + Math.log(hi.getValue()) * t);
     }
 
     /** A mob from a mod (its id isn't minecraft:...). */

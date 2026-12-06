@@ -175,8 +175,7 @@ public final class DamageService {
 
     private double mobDamage(LivingEntity mob, double vanilla, int level) {
         var c = cfg();
-        double scale = c.getDouble("mob-damage-curve.damage-scale", 5)
-                * Math.pow(1 + c.getDouble("mob-damage-curve.growth", 0.06) * (level - 1), c.getDouble("mob-damage-curve.power", 1.8));
+        double scale = c.getDouble("mob-damage-curve.damage-scale", 5) * plugin.mobs().damageMultiplier(level);
         return vanilla * scale * plugin.mobs().rankDamage(mob);
     }
 
