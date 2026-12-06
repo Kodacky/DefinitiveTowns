@@ -43,5 +43,6 @@ public final class DamageListener implements Listener {
         var pdc = e.getProjectile().getPersistentDataContainer();
         pdc.set(plugin.damage().shotWeapon, PersistentDataType.STRING, weapon);
         pdc.set(plugin.damage().shotPower, PersistentDataType.DOUBLE, power);
+        pdc.set(plugin.damage().shotRarity, PersistentDataType.DOUBLE, plugin.forge().multiplier(e.getBow()));
     }
 }

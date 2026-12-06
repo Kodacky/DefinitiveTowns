@@ -1,0 +1,203 @@
+package com.definitivetowns.forge;
+
+import com.definitivetowns.DefinitiveTowns;
+import com.definitivetowns.util.ItemBuilder;
+import com.definitivetowns.util.Result;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemFlag;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
+
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Rarity upgrades (forge.yml, modules.forge): a weapon's rarity rises Common -> Uncommon -> Rare -> Epic ->
+ * Legendary at a townsfolk's forge (anvil in a Miner's / Lumberjack's menu) for money and Ascension Stars. Every step
+ * raises the damage by its percent of the damage so far (compounding: +10% then +15% of that...). The rarity is
+ * stored on the item (PDC item_rarity). Ascension Stars are nether stars that drop from mobs and can't be crafted with.
+ */
+public final class ForgeService {
+    public static final List<String> RARITIES = List.of("common", "uncommon", "rare", "epic", "legendary");
+
+    private final DefinitiveTowns plugin;
+    private final NamespacedKey rarityKey;
+    private final NamespacedKey starKey;
+
+    public ForgeService(DefinitiveTowns plugin) {
+        this.plugin = plugin;
+        this.rarityKey = plugin.keys().key("item_rarity");
+        this.starKey = plugin.keys().key("ascension_star");
+    }
+
+    private org.bukkit.configuration.file.YamlConfiguration cfg() {
+        return plugin.configs().get("forge.yml");
+    }
+
+    // ------------------------------------------------------------------ rarity
+
+    /** Rarity index of an item: 0 = common ... 4 = legendary. Staffs start at their staffs.yml rarity. */
+    public int rarity(ItemStack it) {
+        if (it == null || !it.hasItemMeta()) return 0;
+        Integer r = it.getItemMeta().getPersistentDataContainer().get(rarityKey, PersistentDataType.INTEGER);
+        if (r != null) return Math.max(0, Math.min(RARITIES.size() - 1, r));
+        var staff = plugin.staffs() == null ? null : plugin.staffs().of(it);
+        if (staff != null) return Math.max(0, RARITIES.indexOf(staff.rarity().toLowerCase(Locale.ROOT)));
+        return 0;
+    }
+
+    public String rarityId(ItemStack it) {
+        return RARITIES.get(rarity(it));
+    }
+
+    /** One upgrade step (to rarity index 1-4). */
+    private ConfigurationSection step(int toRarity) {
+        return cfg().getConfigurationSection("upgrades." + RARITIES.get(toRarity));
+    }
+
+    public double stepPercent(int toRarity) {
+        ConfigurationSection s = step(toRarity);
+        return s == null ? 0 : s.getDouble("damage-percent", 0);
+    }
+
+    public double stepMoney(int toRarity) {
+        ConfigurationSection s = step(toRarity);
+        return s == null ? 0 : s.getDouble("money", 0);
+    }
+
+    public int stepStars(int toRarity) {
+        ConfigurationSection s = step(toRarity);
+        return s == null ? 0 : s.getInt("stars", 0);
+    }
+
+    /** Damage multiplier of a rarity: every step's percent of the damage so far (1.1 x 1.15 x ...). */
+    public double multiplier(int rarity) {
+        double m = 1;
+        for (int i = 1; i <= rarity && i < RARITIES.size(); i++) m *= 1 + stepPercent(i) / 100.0;
+        return m;
+    }
+
+    /** Damage multiplier of an item (1 = common / not upgraded). */
+    public double multiplier(ItemStack it) {
+        if (!plugin.isEnabled(com.definitivetowns.Feature.FORGE) || it == null || it.getType().isAir()) return 1;
+        int base = 0;
+        var staff = plugin.staffs() == null ? null : plugin.staffs().of(it);
+        if (staff != null) base = Math.max(0, RARITIES.indexOf(staff.rarity().toLowerCase(Locale.ROOT)));
+        // a staff that is born rare only gains from the steps above its own rarity
+        return multiplier(rarity(it)) / multiplier(base);
+    }
+
+    /** Weapons with our damage numbers (combat.yml weapons / ranged, staffs), not custom items or forge.yml exclude. */
+    public boolean upgradeable(ItemStack it) {
+        if (it == null || it.getType().isAir() || it.getAmount() != 1) return false;
+        if (plugin.staffs() != null && plugin.staffs().of(it) != null) return true;
+        if (plugin.items().of(it) != null) return false;
+        for (String ex : cfg().getStringList("exclude")) if (plugin.compat().matches(ex, it.getType())) return false;
+        var combat = plugin.configs().get("combat.yml");
+        String name = it.getType().name();
+        return combat.isList("weapons." + name) || combat.isList("ranged." + name);
+    }
+
+    // ------------------------------------------------------------------ Ascension Stars
+
+    public ItemStack star(int amount) {
+        var msg = plugin.messages();
+        ItemStack it = new ItemBuilder(plugin.compat().material(cfg().getString("star.material"), Material.NETHER_STAR))
+                .name(msg.get("forge.star.name")).lore(msg.list("forge.star.lore"))
+                .modelData(cfg().getInt("star.custom-model-data", 0)).flags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build();
+        ItemMeta meta = it.getItemMeta();
+        if (meta != null) {
+            meta.getPersistentDataContainer().set(starKey, PersistentDataType.BYTE, (byte) 1);
+            it.setItemMeta(meta);
+        }
+        it.setAmount(Math.max(1, amount));
+        return it;
+    }
+
+    public boolean isStar(ItemStack it) {
+        return it != null && it.hasItemMeta() && it.getItemMeta().getPersistentDataContainer().has(starKey, PersistentDataType.BYTE);
+    }
+
+    public int stars(Player p) {
+        int n = 0;
+        for (ItemStack it : p.getInventory().getStorageContents()) if (isStar(it)) n += it.getAmount();
+        return n;
+    }
+
+    private void takeStars(Player p, int amount) {
+        ItemStack[] contents = p.getInventory().getStorageContents();
+        int left = amount;
+        for (int i = 0; i < contents.length && left > 0; i++) {
+            if (!isStar(contents[i])) continue;
+            int take = Math.min(left, contents[i].getAmount());
+            left -= take;
+            if (take >= contents[i].getAmount()) contents[i] = null;
+            else contents[i].setAmount(contents[i].getAmount() - take);
+        }
+        p.getInventory().setStorageContents(contents);
+    }
+
+    /** Chance in percent that a mob of this rank drops a star (forge.yml star.drop-chance). */
+    public double dropChance(String rank) {
+        return cfg().getDouble("star.drop-chance." + rank, cfg().getDouble("star.drop-chance.normal", 0.5));
+    }
+
+    public boolean onlyLevelledMobs() {
+        return cfg().getBoolean("star.only-levelled-mobs", true);
+    }
+
+    // ------------------------------------------------------------------ upgrading
+
+    /** Raises the rarity of the item in the player's inventory slot by one step. */
+    public Result upgrade(Player p, int slot) {
+        ItemStack it = slot < 0 ? null : p.getInventory().getItem(slot);
+        if (!upgradeable(it)) return Result.fail("forge.not-upgradeable");
+        int rarity = rarity(it);
+        if (rarity >= RARITIES.size() - 1) return Result.fail("forge.max-rarity");
+        int to = rarity + 1;
+        double money = stepMoney(to);
+        int stars = stepStars(to);
+        if (stars(p) < stars) return Result.fail("forge.not-enough-stars", "stars", stars, "have", stars(p));
+        if (money > 0 && !plugin.economy().has(p, money)) return Result.fail("forge.not-enough-money", "money", plugin.economy().format(money));
+        if (money > 0 && !plugin.economy().withdraw(p, money)) return Result.fail("forge.not-enough-money", "money", plugin.economy().format(money));
+        takeStars(p, stars);
+        ItemMeta meta = it.getItemMeta();
+        meta.getPersistentDataContainer().set(rarityKey, PersistentDataType.INTEGER, to);
+        it.setItemMeta(meta);
+        refresh(it);
+        p.getInventory().setItem(slot, it);
+        if (plugin.itemLore() != null) plugin.itemLore().refresh(p);
+        p.playSound(p.getLocation(), org.bukkit.Sound.BLOCK_ANVIL_USE, 0.8f, 1.1f);
+        return Result.ok("forge.upgraded", "item", name(it), "rarity", plugin.messages().get("forge.rarity-names." + RARITIES.get(to)),
+                "percent", com.definitivetowns.util.Text.num(stepPercent(to)));
+    }
+
+    /** Rebuilds the tooltip of a staff after its rarity changed (vanilla weapons: ItemLoreListener). */
+    public void refresh(ItemStack it) {
+        var staff = plugin.staffs() == null ? null : plugin.staffs().of(it);
+        if (staff != null) plugin.staffs().relore(it, staff);
+    }
+
+    public String name(ItemStack it) {
+        ItemMeta meta = it.getItemMeta();
+        if (meta != null && meta.hasDisplayName()) return meta.getDisplayName();
+        return com.definitivetowns.util.Text.pretty(it.getType().name());
+    }
+
+    /** A preview of the item one rarity higher (for the forge menu), or null at the top. */
+    public ItemStack preview(ItemStack it) {
+        int rarity = rarity(it);
+        if (rarity >= RARITIES.size() - 1) return null;
+        ItemStack copy = it.clone();
+        ItemMeta meta = copy.getItemMeta();
+        meta.getPersistentDataContainer().set(rarityKey, PersistentDataType.INTEGER, rarity + 1);
+        copy.setItemMeta(meta);
+        refresh(copy);
+        if (plugin.itemLore() != null) plugin.itemLore().apply(copy);
+        return copy;
+    }
+}

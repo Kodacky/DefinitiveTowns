@@ -92,6 +92,8 @@ public final class DefinitiveTowns extends JavaPlugin {
     private PlotService plots;
     private DiplomacyService diplomacy;
     private TownNpcService townNpcs;
+    private com.definitivetowns.forge.ForgeService forge;
+    private com.definitivetowns.combat.ItemLoreListener itemLore;
     private com.definitivetowns.town.NpcShopService npcShop;
     private DividendService dividends;
     private BankService bank;
@@ -163,6 +165,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         plots = new PlotService(this);
         diplomacy = new DiplomacyService(this);
         townNpcs = new TownNpcService(this);
+        forge = new com.definitivetowns.forge.ForgeService(this);
         npcShop = new com.definitivetowns.town.NpcShopService(this);
         dividends = new DividendService(this);
         bank = new BankService(this);
@@ -281,12 +284,14 @@ public final class DefinitiveTowns extends JavaPlugin {
         if (isEnabled(Feature.CUSTOM_HEALTH)) {
             register(new com.definitivetowns.combat.HealthListener(this));
             register(new com.definitivetowns.combat.DamageListener(this));
-            register(new com.definitivetowns.combat.ItemLoreListener(this));
+            itemLore = new com.definitivetowns.combat.ItemLoreListener(this);
+            register(itemLore);
         }
         if (isEnabled(Feature.TOWN_UPGRADES)) register(new com.definitivetowns.town.CropGrowthListener(this));
         if (isEnabled(Feature.TIMED_CROPS)) register(new com.definitivetowns.farming.CropTimerListener(this));
         if (isEnabled(Feature.LEVELS)) register(new com.definitivetowns.player.ChatPrefixListener(this));
         if (isEnabled(Feature.MAGIC)) register(new com.definitivetowns.magic.StaffListener(this));
+        if (isEnabled(Feature.FORGE)) register(new com.definitivetowns.forge.ForgeListener(this));
         if (isEnabled(Feature.QUESTS)) register(new QuestListener(this));
         if (isEnabled(Feature.TOWN_FOUNDING)) register(new FoundingListener(this));
     }
@@ -369,6 +374,9 @@ public final class DefinitiveTowns extends JavaPlugin {
     public PlotService plots() { return plots; }
     public DiplomacyService diplomacy() { return diplomacy; }
     public TownNpcService townNpcs() { return townNpcs; }
+    public com.definitivetowns.forge.ForgeService forge() { return forge; }
+    /** null without custom health */
+    public com.definitivetowns.combat.ItemLoreListener itemLore() { return itemLore; }
     public com.definitivetowns.town.NpcShopService npcShop() { return npcShop; }
     public DividendService dividends() { return dividends; }
     public BankService bank() { return bank; }

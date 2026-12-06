@@ -36,6 +36,8 @@ modules:
   timed-crops: true
   # Staffs and magic bolts (staffs.yml).
   magic: true
+  # Rarity upgrades at a townsfolk's forge and Ascension Stars (forge.yml).
+  forge: true
   claims: true
   treasury: true
   cash: true
@@ -449,6 +451,25 @@ banker-menu:
   sell: {slot: 40, material: HOPPER, custom-model-data: 0}
   # managers take the banker back as its egg (to place it elsewhere); others can't move it
   move: {slot: 49, material: ENDER_PEARL, custom-model-data: 0}
+
+# Forge (anvil in a Miner's / Lumberjack's menu). Single chest: slots 0-26. item = the chosen weapon (the held
+# one, or click a weapon in your inventory), cost = Ascension Stars + money, result = the weapon one rarity higher,
+# forge = the button. Steps and prices: forge.yml.
+forge-menu:
+  rows: 3
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 18, 26]}
+  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 17, 19, 25]}
+  accent-tier-2: {material: ORANGE_STAINED_GLASS_PANE, custom-model-data: 0}
+  filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
+  sign: {slot: 4, material: OAK_HANGING_SIGN, custom-model-data: 0}
+  item: {slot: 11}
+  # shown in the item slot when no weapon is chosen
+  empty: {material: ITEM_FRAME, custom-model-data: 0}
+  cost: {slot: 13}
+  result: {slot: 15}
+  # shown in the result slot at Legendary
+  maxed: {material: NETHER_STAR, custom-model-data: 0}
+  forge: {slot: 22, material: ANVIL, custom-model-data: 0}
 
 # Sell menu (hopper in an NPC's menu). Double chest: slots 0-53. Every item in the player's bags the NPC buys
 # (npc-shop.yml) goes into item-slots (the empty middle); clicking one opens the confirm menu.

@@ -114,10 +114,35 @@ public final class StaffService {
     public ItemStack item(Staff s) {
         var msg = plugin.messages();
         String rarity = s.rarity().toLowerCase(Locale.ROOT);
+        ItemStack it = new ItemBuilder(s.material()).name(msg.get("staffs.rarity-color." + rarity) + msg.raw("staffs." + s.id() + ".name"))
+                .lore(lore(s, rarity, 1)).modelData(s.modelData()).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build();
+        ItemMeta meta = it.getItemMeta();
+        if (meta != null) {
+            meta.getPersistentDataContainer().set(staffKey, PersistentDataType.STRING, s.id());
+            meta.setMaxStackSize(1); // a weapon, not a bundle of sticks
+            it.setItemMeta(meta);
+        }
+        return it;
+    }
+
+    /** New name colour and tooltip after the forge raised a staff's rarity. */
+    public void relore(ItemStack it, Staff s) {
+        ItemMeta meta = it.getItemMeta();
+        if (meta == null) return;
+        var msg = plugin.messages();
+        String rarity = plugin.forge().rarityId(it);
+        meta.setDisplayName(msg.get("staffs.rarity-color." + rarity) + msg.raw("staffs." + s.id() + ".name"));
+        meta.setLore(lore(s, rarity, plugin.forge().multiplier(it)));
+        it.setItemMeta(meta);
+    }
+
+    private List<String> lore(Staff s, String rarity, double mult) {
+        var msg = plugin.messages();
         List<String> lore = new ArrayList<>();
         lore.add(msg.get("item-tooltip.kind", "kind", msg.get("staffs.kind")));
         lore.add("");
-        lore.add(msg.get("staffs.damage", "min", s.min(), "max", s.max()));
+        lore.add(msg.get("staffs.damage", "min", com.definitivetowns.combat.ItemLoreListener.dmg(s.min() * mult),
+                "max", com.definitivetowns.combat.ItemLoreListener.dmg(s.max() * mult)));
         lore.add(msg.get("staffs.speed", "speed", Text.num(s.attacksPerSecond())));
         lore.add(msg.get("staffs.range", "range", Text.num(s.range())));
         List<String> flavor = msg.list("staffs." + s.id() + ".flavor");
@@ -129,15 +154,7 @@ public final class StaffService {
         lore.add(msg.get("staffs.use"));
         lore.add("");
         lore.add(msg.get("item-tooltip.rarity." + rarity));
-        ItemStack it = new ItemBuilder(s.material()).name(msg.get("staffs.rarity-color." + rarity) + msg.raw("staffs." + s.id() + ".name"))
-                .lore(lore).modelData(s.modelData()).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build();
-        ItemMeta meta = it.getItemMeta();
-        if (meta != null) {
-            meta.getPersistentDataContainer().set(staffKey, PersistentDataType.STRING, s.id());
-            meta.setMaxStackSize(1); // a weapon, not a bundle of sticks
-            it.setItemMeta(meta);
-        }
-        return it;
+        return lore;
     }
 
     // ------------------------------------------------------------------ casting
@@ -151,7 +168,7 @@ public final class StaffService {
         ready.put(p.getUniqueId(), now + cooldown);
         p.setCooldown(s.material(), (int) cooldown);
         p.getWorld().playSound(p.getLocation(), Sound.ENTITY_ILLUSIONER_CAST_SPELL, 0.5f, 1.6f);
-        fly(p, s);
+        fly(p, s, plugin.forge().multiplier(p.getInventory().getItemInMainHand()));
     }
 
     public void forget(UUID id) {
@@ -159,7 +176,7 @@ public final class StaffService {
     }
 
     /** The bolt: flies `speed` blocks a tick up to `range`, drawn with dust, stops at a block or the first creature. */
-    private void fly(Player caster, Staff s) {
+    private void fly(Player caster, Staff s, double rarity) {
         Location start = caster.getEyeLocation();
         Vector dir = start.getDirection().normalize();
         Particle.DustOptions dust = new Particle.DustOptions(s.color(), 1.1f);
@@ -184,7 +201,7 @@ public final class StaffService {
                     world.spawnParticle(Particle.DUST, pos.clone().add(dir.clone().multiply(d)), 1, 0, 0, 0, 0, dust);
                 }
                 if (hit != null && hit.getHitEntity() instanceof LivingEntity target) {
-                    strike(caster, s, target);
+                    strike(caster, s, target, rarity);
                     cancel();
                     return;
                 }
@@ -200,9 +217,9 @@ public final class StaffService {
     }
 
     /** Magic damage: the roll x spell power, then armour (DamageService), with vanilla's knockback and hit flash. */
-    private void strike(Player caster, Staff s, LivingEntity target) {
+    private void strike(Player caster, Staff s, LivingEntity target, double rarity) {
         double roll = s.min() + ThreadLocalRandom.current().nextInt(s.max() - s.min() + 1);
-        double damage = roll * plugin.stats().magicDamageMultiplier(caster);
+        double damage = roll * rarity * plugin.stats().magicDamageMultiplier(caster);
         target.getWorld().spawnParticle(Particle.DUST, target.getLocation().add(0, target.getHeight() / 2, 0), 12,
                 target.getWidth() / 2, target.getHeight() / 3, target.getWidth() / 2, 0, new Particle.DustOptions(s.color(), 1.4f));
         target.setNoDamageTicks(0); // a bolt always lands

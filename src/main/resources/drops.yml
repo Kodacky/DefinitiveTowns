@@ -5,7 +5,7 @@
 #  Per table:
 #    keep-vanilla: true          false = the mob's normal drops are removed
 #    items: a list of entries, each rolled on its own:
-#      item:       a material (IRON_INGOT), custom:<id> (items.yml) or staff:<id> (staffs.yml)
+#      item:       a material (IRON_INGOT), custom:<id> (items.yml), staff:<id> (staffs.yml) or ascension-star
 #      amount:     a number or [min, max]
 #      chance:     percent (100 = always)
 #      min-level / max-level: only mobs of these levels (optional)

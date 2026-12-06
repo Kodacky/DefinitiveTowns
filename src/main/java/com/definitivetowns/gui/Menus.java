@@ -507,7 +507,10 @@ public final class Menus {
                 .glow(tier >= tn.tierCount(d)).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build());
         gui.set(cfgSlot(base + "tools", 20), cfgIcon(base + "tools", Material.ANVIL)
                         .name(msg().get(mt + "tools-name")).lore(msg().list(mt + "tools-lore", "npc", tn.name(d))).build(),
-                e -> msg().send(p, "gui.village-upgrades-menu.coming-soon", "upgrade", msg().get(mt + "tools-name")));
+                e -> {
+                    if (plugin().isEnabled(Feature.FORGE)) forge(p, npc, -1);
+                    else msg().send(p, "gui.village-upgrades-menu.coming-soon", "upgrade", msg().get(mt + "tools-name"));
+                });
         gui.set(cfgSlot(base + "upgrades", 24), cfgIcon(base + "upgrades", Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE)
                         .name(msg().get(mt + "upgrades-name")).lore(msg().list(mt + "upgrades-lore", "tier", tier, "max", max)).build(),
                 e -> npcUpgrades(p, town, d));
@@ -642,6 +645,83 @@ public final class Menus {
                     p.closeInventory();
                     tn.pickUp(p, town, d).send(p);
                 });
+        gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
+    }
+
+    /**
+     * Forge (anvil in a class NPC's menu), layout in config.yml {@code forge-menu}: the chosen weapon (the one in
+     * hand, or click one in your inventory), the cost (Ascension Stars + money) and a preview one rarity higher;
+     * the anvil button forges it. Rarity steps and costs: forge.yml.
+     *
+     * @param slot player inventory slot of the chosen item, -1 = the held item
+     */
+    public static void forge(Player p, com.definitivetowns.npc.NpcData npc, int slot) {
+        if (!guard(p, Feature.FORGE)) return;
+        var tn = plugin().townNpcs();
+        var forge = plugin().forge();
+        Town town = tn.townOfNpc(npc);
+        var d = tn.defOfNpc(npc);
+        if (town == null || d == null) return;
+        String base = "forge-menu.";
+        String mt = "gui.forge-menu.";
+        var cfg = plugin().configs().main();
+        int chosen = slot >= 0 ? slot : p.getInventory().getHeldItemSlot();
+        ItemStack item = p.getInventory().getItem(chosen);
+        boolean ok = forge.upgradeable(item);
+
+        Gui gui = new Gui(Math.max(1, cfg.getInt(base + "rows", 3)), msg().get(mt + "title", "npc", tn.name(d)));
+        ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
+        for (int s : cfg.getIntegerList(base + "corner.slots")) gui.set(s, corner);
+        ItemStack accent = accentPane(base, town);
+        for (int s : cfg.getIntegerList(base + "accent.slots")) gui.set(s, accent);
+        gui.set(cfgSlot(base + "sign", 4), cfgIcon(base + "sign", Material.OAK_HANGING_SIGN)
+                .name(msg().get(mt + "sign-name", "npc", tn.name(d))).lore(msg().list(mt + "sign-lore", "npc", tn.name(d))).build());
+
+        if (!ok) {
+            gui.set(cfgSlot(base + "item", 11), cfgIcon(base + "empty", Material.ITEM_FRAME)
+                    .name(msg().get(mt + "empty-name")).lore(msg().list(mt + "empty-lore")).build());
+        } else {
+            gui.set(cfgSlot(base + "item", 11), item.clone());
+            int rarity = forge.rarity(item);
+            boolean top = rarity >= com.definitivetowns.forge.ForgeService.RARITIES.size() - 1;
+            if (top) {
+                gui.set(cfgSlot(base + "result", 15), cfgIcon(base + "maxed", Material.NETHER_STAR)
+                        .name(msg().get(mt + "maxed-name")).lore(msg().list(mt + "maxed-lore")).glow(true).build());
+            } else {
+                int to = rarity + 1;
+                int need = forge.stepStars(to);
+                int have = forge.stars(p);
+                double price = forge.stepMoney(to);
+                boolean rich = price <= 0 || plugin().economy().has(p, price);
+                String next = msg().get("forge.rarity-names." + com.definitivetowns.forge.ForgeService.RARITIES.get(to));
+                gui.set(cfgSlot(base + "cost", 13), new ItemBuilder(forge.star(Math.max(1, Math.min(64, need))))
+                        .name(msg().get(mt + "cost-name"))
+                        .lore(msg().list(mt + "cost-lore", "stars", need, "have", have, "money", money(price),
+                                "stars_mark", msg().get(have >= need ? mt + "met" : mt + "missing"),
+                                "money_mark", msg().get(rich ? mt + "met" : mt + "missing"))).build());
+                ItemStack preview = forge.preview(item);
+                if (preview != null) {
+                    var meta = preview.getItemMeta();
+                    List<String> lore = meta.hasLore() ? new ArrayList<>(meta.getLore()) : new ArrayList<>();
+                    lore.add("");
+                    lore.addAll(msg().list(mt + "result-lore", "rarity", next, "percent", Text.num(forge.stepPercent(to))));
+                    meta.setLore(lore);
+                    preview.setItemMeta(meta);
+                    gui.set(cfgSlot(base + "result", 15), preview);
+                }
+                gui.set(cfgSlot(base + "forge", 22), cfgIcon(base + "forge", Material.ANVIL)
+                                .name(msg().get(mt + "forge-name", "rarity", next))
+                                .lore(msg().list(have >= need && rich ? mt + "forge-lore" : mt + "forge-lore-missing", "rarity", next)).build(),
+                        e -> after(p, forge.upgrade(p, chosen), () -> forge(p, npc, chosen)));
+            }
+        }
+        // choose another weapon by clicking it in the inventory
+        gui.onPlayerInventoryClick(e -> {
+            if (e.getClickedInventory() == null || e.getClickedInventory() != p.getInventory()) return;
+            int clicked = e.getSlot();
+            if (forge.upgradeable(p.getInventory().getItem(clicked))) forge(p, npc, clicked);
+            else msg().send(p, "forge.not-upgradeable");
+        });
         gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }
 

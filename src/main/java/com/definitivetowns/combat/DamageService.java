@@ -41,11 +41,14 @@ public final class DamageService {
     private double pendingMagic = -1;
     final NamespacedKey shotWeapon;
     final NamespacedKey shotPower;
+    /** forge damage multiplier of the bow / crossbow that shot */
+    final NamespacedKey shotRarity;
 
     public DamageService(DefinitiveTowns plugin) {
         this.plugin = plugin;
         shotWeapon = plugin.keys().key("shot_weapon");
         shotPower = plugin.keys().key("shot_power");
+        shotRarity = plugin.keys().key("shot_rarity");
     }
 
     private YamlConfiguration cfg() {
@@ -149,18 +152,21 @@ public final class DamageService {
             resetCharge(p);
             ItemStack hand = p.getInventory().getItemInMainHand();
             double dmg = roll(meleeRange(p, hand)) * (0.2 + charge * charge * 0.8);
+            // forge rarity (not for a staff used as a club: that's fist damage)
+            if (plugin.staffs().of(hand) == null) dmg *= plugin.forge().multiplier(hand);
             if (crit) dmg *= cfg().getDouble("critical-multiplier", 1.5);
             if (hand.getType() == Material.MACE) dmg += maceBonus(p, vanilla, charge, crit);
             dmg *= 1 + stats.attackBonus(p);
             if (e.getCause() == EntityDamageEvent.DamageCause.ENTITY_SWEEP_ATTACK) dmg *= cfg().getDouble("sweep-percent", 25) / 100.0;
             return dmg;
         }
-        if (damager instanceof Trident) return roll(range("ranged.TRIDENT", 40, 55));
+        if (damager instanceof Trident t) return roll(range("ranged.TRIDENT", 40, 55)) * plugin.forge().multiplier(t.getItem());
         if (damager instanceof AbstractArrow arrow) {
             String weapon = arrow.getPersistentDataContainer().getOrDefault(shotWeapon, PersistentDataType.STRING, "BOW");
             double power = arrow.getPersistentDataContainer().getOrDefault(shotPower, PersistentDataType.DOUBLE, 1.0);
             int[] r = range("ranged." + weapon, 25, 40);
-            return roll(r) * power * (1 + stats.bowDamageBonus(p));
+            double rarity = arrow.getPersistentDataContainer().getOrDefault(shotRarity, PersistentDataType.DOUBLE, 1.0);
+            return roll(r) * power * rarity * (1 + stats.bowDamageBonus(p));
         }
         return vanilla * 5; // snowballs, eggs, potions...
     }

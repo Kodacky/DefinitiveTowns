@@ -2,6 +2,17 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.25.0 — the forge: rarity upgrades and Ascension Stars
+- The anvil in a Miner's / Lumberjack's menu opens the Forge: the held weapon (or click one in your inventory),
+  the price, and a preview one rarity higher. Common -> Uncommon -> Rare -> Epic -> Legendary adds +10% / +15% /
+  +20% / +25% damage, each on top of the last (wooden sword 15-25 -> 16.5-27.5 -> 19-31.6 -> 22.8-37.9 -> 28.5-47.4).
+  Strength and class bonuses apply on top. Works for swords, axes, tools, bows, crossbows, tridents, maces and staffs.
+- Costs (`forge.yml`): 250 / 500 / 1,500 / 5,000 money and 1 / 3 / 5 / 10 Ascension Stars.
+- Ascension Star: a nether star with its own lore, 0.5% chance to drop from levelled mobs killed by a player. It
+  can't be used in any crafting recipe (no beacons). `drops.yml` can also drop it (`item: ascension-star`).
+- Tooltips show the upgraded damage and the rarity; staffs change their name colour too.
+- `/dt admin stars [amount] [player]` gives Ascension Stars for testing.
+
 ## 0.24.1 — tweak
 - The Banker only buys gold, for more than a Miner at its highest tier pays (Miner gold ingot 3 +25% = 3.75):
   gold nugget 0.45, raw gold 3, gold ingot 4, raw gold block 27, gold block 36. `npc-shop.yml` now uses

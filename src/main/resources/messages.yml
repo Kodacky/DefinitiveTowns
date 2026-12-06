@@ -534,6 +534,32 @@ items:
   unknown: "%prefix%&cNo item called &e%item% &cexists in the armoury."
   given: "%prefix%&aGave %amount%x &e%item% &ato &e%player%&a."
 
+forge:
+  star:
+    name: "&d&lAscension Star"
+    lore:
+      - "&7A shard of fallen starlight that"
+      - "&7still hums with power."
+      - ""
+      - "&7Bring it to a townsfolk's forge - the"
+      - "&7anvil in a Miner's or Lumberjack's menu."
+      - "&7A skilled hand can work it into your"
+      - "&7weapons and raise their rarity."
+      - ""
+      - "&8Can't be used for crafting"
+    dropped: "%prefix%&d✦ &fAn &d&lAscension Star &ffalls from the slain beast!"
+  rarity-names:
+    common: "&fCommon"
+    uncommon: "&aUncommon"
+    rare: "&9Rare"
+    epic: "&5Epic"
+    legendary: "&6Legendary"
+  upgraded: "%prefix%&aThe hammer rings: %item% &ais now %rarity% &7(+%percent%% damage)&a!"
+  not-upgradeable: "%prefix%&cThe forge can only raise weapons (swords, axes, tools, bows, staffs...)."
+  max-rarity: "%prefix%&6This weapon is already Legendary."
+  not-enough-stars: "%prefix%&cYou need &d%stars%x Ascension Star &c(you have %have%)."
+  not-enough-money: "%prefix%&cThe forge's price is &6%money%&c."
+
 npc-shop:
   sold: "%prefix%&aYou sold &f%amount%x %item% &ato %npc% &afor &6%money%&a."
   nothing: "%prefix%&cYou have no %item% left to sell."
@@ -600,6 +626,7 @@ mods:
   entry: "&8- &e%id% &7%name% &8%version% (%loader%)"
 
 admin:
+  stars-given: "%prefix%&aGave &d%amount%x Ascension Star &ato &e%player%&a."
   done: "%prefix%&a%player%: level %level%, points %points%."
   cheat-on: "%prefix%&d&lCheat mode ON. &7Founding, upgrades and tier-ups skip their requirements and cost nothing for you. &8(/dt admin cheat to turn off; a restart turns it off)"
   cheat-off: "%prefix%&7Cheat mode &cOFF&7. The realm's rules apply to you again."
@@ -1387,6 +1414,43 @@ gui:
       - ""
       - "&eClick to take their egg"
       - "&8Leader and assistants only"
+  forge-menu:
+    title: "&8The Forge of %npc%"
+    sign-name: "&6&lThe Forge"
+    sign-lore:
+      - "&7\"Bring me a weapon and Ascension Stars,"
+      - "&7and I'll hammer the starlight into it.\""
+      - ""
+      - "&7Each step raises the weapon's rarity and"
+      - "&7its damage: &aUncommon &f+10%&7, &9Rare &f+15%&7,"
+      - "&5Epic &f+20%&7, &6Legendary &f+25%&7 - each on"
+      - "&7top of the last."
+      - ""
+      - "&eClick a weapon in your inventory to choose it"
+    empty-name: "&7&lNo weapon chosen"
+    empty-lore:
+      - "&7Hold a weapon when you open the forge,"
+      - "&7or click one in your inventory."
+    cost-name: "&d&lThe Price"
+    cost-lore:
+      - "%stars_mark% &d%stars%x Ascension Star &8(you have %have%)"
+      - "%money_mark% &6%money%"
+    met: "&a✔"
+    missing: "&c✘"
+    result-lore:
+      - "&8» &7Becomes %rarity% &7(&f+%percent%% &7damage)"
+    maxed-name: "&6&lLegendary"
+    maxed-lore:
+      - "&7This weapon has reached its peak."
+      - "&7No forge can raise it further."
+    forge-name: "&6&lForge: %rarity%"
+    forge-lore:
+      - "&7Hammer the stars into the weapon."
+      - ""
+      - "&eClick to forge"
+    forge-lore-missing:
+      - "&7You lack what the forge demands."
+      - "&7Stars drop rarely from slain monsters."
   npc-sell-menu:
     title: "&8Trade with %npc%"
     button-name: "&6&lSell Goods"

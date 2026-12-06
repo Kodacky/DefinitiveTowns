@@ -73,7 +73,9 @@ public final class MobDropListener implements Listener {
         String id = String.valueOf(entry.get("item"));
         String lower = id.toLowerCase(Locale.ROOT);
         ItemStack item = null;
-        if (lower.startsWith("custom:")) {
+        if (lower.equals("ascension-star") || lower.equals("upgrade-star")) {
+            item = plugin.forge().star(amount);
+        } else if (lower.startsWith("custom:")) {
             item = plugin.items().create(id.substring(7), amount);
         } else if (lower.startsWith("staff:")) {
             var staff = plugin.staffs().get(id.substring(6));

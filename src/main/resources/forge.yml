@@ -1,0 +1,28 @@
+# ============================================================================
+#  The forge (modules.forge): the anvil in a Miner's / Lumberjack's menu raises a weapon's rarity
+#  Common -> Uncommon -> Rare -> Epic -> Legendary. Every step adds its damage-percent of the damage so far, so the
+#  steps compound:  wooden sword 15-25 -> Uncommon 16.5-27.5 -> Rare 19-31.6 -> Epic 22.8-37.9 -> Legendary 28.5-47.4
+#  (x1.10, x1.265, x1.518, x1.898). Strength and class bonuses then apply on top as before.
+#  Weapons: everything with damage in combat.yml (weapons, ranged) and staffs; not custom items, not `exclude`.
+#  Texts: messages.yml forge.
+# ============================================================================
+upgrades:
+  uncommon:  {damage-percent: 10, money: 250,  stars: 1}
+  rare:      {damage-percent: 15, money: 500,  stars: 3}
+  epic:      {damage-percent: 20, money: 1500, stars: 5}
+  legendary: {damage-percent: 25, money: 5000, stars: 10}
+
+# Items that can't be upgraded (materials, modded keys).
+exclude: [WOODEN_HOE, STONE_HOE, IRON_HOE, GOLDEN_HOE, DIAMOND_HOE, NETHERITE_HOE]
+
+# Ascension Star: the forge's catalyst. A nether star underneath (it can't be crafted with - no beacons).
+star:
+  material: NETHER_STAR
+  custom-model-data: 0
+  # chance in percent to drop when a player kills a mob, per rank (normal / elite / boss)
+  drop-chance:
+    normal: 0.5
+    elite: 0.5
+    boss: 0.5
+  # true = only mobs with a level (vanilla hostile mobs) can drop it
+  only-levelled-mobs: true

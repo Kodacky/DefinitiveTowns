@@ -82,8 +82,9 @@ public final class ItemLoreListener implements Listener {
     }
 
     /** Writes our lines into one item; true when it changed. */
-    private boolean apply(ItemStack it) {
-        List<String> lines = lines(it.getType());
+    public boolean apply(ItemStack it) {
+        if (plugin.staffs() != null && plugin.staffs().of(it) != null) return false; // staffs build their own tooltip
+        List<String> lines = lines(it);
         ItemMeta meta = it.getItemMeta();
         if (meta == null) return false;
         int previous = meta.getPersistentDataContainer().getOrDefault(linesKey, PersistentDataType.INTEGER, 0);
@@ -125,19 +126,23 @@ public final class ItemLoreListener implements Listener {
      * </pre>
      * Vanilla items are always Common; the rarity line is ready for our own items.
      */
-    private List<String> lines(Material type) {
+    private List<String> lines(ItemStack item) {
+        Material type = item.getType();
+        // forge upgrades (forge.yml): the rarity raises the damage
+        double mult = plugin.forge() == null ? 1 : plugin.forge().multiplier(item);
+        String rarity = plugin.forge() == null ? "common" : plugin.forge().rarityId(item);
         var combat = plugin.configs().get("combat.yml");
         var msg = plugin.messages();
         String name = type.name();
         List<String> stats = new ArrayList<>();
         List<Integer> melee = combat.getIntegerList("weapons." + name);
         if (melee.size() >= 2) {
-            stats.add(msg.get("item-tooltip.damage", "min", melee.get(0), "max", melee.get(1)));
+            stats.add(msg.get("item-tooltip.damage", "min", dmg(melee.get(0) * mult), "max", dmg(melee.get(1) * mult)));
             String speed = speed(type);
             if (speed != null) stats.add(msg.get("item-tooltip.speed", "speed", msg.get("item-tooltip.speeds." + speed)));
         }
         List<Integer> ranged = combat.getIntegerList("ranged." + name);
-        if (ranged.size() >= 2) stats.add(msg.get("item-tooltip.ranged", "min", ranged.get(0), "max", ranged.get(1)));
+        if (ranged.size() >= 2) stats.add(msg.get("item-tooltip.ranged", "min", dmg(ranged.get(0) * mult), "max", dmg(ranged.get(1) * mult)));
         double armor = combat.getDouble("armor." + name, 0);
         if (armor > 0) stats.add(msg.get("item-tooltip.armor", "armor", Text.num(armor)));
         if (stats.isEmpty()) return List.of();
@@ -155,10 +160,16 @@ public final class ItemLoreListener implements Listener {
             out.addAll(flavor);
         }
         out.add("");
-        out.add(msg.get("item-tooltip.rarity.common"));
+        out.add(msg.get("item-tooltip.rarity." + rarity));
         List<String> colored = new ArrayList<>();
         for (String line : out) colored.add(Text.color(line));
         return colored;
+    }
+
+    /** 16.5, 25, 18.2 - one decimal only when needed. */
+    public static String dmg(double v) {
+        double r = Math.round(v * 10) / 10.0;
+        return r == Math.rint(r) ? String.valueOf((long) r) : String.valueOf(r);
     }
 
     private static String kind(String name) {

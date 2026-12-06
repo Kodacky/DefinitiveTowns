@@ -16,6 +16,7 @@ public enum Feature {
     CUSTOM_HEALTH("custom-health"),
     TIMED_CROPS("timed-crops"),
     MAGIC("magic"),
+    FORGE("forge"),
     CLAIMS("claims"),
     TREASURY("treasury"),
     CASH("cash"),
