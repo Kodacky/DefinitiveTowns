@@ -311,6 +311,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         if (isEnabled(Feature.CHUNK_SHOP)) tasks.add(chunkShop.start());
         if (isEnabled(Feature.PLOTS)) tasks.add(plots.start());
         if (isEnabled(Feature.TIMED_CROPS)) tasks.add(cropTimer.start());
+        if (isEnabled(Feature.MOB_SCALING)) tasks.add(mobs.startRankEffects());
         if (isEnabled(Feature.LEVELS) && configs.main().getBoolean("nameplates.enabled", true)) tasks.add(nameplates.start());
         if (isEnabled(Feature.JOURNEYMAP)) {
             BukkitTask t = journeyMap.start();

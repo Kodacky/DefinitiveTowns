@@ -42,4 +42,10 @@ public final class MobListener implements Listener {
             plugin.messages().send(killer, "mobs.money-reward", "amount", plugin.economy().format(money), "level", level);
         }
     }
+
+    /** Elites / Bosses that were saved with their chunk get their particles back. */
+    @EventHandler
+    public void onEntitiesLoad(org.bukkit.event.world.EntitiesLoadEvent e) {
+        for (org.bukkit.entity.Entity en : e.getEntities()) if (en instanceof LivingEntity le) plugin.mobs().track(le);
+    }
 }

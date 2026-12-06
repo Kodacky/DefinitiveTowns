@@ -3,6 +3,7 @@ package com.definitivetowns.mob;
 import com.definitivetowns.DefinitiveTowns;
 import com.definitivetowns.util.Text;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
@@ -159,6 +160,67 @@ public final class MobScalingService {
             e.setCustomName(Text.color(name));
             e.setCustomNameVisible(c.getBoolean("name-tag.always-visible", false) || (rank != Rank.NORMAL && c.getBoolean("ranks.name-always-visible", true)));
             e.setRemoveWhenFarAway(rank == Rank.NORMAL);
+        }
+        if (rank != Rank.NORMAL) showRank(e, rank);
+    }
+
+    // ------------------------------------------------------------------ Elite / Boss looks
+
+    /** Elites and Bosses on loaded chunks, for their particles. */
+    private final java.util.Set<LivingEntity> ranked = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+    /**
+     * Makes an Elite / Boss stand out (mobs.yml ranks.<rank>): bigger (scale-min..scale-max, +25% = 0.25), glowing
+     * if set, and particles around it (see {@link #startRankEffects}).
+     */
+    private void showRank(LivingEntity e, Rank rank) {
+        YamlConfiguration c = cfg();
+        String path = rankPath(rank);
+        double min = c.getDouble(path + "scale-min", rank == Rank.BOSS ? 0.5 : 0.25);
+        double max = Math.max(min, c.getDouble(path + "scale-max", rank == Rank.BOSS ? 1.5 : 0.25));
+        double bonus = min + ThreadLocalRandom.current().nextDouble() * (max - min);
+        Attribute scale = plugin.compat().attribute("scale");
+        AttributeInstance inst = scale == null ? null : e.getAttribute(scale);
+        NamespacedKey key = plugin.keys().key("rank_scale");
+        if (inst != null && bonus > 0) {
+            for (AttributeModifier m : new java.util.ArrayList<>(inst.getModifiers())) if (key.equals(m.getKey())) inst.removeModifier(m);
+            inst.addModifier(new AttributeModifier(key, bonus, AttributeModifier.Operation.ADD_SCALAR, EquipmentSlotGroup.ANY));
+        }
+        e.setGlowing(c.getBoolean(path + "glowing", rank == Rank.BOSS));
+        ranked.add(e);
+    }
+
+    /** Elites / Bosses of a freshly loaded chunk get their particles again. */
+    public void track(LivingEntity e) {
+        if (rank(e) != Rank.NORMAL) ranked.add(e);
+    }
+
+    /** Particles around Elites and Bosses (mobs.yml ranks.<rank>.particle / particle-count), every 10 ticks. */
+    public org.bukkit.scheduler.BukkitTask startRankEffects() {
+        return org.bukkit.Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            var it = ranked.iterator();
+            while (it.hasNext()) {
+                LivingEntity e = it.next();
+                if (e == null || !e.isValid()) {
+                    it.remove();
+                    continue;
+                }
+                Rank rank = rank(e);
+                String path = rankPath(rank);
+                org.bukkit.Particle particle = particle(cfg().getString(path + "particle", rank == Rank.BOSS ? "SOUL_FIRE_FLAME" : "WAX_ON"));
+                if (particle == null) continue;
+                double h = e.getHeight();
+                e.getWorld().spawnParticle(particle, e.getLocation().add(0, h / 2, 0), cfg().getInt(path + "particle-count", rank == Rank.BOSS ? 12 : 6),
+                        e.getWidth() * 0.6, h * 0.4, e.getWidth() * 0.6, 0.01);
+            }
+        }, 10L, 10L);
+    }
+
+    private static org.bukkit.Particle particle(String name) {
+        try {
+            return org.bukkit.Particle.valueOf(name.toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException | NullPointerException ex) {
+            return null;
         }
     }
 

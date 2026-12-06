@@ -2,6 +2,11 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.21.2 — tweak
+- Elites are 25% bigger and give off orange sparks (WAX_ON); Bosses are 50-150% bigger (random), glow through walls
+  and burn with blue soul flames. Size, glow and particles per rank in `mobs.yml ranks` (scale-min / scale-max,
+  glowing, particle, particle-count). Saved Elites / Bosses get their particles back when their chunk loads.
+
 ## 0.21.1 — tweak
 - Steeper wall around mob level 15-20: mob HP 100 x (1 + 0.07 x (level - 1))^2.5 (level 10: 339, 20: 829, 50: 4,131),
   mob damage vanilla x 5 x (1 + 0.06 x (level - 1))^1.8 (zombie level 20: 59), defence K = 100 + 8 per attacker level.
