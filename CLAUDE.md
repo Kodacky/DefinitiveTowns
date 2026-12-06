@@ -3,8 +3,9 @@
 Minecraft 1.21.1 Bukkit plugin (economy / claims / towns / RPG progression). Java 21, Gradle Kotlin DSL.
 
 ## Rules
-- **Versioning** (`gradle.properties` → `pluginVersion`, see VERSIONING.md): bugfix +0.0.1; new content
-  +0.1.0 and reset the bugfix number to 0. Add a CHANGELOG.md entry for every bump.
+- **Versioning** (`gradle.properties` → `pluginVersion`, see VERSIONING.md): bugfixes, tweaks and small
+  admin / debug tools +0.0.1; new gameplay content players use (menus, upgrades, NPCs, systems) +0.1.0 and
+  reset the bugfix number to 0. Add a CHANGELOG.md entry for every bump.
 - **Everything configurable**: every feature has a `modules.<key>` switch in config.yml and its values in a
   config file. No hard-coded gameplay numbers or player-facing text (text goes in messages.yml).
 - **Bukkit by default, Arclight-compatible**: compile against spigot-api only (no Paper-only API, no NMS).
