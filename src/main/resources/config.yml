@@ -406,6 +406,8 @@ class-menu:
   upgrades: {slot: 24, material: NETHERITE_UPGRADE_SMITHING_TEMPLATE, custom-model-data: 0}
   # quests (Quests menu)
   quests: {slot: 31, material: BOOK, custom-model-data: 0}
+  # sell goods to the NPC (npc-shop.yml; only NPCs that buy something)
+  sell: {slot: 40, material: HOPPER, custom-model-data: 0}
   # managers take the NPC back as its egg; others can't move it
   move: {slot: 49, material: ENDER_PEARL, custom-model-data: 0}
 
@@ -443,8 +445,37 @@ banker-menu:
   upgrades: {slot: 24, material: NETHERITE_UPGRADE_SMITHING_TEMPLATE, custom-model-data: 0}
   # quests (Quests menu)
   quests: {slot: 31, material: BOOK, custom-model-data: 0}
+  # sell valuables to the banker (npc-shop.yml)
+  sell: {slot: 40, material: HOPPER, custom-model-data: 0}
   # managers take the banker back as its egg (to place it elsewhere); others can't move it
   move: {slot: 49, material: ENDER_PEARL, custom-model-data: 0}
+
+# Sell menu (hopper in an NPC's menu). Double chest: slots 0-53. Every item in the player's bags the NPC buys
+# (npc-shop.yml) goes into item-slots (the empty middle); clicking one opens the confirm menu.
+npc-sell-menu:
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
+  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 17, 36, 44, 46, 52]}
+  # Towns (tier 2) use orange accents in the same slots
+  accent-tier-2: {material: ORANGE_STAINED_GLASS_PANE, custom-model-data: 0}
+  border: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0, slots: [2, 3, 5, 6, 18, 26, 27, 35, 47, 48, 50, 51]}
+  sign: {slot: 4, material: OAK_HANGING_SIGN, custom-model-data: 0}
+  # back to the NPC's menu
+  back: {slot: 49, material: BARRIER, custom-model-data: 0}
+  item-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43]
+
+# Sell confirmation. Single chest: slots 0-26. item = the chosen item; confirm sells one stack (or what is left);
+# sell-all (below the item) sells every one in the bags - only for common goods (npc-shop.yml sell-all: true).
+npc-sell-confirm-menu:
+  rows: 3
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 18, 26]}
+  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 4, 7, 9, 17, 19, 25]}
+  accent-tier-2: {material: ORANGE_STAINED_GLASS_PANE, custom-model-data: 0}
+  # every other empty slot
+  filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
+  cancel: {slot: 11, material: RED_CONCRETE, custom-model-data: 0}
+  item: {slot: 13}
+  confirm: {slot: 15, material: GREEN_CONCRETE, custom-model-data: 0}
+  sell-all: {slot: 22, material: HOPPER, custom-model-data: 0}
 
 # Custom health (modules.custom-health): the plugin keeps every player's and mob's HP itself; vanilla hearts
 # only show the share left. Town NPCs have their own HP (town-npcs.yml health) and can't be hurt yet.

@@ -2,6 +2,15 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.24.0 — selling to townsfolk
+- A hopper under the quest book in the Miner's, Lumberjack's and Banker's menus opens their sell menu: every item
+  in your bags that NPC buys, with the amount, the price each and the total.
+- Clicking an item opens the confirmation: red concrete = back, the item in the middle, green concrete = sell one
+  stack; common goods (cobblestone, stone, logs, planks...) also get a hopper below the item to sell all of them.
+- Low prices on purpose (`npc-shop.yml`): cobblestone 0.10, stone 0.15, logs 0.25, coal 0.75, iron ingot 2, gold
+  ingot 3, emerald 8, diamond 20... The Miner buys stone and ores, the Lumberjack logs, planks and saplings, the
+  Banker gold, emeralds and diamonds. The NPC's sell-bonus-percent by tier (0-25%) is added. Only plain items.
+
 ## 0.23.3 — tweak
 - Founding a Village costs 1,000 money (was 5,000), besides the logs, cobblestone and bread
   (`config.yml town-founding.village-cost`, replaces `village-requirements`).

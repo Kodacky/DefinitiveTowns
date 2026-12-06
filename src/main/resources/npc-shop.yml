@@ -1,0 +1,58 @@
+# ============================================================================
+#  What townsfolk buy (hopper in an NPC's menu). Prices are per item and deliberately low: selling to an NPC
+#  is a small income before towns, the market and diplomacy, never a way to get rich.
+#  The NPC's sell-bonus-percent (town-npcs.yml effects, by its tier) is added on top.
+#
+#  shops.<npc id from town-npcs.yml>:
+#    <item>: {price: <money per item>, sell-all: <true = the confirm menu offers "sell all" (common goods)>}
+#  <item> is a material (COBBLESTONE), a modded key ("create:zinc_ingot") or an item tag ("#minecraft:logs").
+#  The first entry that matches an item sets its price. price: 0 = the NPC doesn't buy it.
+#  Only plain items are bought (no renamed, enchanted or custom items).
+# ============================================================================
+shops:
+  miner:
+    COBBLESTONE: {price: 0.1, sell-all: true}
+    COBBLED_DEEPSLATE: {price: 0.1, sell-all: true}
+    STONE: {price: 0.15, sell-all: true}
+    DEEPSLATE: {price: 0.15, sell-all: true}
+    ANDESITE: {price: 0.1, sell-all: true}
+    DIORITE: {price: 0.1, sell-all: true}
+    GRANITE: {price: 0.1, sell-all: true}
+    TUFF: {price: 0.1, sell-all: true}
+    CALCITE: {price: 0.1, sell-all: true}
+    BLACKSTONE: {price: 0.1, sell-all: true}
+    BASALT: {price: 0.1, sell-all: true}
+    NETHERRACK: {price: 0.05, sell-all: true}
+    GRAVEL: {price: 0.05, sell-all: true}
+    FLINT: {price: 0.2, sell-all: true}
+    COAL: {price: 0.75, sell-all: true}
+    RAW_COPPER: {price: 0.4, sell-all: true}
+    COPPER_INGOT: {price: 0.6, sell-all: true}
+    RAW_IRON: {price: 1.5, sell-all: false}
+    IRON_INGOT: {price: 2, sell-all: false}
+    RAW_GOLD: {price: 2, sell-all: false}
+    GOLD_INGOT: {price: 3, sell-all: false}
+    REDSTONE: {price: 0.3, sell-all: true}
+    LAPIS_LAZULI: {price: 0.5, sell-all: true}
+    QUARTZ: {price: 0.75, sell-all: false}
+    AMETHYST_SHARD: {price: 0.5, sell-all: false}
+    EMERALD: {price: 8, sell-all: false}
+    DIAMOND: {price: 20, sell-all: false}
+    NETHERITE_SCRAP: {price: 40, sell-all: false}
+    NETHERITE_INGOT: {price: 200, sell-all: false}
+  lumberjack:
+    # logs, stems and wood blocks (stripped too)
+    "#minecraft:logs": {price: 0.25, sell-all: true}
+    "#minecraft:planks": {price: 0.05, sell-all: true}
+    "#minecraft:saplings": {price: 0.1, sell-all: true}
+    STICK: {price: 0.01, sell-all: true}
+    CHARCOAL: {price: 0.5, sell-all: true}
+    APPLE: {price: 0.5, sell-all: false}
+  banker:
+    GOLD_NUGGET: {price: 0.3, sell-all: true}
+    GOLD_INGOT: {price: 3, sell-all: false}
+    GOLD_BLOCK: {price: 27, sell-all: false}
+    EMERALD: {price: 8, sell-all: false}
+    EMERALD_BLOCK: {price: 72, sell-all: false}
+    DIAMOND: {price: 20, sell-all: false}
+    DIAMOND_BLOCK: {price: 180, sell-all: false}

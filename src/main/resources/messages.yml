@@ -534,6 +534,12 @@ items:
   unknown: "%prefix%&cNo item called &e%item% &cexists in the armoury."
   given: "%prefix%&aGave %amount%x &e%item% &ato &e%player%&a."
 
+npc-shop:
+  sold: "%prefix%&aYou sold &f%amount%x %item% &ato %npc% &afor &6%money%&a."
+  nothing: "%prefix%&cYou have no %item% left to sell."
+  not-bought: "%prefix%&cThey have no interest in that."
+  no-economy: "%prefix%&cThe coin chest is locked - no economy is running."
+
 mobs:
   money-reward: "&7+&a%amount% &8(Lv.%level%)"
   kill-reward: "&8⚔ &7You slew %mob%&7. &b+%xp% XP &8| &6+%money%"
@@ -1381,6 +1387,70 @@ gui:
       - ""
       - "&eClick to take their egg"
       - "&8Leader and assistants only"
+  npc-sell-menu:
+    title: "&8Trade with %npc%"
+    button-name: "&6&lSell Goods"
+    button-lore:
+      - "&7%npc% &7will buy some of what"
+      - "&7you carry - for a modest price."
+      - ""
+      - "&eClick to sell"
+    button-lore-miner:
+      - "&7Stone, ores and ingots - %npc%"
+      - "&7always needs more for the mine."
+      - ""
+      - "&eClick to sell"
+    button-lore-lumberjack:
+      - "&7Logs, planks and saplings -"
+      - "&7%npc% &7takes them off your hands."
+      - ""
+      - "&eClick to sell"
+    button-lore-banker:
+      - "&7Gold, emeralds and diamonds -"
+      - "&7the bank buys what glitters."
+      - ""
+      - "&eClick to sell"
+    sign-name: "%npc%"
+    sign-lore:
+      - "&7\"Show me what you've got.\""
+    sign-lore-miner:
+      - "&7\"Stone, coal, ores, ingots... the mine"
+      - "&7eats it all. I can't pay much, mind you.\""
+    sign-lore-lumberjack:
+      - "&7\"Good timber, saplings, planks - I'll"
+      - "&7take them. Coins are coins, eh?\""
+    sign-lore-banker:
+      - "&7\"Gold and gems, the only honest"
+      - "&7currency. Let me see them.\""
+    sign-bonus: "&aTier bonus: &f+%bonus%% &7on every price"
+    nothing: "&cYou carry nothing I'd buy."
+    item-lore:
+      - "&7In your bags: &f%amount%"
+      - "&7Price: &6%price% &7each"
+      - "&7All of it: &6%total%"
+      - ""
+      - "&eClick to sell"
+  npc-sell-confirm-menu:
+    title: "&8Sell %item%?"
+    item-lore:
+      - "&7In your bags: &f%amount%"
+      - "&7Price: &6%price% &7each"
+    cancel-name: "&c&lNot now"
+    cancel-lore:
+      - "&7Back to the goods."
+    confirm-name: "&a&lSell"
+    confirm-lore:
+      - "&7Sell &f%amount%x %item%"
+      - "&7for &6%money%&7."
+      - ""
+      - "&eClick to confirm"
+    sell-all-name: "&6&lSell Them All"
+    sell-all-lore:
+      - "&7Empty your bags of every"
+      - "&f%item% &7- &f%amount% &7in total."
+      - "&7You receive &6%money%&7."
+      - ""
+      - "&eClick to sell everything"
   banker-menu:
     title: "&8%npc%"
     sign-name: "%npc%"

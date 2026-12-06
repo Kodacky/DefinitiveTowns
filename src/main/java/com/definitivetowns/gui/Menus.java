@@ -514,6 +514,7 @@ public final class Menus {
         gui.set(cfgSlot(base + "quests", 31), cfgIcon(base + "quests", Material.BOOK)
                         .name(msg().get(mt + "quests-name")).lore(msg().list(mt + "quests-lore", "npc", tn.name(d))).build(),
                 e -> npcQuests(p, npc, 0));
+        sellButton(gui, p, npc, d, base);
         gui.set(cfgSlot(base + "move", 49), cfgIcon(base + "move", Material.ENDER_PEARL)
                         .name(msg().get(mt + "move-name", "npc", tn.name(d))).lore(msg().list(mt + "move-lore")).build(),
                 e -> {
@@ -634,6 +635,7 @@ public final class Menus {
         gui.set(cfgSlot(base + "quests", 31), cfgIcon(base + "quests", Material.BOOK)
                         .name(msg().get(mt + "quests-name")).lore(msg().list(mt + "quests-lore")).build(),
                 e -> npcQuests(p, npc, 0));
+        sellButton(gui, p, npc, d, base);
         gui.set(cfgSlot(base + "move", 49), cfgIcon(base + "move", Material.ENDER_PEARL)
                         .name(msg().get(mt + "move-name")).lore(msg().list(mt + "move-lore")).build(),
                 e -> {
@@ -641,6 +643,126 @@ public final class Menus {
                     tn.pickUp(p, town, d).send(p);
                 });
         gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
+    }
+
+    /** Hopper under the quest book: the NPC's sell menu (only NPCs that buy something, npc-shop.yml). */
+    private static void sellButton(Gui gui, Player p, com.definitivetowns.npc.NpcData npc, com.definitivetowns.town.TownNpcService.Def d, String base) {
+        if (!plugin().npcShop().hasShop(d)) return;
+        String name = plugin().townNpcs().name(d);
+        gui.set(cfgSlot(base + "sell", 40), cfgIcon(base + "sell", Material.HOPPER)
+                        .name(msg().get("gui.npc-sell-menu.button-name"))
+                        .lore(msg().list("gui.npc-sell-menu.button-lore-" + d.id(), "npc", name).isEmpty()
+                                ? msg().list("gui.npc-sell-menu.button-lore", "npc", name)
+                                : msg().list("gui.npc-sell-menu.button-lore-" + d.id(), "npc", name)).build(),
+                e -> npcSell(p, npc));
+    }
+
+    /**
+     * Sell menu (design 2026-12-06; hopper in an NPC's menu), layout in config.yml {@code npc-sell-menu}: every
+     * item in the player's bags the NPC buys (npc-shop.yml) in the empty middle, with amount and price. Clicking one
+     * opens {@link #npcSellConfirm}. Barrier = back to the NPC's menu.
+     */
+    public static void npcSell(Player p, com.definitivetowns.npc.NpcData npc) {
+        var tn = plugin().townNpcs();
+        var shop = plugin().npcShop();
+        Town town = tn.townOfNpc(npc);
+        var d = tn.defOfNpc(npc);
+        if (town == null || d == null) return;
+        String base = "npc-sell-menu.";
+        String mt = "gui.npc-sell-menu.";
+        var cfg = plugin().configs().main();
+        Gui gui = new Gui(msg().get(mt + "title", "npc", tn.name(d)));
+        ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "corner.slots")) gui.set(slot, corner);
+        ItemStack accent = accentPane(base, town);
+        for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
+        ItemStack border = cfgIcon(base + "border", Material.BLACK_STAINED_GLASS_PANE).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "border.slots")) gui.set(slot, border);
+
+        var goods = shop.sellable(p, d);
+        double bonus = shop.bonusPercent(town, d);
+        List<String> sign = new ArrayList<>(msg().list(mt + "sign-lore-" + d.id(), "npc", tn.name(d)));
+        if (sign.isEmpty()) sign.addAll(msg().list(mt + "sign-lore", "npc", tn.name(d)));
+        if (bonus > 0) sign.add(msg().get(mt + "sign-bonus", "bonus", Text.num(bonus)));
+        if (goods.isEmpty()) {
+            sign.add("");
+            sign.add(msg().get(mt + "nothing"));
+        }
+        gui.set(cfgSlot(base + "sign", 4), cfgIcon(base + "sign", Material.OAK_HANGING_SIGN)
+                .name(msg().get(mt + "sign-name", "npc", tn.name(d))).lore(sign).build());
+        gui.set(cfgSlot(base + "back", 49), cfgIcon(base + "back", Material.BARRIER).name(msg().get("gui.back")).build(),
+                e -> tn.open(p, npc));
+
+        List<Integer> slots = cfg.getIntegerList(base + "item-slots");
+        int i = 0;
+        for (var entry : goods.entrySet()) {
+            if (i >= slots.size()) break;
+            Material m = entry.getKey();
+            int have = entry.getValue();
+            var offer = shop.offer(d, m);
+            double unit = shop.unitPrice(town, d, offer);
+            ItemStack icon = new ItemBuilder(m).amount(Math.max(1, Math.min(64, have)))
+                    .lore(msg().list(mt + "item-lore", "amount", have, "price", money(unit),
+                            "total", money(com.definitivetowns.town.NpcShopService.round(unit * have))))
+                    .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build();
+            gui.set(slots.get(i++), icon, e -> npcSellConfirm(p, npc, m));
+        }
+        gui.open(p);
+    }
+
+    /**
+     * Sell confirmation (design 2026-12-06), layout in config.yml {@code npc-sell-confirm-menu}: the item in the
+     * middle, red concrete = back, green concrete = sell one stack (or what is left), hopper below the item = sell
+     * every one in the bags (common goods only, npc-shop.yml sell-all).
+     */
+    public static void npcSellConfirm(Player p, com.definitivetowns.npc.NpcData npc, Material m) {
+        var tn = plugin().townNpcs();
+        var shop = plugin().npcShop();
+        Town town = tn.townOfNpc(npc);
+        var d = tn.defOfNpc(npc);
+        if (town == null || d == null) return;
+        var offer = shop.offer(d, m);
+        int have = shop.count(p, m);
+        if (offer == null || have <= 0) {
+            npcSell(p, npc);
+            return;
+        }
+        String base = "npc-sell-confirm-menu.";
+        String mt = "gui.npc-sell-confirm-menu.";
+        var cfg = plugin().configs().main();
+        double unit = shop.unitPrice(town, d, offer);
+        int stack = Math.min(have, m.getMaxStackSize());
+        String item = Text.pretty(m.name());
+        Gui gui = new Gui(Math.max(1, cfg.getInt(base + "rows", 3)), msg().get(mt + "title", "item", item));
+        ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "corner.slots")) gui.set(slot, corner);
+        ItemStack accent = accentPane(base, town);
+        for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
+
+        gui.set(cfgSlot(base + "item", 13), new ItemBuilder(m).amount(stack)
+                .lore(msg().list(mt + "item-lore", "amount", have, "price", money(unit)))
+                .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build());
+        gui.set(cfgSlot(base + "cancel", 11), cfgIcon(base + "cancel", Material.RED_CONCRETE)
+                .name(msg().get(mt + "cancel-name")).lore(msg().list(mt + "cancel-lore")).build(), e -> npcSell(p, npc));
+        gui.set(cfgSlot(base + "confirm", 15), cfgIcon(base + "confirm", Material.GREEN_CONCRETE)
+                        .name(msg().get(mt + "confirm-name"))
+                        .lore(msg().list(mt + "confirm-lore", "amount", stack, "item", item,
+                                "money", money(com.definitivetowns.town.NpcShopService.round(unit * stack)))).build(),
+                e -> after(p, shop.sell(p, town, d, m, stack), () -> reopenSell(p, npc, m)));
+        if (offer.sellAll()) {
+            gui.set(cfgSlot(base + "sell-all", 22), cfgIcon(base + "sell-all", Material.HOPPER)
+                            .name(msg().get(mt + "sell-all-name"))
+                            .lore(msg().list(mt + "sell-all-lore", "amount", have, "item", item,
+                                    "money", money(com.definitivetowns.town.NpcShopService.round(unit * have)))).build(),
+                    e -> after(p, shop.sell(p, town, d, m, Integer.MAX_VALUE), () -> reopenSell(p, npc, m)));
+        }
+        gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
+    }
+
+    /** After a sale: the same item again while some is left, else the sell list. */
+    private static void reopenSell(Player p, com.definitivetowns.npc.NpcData npc, Material m) {
+        if (plugin().npcShop().count(p, m) > 0) npcSellConfirm(p, npc, m);
+        else npcSell(p, npc);
     }
 
     /**

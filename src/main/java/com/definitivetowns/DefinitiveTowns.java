@@ -92,6 +92,7 @@ public final class DefinitiveTowns extends JavaPlugin {
     private PlotService plots;
     private DiplomacyService diplomacy;
     private TownNpcService townNpcs;
+    private com.definitivetowns.town.NpcShopService npcShop;
     private DividendService dividends;
     private BankService bank;
     private AccountActions accounts;
@@ -162,6 +163,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         plots = new PlotService(this);
         diplomacy = new DiplomacyService(this);
         townNpcs = new TownNpcService(this);
+        npcShop = new com.definitivetowns.town.NpcShopService(this);
         dividends = new DividendService(this);
         bank = new BankService(this);
         accounts = new AccountActions(this);
@@ -367,6 +369,7 @@ public final class DefinitiveTowns extends JavaPlugin {
     public PlotService plots() { return plots; }
     public DiplomacyService diplomacy() { return diplomacy; }
     public TownNpcService townNpcs() { return townNpcs; }
+    public com.definitivetowns.town.NpcShopService npcShop() { return npcShop; }
     public DividendService dividends() { return dividends; }
     public BankService bank() { return bank; }
     public AccountActions accounts() { return accounts; }
