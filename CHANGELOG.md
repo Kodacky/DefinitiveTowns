@@ -2,6 +2,13 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.21.3 — tweak
+- `/dt admin mob spawn <type> <level> [normal|elite|boss]` (permission `definitivetowns.admin.mob`) spawns a mob with
+  that level and rank where you look. Spawn eggs and /summon still give plain, unscaled mobs (`mobs.yml
+  ignored-spawn-reasons`).
+- `/dt admin mob info`: level, rank, HP, melee damage before armour and armour of the mob you look at, and how much
+  of its damage your armour stops.
+
 ## 0.21.2 — tweak
 - Elites are 25% bigger and give off orange sparks (WAX_ON); Bosses are 50-150% bigger (random), glow through walls
   and burn with blue soul flames. Size, glow and particles per rank in `mobs.yml ranks` (scale-min / scale-max,

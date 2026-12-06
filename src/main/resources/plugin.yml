@@ -42,6 +42,7 @@ permissions:
       definitivetowns.admin.level: true
       definitivetowns.admin.cheat: true
       definitivetowns.admin.crops: true
+      definitivetowns.admin.mob: true
   definitivetowns.admin.bypass:
     description: Ignore claim protection.
     default: op
@@ -58,4 +59,7 @@ permissions:
     default: op
   definitivetowns.admin.crops:
     description: Crop inspector and growth statistics (/dt admin crops [stats|reset]).
+    default: op
+  definitivetowns.admin.mob:
+    description: Spawn a mob with a level and rank, inspect mobs (/dt admin mob spawn|info).
     default: op

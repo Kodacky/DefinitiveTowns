@@ -130,9 +130,14 @@ public final class MobScalingService {
     }
 
     public void apply(LivingEntity e, int level) {
+        apply(e, level, null);
+    }
+
+    /** Gives a mob its level and rank (null = rolled with the rank chances). */
+    public void apply(LivingEntity e, int level, Rank forced) {
         YamlConfiguration c = cfg();
         level = Math.max(1, Math.min(c.getInt("max-level", 100), level));
-        Rank rank = rollRank();
+        Rank rank = forced != null ? forced : rollRank();
         var pdc = e.getPersistentDataContainer();
         pdc.set(plugin.keys().mobLevel, PersistentDataType.INTEGER, level);
         pdc.set(plugin.keys().key("mob_rank"), PersistentDataType.STRING, rank.name());
@@ -253,5 +258,17 @@ public final class MobScalingService {
 
     public double moneyReward(Entity mob, int level) {
         return (cfg().getDouble("rewards.money-base", 0) + level * cfg().getDouble("rewards.money-per-level", 0)) * rankValue(mob, "money", 1);
+    }
+
+    /** Damage of a mob's plain melee hit before armour (vanilla attack damage x level scaling x rank), for /dt admin mob info. */
+    public double meleeDamage(LivingEntity e) {
+        Attribute a = plugin.compat().attribute("attack_damage");
+        AttributeInstance inst = a == null ? null : e.getAttribute(a);
+        double vanilla = inst == null ? 0 : inst.getValue();
+        var c = plugin.configs().get("combat.yml");
+        int level = Math.max(1, level(e));
+        return vanilla * c.getDouble("mob-damage-curve.damage-scale", 5)
+                * Math.pow(1 + c.getDouble("mob-damage-curve.growth", 0.06) * (level - 1), c.getDouble("mob-damage-curve.power", 1.8))
+                * rankDamage(e);
     }
 }

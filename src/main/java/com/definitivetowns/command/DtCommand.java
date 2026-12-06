@@ -387,6 +387,12 @@ public final class DtCommand implements TabExecutor {
             plugin.messages().send(p, on ? "admin.cheat-on" : "admin.cheat-off");
             return;
         }
+        if (a.length > 0 && a[0].equalsIgnoreCase("mob")) {
+            if (!perm(s, "definitivetowns.admin.mob")) return;
+            if (!(s instanceof Player p)) { plugin.messages().send(s, "players-only"); return; }
+            adminMob(p, a);
+            return;
+        }
         if (a.length > 0 && a[0].equalsIgnoreCase("crops")) {
             if (!perm(s, "definitivetowns.admin.crops")) return;
             String sub = a.length > 1 ? a[1].toLowerCase(Locale.ROOT) : "";
@@ -425,6 +431,60 @@ public final class DtCommand implements TabExecutor {
             default -> { usage(s, "admin <setlevel|givexp|addpoints> <player> <value>"); return; }
         }
         plugin.messages().send(s, "admin.done", "player", target.getName(), "level", prof.level(), "points", prof.unspentPoints());
+    }
+
+    /**
+     * /dt admin mob spawn <type> <level> [normal|elite|boss] - a mob with that level and rank where you look;
+     * /dt admin mob info - level, rank, HP and damage of the mob you look at.
+     */
+    private void adminMob(Player p, String[] a) {
+        String sub = a.length > 1 ? a[1].toLowerCase(Locale.ROOT) : "";
+        if (sub.equals("info")) {
+            var hit = p.getWorld().rayTraceEntities(p.getEyeLocation(), p.getEyeLocation().getDirection(), 32,
+                    en -> en != p && en instanceof org.bukkit.entity.LivingEntity);
+            if (hit == null || !(hit.getHitEntity() instanceof org.bukkit.entity.LivingEntity le)) {
+                plugin.messages().send(p, "admin.mob-none");
+                return;
+            }
+            var hs = plugin.health();
+            plugin.messages().send(p, "admin.mob-info", "mob", com.definitivetowns.util.Text.pretty(le.getType().name()),
+                    "level", plugin.mobs().level(le), "rank", plugin.mobs().rank(le).name(),
+                    "health", com.definitivetowns.util.Text.num(Math.ceil(hs.tracks(le) ? hs.hp(le) : le.getHealth())),
+                    "max_health", com.definitivetowns.util.Text.num(Math.ceil(hs.tracks(le) ? hs.max(le) : le.getMaxHealth())),
+                    "damage", com.definitivetowns.util.Text.one(plugin.mobs().meleeDamage(le)),
+                    "defense", com.definitivetowns.util.Text.one(plugin.damage().defense(le)),
+                    "taken", com.definitivetowns.util.Text.one(plugin.damage().reduction(p, Math.max(1, plugin.mobs().level(le))) * 100));
+            return;
+        }
+        if (!sub.equals("spawn") || a.length < 4) {
+            usage(p, "admin mob spawn <type> <level> [normal|elite|boss] | admin mob info");
+            return;
+        }
+        org.bukkit.entity.EntityType type = plugin.compat().entityType(a[2]);
+        if (type == null || type.getEntityClass() == null || !org.bukkit.entity.LivingEntity.class.isAssignableFrom(type.getEntityClass())) {
+            plugin.messages().send(p, "admin.mob-unknown", "type", a[2]);
+            return;
+        }
+        int level = (int) parseAmount(a[3]);
+        com.definitivetowns.mob.MobScalingService.Rank rank = com.definitivetowns.mob.MobScalingService.Rank.NORMAL;
+        if (a.length > 4) {
+            try {
+                rank = com.definitivetowns.mob.MobScalingService.Rank.valueOf(a[4].toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException ex) {
+                usage(p, "admin mob spawn <type> <level> [normal|elite|boss]");
+                return;
+            }
+        }
+        var target = p.getTargetBlockExact(16);
+        org.bukkit.Location at = target != null ? target.getRelative(org.bukkit.block.BlockFace.UP).getLocation().add(0.5, 0, 0.5)
+                : p.getLocation().add(p.getLocation().getDirection().multiply(3));
+        final com.definitivetowns.mob.MobScalingService.Rank r = rank;
+        final int lvl = level;
+        org.bukkit.entity.Entity spawned = p.getWorld().spawn(at, type.getEntityClass(), en -> {
+            if (en instanceof org.bukkit.entity.LivingEntity le) plugin.mobs().apply(le, lvl, r);
+        });
+        plugin.messages().send(p, "admin.mob-spawned", "mob", com.definitivetowns.util.Text.pretty(type.name()),
+                "level", plugin.mobs().level(spawned), "rank", r.name());
     }
 
     private void npc(CommandSender s, String[] a) {
@@ -542,7 +602,7 @@ public final class DtCommand implements TabExecutor {
                 case "cash" -> options.addAll(List.of("withdraw", "deposit", "townwithdraw", "towndeposit"));
                 case "market", "m" -> options.addAll(List.of("open", "addchest", "removechest", "price", "unprice", "offers"));
                 case "item" -> options.addAll(List.of("list", "give"));
-                case "admin" -> options.addAll(List.of("setlevel", "givexp", "addpoints", "cheat", "crops"));
+                case "admin" -> options.addAll(List.of("setlevel", "givexp", "addpoints", "cheat", "crops", "mob"));
                 case "npc" -> options.addAll(List.of("create", "remove", "list", "clearforeign"));
                 default -> { }
             }
