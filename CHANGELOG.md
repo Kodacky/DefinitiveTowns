@@ -2,6 +2,11 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.23.2 — tweak
+- Strength gives +10% attack damage and Intelligence +10% spell power per point (was 1.5%), new keys
+  `levels.yml stats.strength.attack-damage-percent` / `stats.intelligence.spell-damage-percent`.
+- The Stats menu descriptions now show the numbers from levels.yml (`messages.yml gui.stats-menu.about-<stat>`).
+
 ## 0.23.1 — tweak
 - Bosses are rare now: 0.03% per spawn (was 0.3%) and after one appears no other Boss can appear within 512 blocks
   for 30 minutes. Elites keep 3% but at most one per 64 blocks every 3 minutes. Settings: `mobs.yml rank-limits`.

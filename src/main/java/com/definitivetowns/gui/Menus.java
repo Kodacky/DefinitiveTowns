@@ -1217,7 +1217,15 @@ public final class Menus {
                 case HEALTH_REGEN -> msg().get("gui.stats.effect-health-regen", "regen", Text.one(st.healthRegen(p)));
                 case MANA_REGEN -> msg().get("gui.stats.effect-mana-regen", "regen", Text.one(st.manaRegen(p)));
             };
-            List<String> lore = new ArrayList<>(msg().list(mt + "stat-desc-" + stat.key()));
+            // per-point numbers come from levels.yml, so the text follows the settings
+            Object[] per = switch (stat) {
+                case STRENGTH -> new Object[]{"hp", Text.num(st.setting(stat, "hp-per-point", 10)), "damage", Text.num(st.attackPercentPerPoint())};
+                case INTELLIGENCE -> new Object[]{"mana", Text.num(st.setting(stat, "mana-pool-per-point", 10)), "magic", Text.num(st.spellPercentPerPoint())};
+                case AGILITY -> new Object[]{"speed", Text.num(st.setting(stat, "speed-percent-per-point", 1)), "dodge", Text.num(st.setting(stat, "dodge-per-point", 0.25))};
+                case HEALTH_REGEN -> new Object[]{"regen", Text.num(st.setting(stat, "hp-per-second-per-point", 0.25))};
+                case MANA_REGEN -> new Object[]{"regen", Text.num(st.setting(stat, "mana-per-second-per-point", 0.5))};
+            };
+            List<String> lore = new ArrayList<>(msg().list(mt + "about-" + stat.key(), per));
             lore.add("");
             lore.addAll(msg().list("gui.stats.stat-lore", "points", prof.stat(stat), "max", st.maxPoints(stat),
                     "bonus", st.itemBonus(p, stat)));

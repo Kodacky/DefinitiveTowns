@@ -20,8 +20,8 @@ import java.util.UUID;
 /**
  * Turns stat points into gameplay values (levels.yml stats):
  * <ul>
- *   <li>Strength: +10 HP (custom health) and +1.5% attack damage per point</li>
- *   <li>Intelligence: +10 mana pool and +1.5% spell power per point</li>
+ *   <li>Strength: +10 HP (custom health) and +10% attack damage per point</li>
+ *   <li>Intelligence: +10 mana pool and +10% spell power per point</li>
  *   <li>Agility: +1% movement speed and +0.25% dodge chance per point</li>
  *   <li>Health regen: +0.25 HP / s per point; Mana regen: +0.5 mana / s per point</li>
  * </ul>
@@ -73,9 +73,24 @@ public final class StatService {
     /** Extra HP from Strength (custom health points). */
     public double bonusHealth(Player p) { return effective(p, Stat.STRENGTH) * cfg(Stat.STRENGTH, "hp-per-point", 10); }
 
+    /** Attack damage % per Strength point (levels.yml attack-damage-percent; older files: attack-percent-per-point). */
+    public double attackPercentPerPoint() {
+        return cfg(Stat.STRENGTH, "attack-damage-percent", cfg(Stat.STRENGTH, "attack-percent-per-point", 10));
+    }
+
+    /** Spell power % per Intelligence point (levels.yml spell-damage-percent). */
+    public double spellPercentPerPoint() {
+        return cfg(Stat.INTELLIGENCE, "spell-damage-percent", cfg(Stat.INTELLIGENCE, "spell-power-percent-per-point", 10));
+    }
+
+    /** A stats.<stat> value of levels.yml for menus. */
+    public double setting(Stat stat, String key, double fallback) {
+        return cfg(stat, key, fallback);
+    }
+
     /** Extra attack damage from Strength as a share (0.375 = +37.5%). */
     public double attackBonus(Player p) {
-        return (effective(p, Stat.STRENGTH) * cfg(Stat.STRENGTH, "attack-percent-per-point", 1.5) + cls(p, "attack-percent")) / 100.0;
+        return (effective(p, Stat.STRENGTH) * attackPercentPerPoint() + cls(p, "attack-percent")) / 100.0;
     }
 
     /** Extra movement speed from Agility as a share (0.25 = +25%). */
@@ -96,7 +111,7 @@ public final class StatService {
 
     /** Multiplier for spell / magic damage (API for future magic content): 1.375 = +37.5%. */
     public double magicDamageMultiplier(Player p) {
-        return 1 + (effective(p, Stat.INTELLIGENCE) * cfg(Stat.INTELLIGENCE, "spell-power-percent-per-point", 1.5) + cls(p, "spell-power-percent")) / 100.0;
+        return 1 + (effective(p, Stat.INTELLIGENCE) * spellPercentPerPoint() + cls(p, "spell-power-percent")) / 100.0;
     }
 
     /** HP per second (custom health points). */

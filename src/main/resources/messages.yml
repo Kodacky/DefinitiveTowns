@@ -984,23 +984,23 @@ gui:
     name-intelligence: "&9&lIntelligence"
     name-health-regen: "&c&lHealth Regen"
     name-mana-regen: "&b&lMana Regen"
-    stat-desc-strength:
+    about-strength:
       - "&7Raw might: more health and"
       - "&7harder blows."
-      - "&8» &f+10 HP, +1.5% attack damage &7per point"
-    stat-desc-agility:
+      - "&8» &f+%hp% HP, +%damage%% attack damage &7per point"
+    about-agility:
       - "&7Light feet and quick reflexes."
-      - "&8» &f+1% speed, +0.25% dodge &7per point"
-    stat-desc-intelligence:
+      - "&8» &f+%speed%% speed, +%dodge%% dodge &7per point"
+    about-intelligence:
       - "&7A sharp mind and a deep well"
       - "&7of mana."
-      - "&8» &f+10 mana, +1.5% spell power &7per point"
-    stat-desc-health-regen:
+      - "&8» &f+%mana% mana, +%magic%% spell power &7per point"
+    about-health-regen:
       - "&7Wounds close on their own."
-      - "&8» &f+0.25 HP per second &7per point"
-    stat-desc-mana-regen:
+      - "&8» &f+%regen% HP per second &7per point"
+    about-mana-regen:
       - "&7The well of mana refills."
-      - "&8» &f+0.5 mana per second &7per point"
+      - "&8» &f+%regen% mana per second &7per point"
     unspent: "&eClick +1, shift-click +5 &7(%points% points left)"
     class-name: "&6&lChoose your Class"
     class-lore-ready:

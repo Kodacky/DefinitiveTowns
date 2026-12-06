@@ -54,11 +54,11 @@ stats:
   strength:
     max: 100
     hp-per-point: 10                   # max HP (players start with config.yml health.player-base-hp = 100)
-    attack-percent-per-point: 1.5      # +1.5% attack damage
+    attack-damage-percent: 10          # +10% attack damage per point
   intelligence:
     max: 100
     mana-pool-per-point: 10            # +10 max mana (base: mana.base)
-    spell-power-percent-per-point: 1.5 # +1.5% spell power
+    spell-damage-percent: 10           # +10% spell power per point
   agility:
     max: 100
     speed-percent-per-point: 1         # +1% movement speed
