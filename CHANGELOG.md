@@ -2,6 +2,12 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.21.9 — tweak
+- RPG tooltips for vanilla weapons and armour (`messages.yml item-tooltip`): kind ("One-handed Sword", "Battle Axe",
+  "Chestplate"...), damage range, attack speed (Quick / Steady / Heavy), armour, a short flavour line per material
+  and the rarity - vanilla items are always COMMON (Uncommon, Rare, Epic and Legendary are ready for our own
+  items). Items already updated by 0.21.5 get the new tooltip on their own.
+
 ## 0.21.8 — tweak
 - Removed the clean-up of modded mobs leveled by older versions (not needed; Cobblemon keeps its own levels).
 

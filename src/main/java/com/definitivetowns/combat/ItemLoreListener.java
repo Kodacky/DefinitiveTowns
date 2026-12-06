@@ -4,6 +4,7 @@ import com.definitivetowns.DefinitiveTowns;
 import com.definitivetowns.util.Text;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -106,17 +107,78 @@ public final class ItemLoreListener implements Listener {
         return true;
     }
 
+    /** Kinds of items we describe, by the end of their id. */
+    private static final String[] KINDS = {"SWORD", "AXE", "PICKAXE", "SHOVEL", "HOE", "HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS"};
+    private static final String[] TIERS = {"WOODEN", "STONE", "IRON", "GOLDEN", "DIAMOND", "NETHERITE", "LEATHER", "CHAINMAIL", "TURTLE"};
+
+    /**
+     * The tooltip of a vanilla weapon / armour piece (messages.yml item-tooltip):
+     * <pre>
+     *   Iron Sword - kind line (dark grey)
+     *
+     *   ⚔ Damage: 25 - 35
+     *   ⚡ Speed: Quick
+     *
+     *   "Forged by a village smith."
+     *
+     *   COMMON
+     * </pre>
+     * Vanilla items are always Common; the rarity line is ready for our own items.
+     */
     private List<String> lines(Material type) {
         var combat = plugin.configs().get("combat.yml");
         var msg = plugin.messages();
-        List<String> out = new ArrayList<>();
         String name = type.name();
+        List<String> stats = new ArrayList<>();
         List<Integer> melee = combat.getIntegerList("weapons." + name);
-        if (melee.size() >= 2) out.add(Text.color(msg.get("item-lore.damage", "min", melee.get(0), "max", melee.get(1))));
+        if (melee.size() >= 2) {
+            stats.add(msg.get("item-tooltip.damage", "min", melee.get(0), "max", melee.get(1)));
+            String speed = speed(type);
+            if (speed != null) stats.add(msg.get("item-tooltip.speed", "speed", msg.get("item-tooltip.speeds." + speed)));
+        }
         List<Integer> ranged = combat.getIntegerList("ranged." + name);
-        if (ranged.size() >= 2) out.add(Text.color(msg.get("item-lore.ranged", "min", ranged.get(0), "max", ranged.get(1))));
+        if (ranged.size() >= 2) stats.add(msg.get("item-tooltip.ranged", "min", ranged.get(0), "max", ranged.get(1)));
         double armor = combat.getDouble("armor." + name, 0);
-        if (armor > 0) out.add(Text.color(msg.get("item-lore.armor", "armor", Text.num(armor))));
-        return out;
+        if (armor > 0) stats.add(msg.get("item-tooltip.armor", "armor", Text.num(armor)));
+        if (stats.isEmpty()) return List.of();
+
+        String kind = kind(name);
+        String tier = tier(name);
+        List<String> out = new ArrayList<>();
+        out.add(msg.get("item-tooltip.kind", "kind", msg.get("item-tooltip.kinds." + kind.toLowerCase(java.util.Locale.ROOT))));
+        out.add("");
+        out.addAll(stats);
+        List<String> flavor = msg.list("item-tooltip.flavor." + name.toLowerCase(java.util.Locale.ROOT));
+        if (flavor.isEmpty() && tier != null) flavor = msg.list("item-tooltip.flavor." + tier.toLowerCase(java.util.Locale.ROOT) + "-" + (armor > 0 ? "armor" : "weapon"));
+        if (!flavor.isEmpty()) {
+            out.add("");
+            out.addAll(flavor);
+        }
+        out.add("");
+        out.add(msg.get("item-tooltip.rarity.common"));
+        List<String> colored = new ArrayList<>();
+        for (String line : out) colored.add(Text.color(line));
+        return colored;
+    }
+
+    private static String kind(String name) {
+        for (String k : KINDS) if (name.endsWith("_" + k)) return k;
+        return name; // BOW, CROSSBOW, TRIDENT, MACE, TURTLE_HELMET...
+    }
+
+    private static String tier(String name) {
+        for (String t : TIERS) if (name.startsWith(t + "_")) return t;
+        return null;
+    }
+
+    /** Quick / steady / heavy from the item's vanilla attack speed. */
+    private String speed(Material type) {
+        Attribute a = plugin.compat().attribute("attack_speed");
+        if (a == null) return null;
+        double mod = 0;
+        for (var m : type.getDefaultAttributeModifiers(org.bukkit.inventory.EquipmentSlot.HAND).get(a)) mod += m.getAmount();
+        if (mod == 0) return null;
+        double speed = 4 + mod;
+        return speed >= 1.5 ? "quick" : speed >= 1.0 ? "steady" : "heavy";
     }
 }

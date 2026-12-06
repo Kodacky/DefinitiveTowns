@@ -673,10 +673,62 @@ damage-indicator:
   normal: "&c-%damage%"
   critical: "&6&l-%damage%!"
   heal: "&a+%damage%"
-item-lore:
-  damage: "&7Damage: &f%min%-%max%"
-  ranged: "&7Ranged damage: &f%min%-%max% &8(full power)"
-  armor: "&7Armour: &f%armor%"
+# Tooltip of vanilla weapons and armour (config.yml item-lore). flavor.<item id> overrides the tier text.
+item-tooltip:
+  kind: "&8%kind%"
+  kinds:
+    sword: "One-handed Sword"
+    axe: "Battle Axe"
+    pickaxe: "Pickaxe"
+    shovel: "Shovel"
+    hoe: "Farming Hoe"
+    bow: "Longbow"
+    crossbow: "Crossbow"
+    trident: "Trident"
+    mace: "War Mace"
+    helmet: "Helmet"
+    chestplate: "Chestplate"
+    leggings: "Leggings"
+    boots: "Boots"
+    turtle_helmet: "Helmet"
+  damage: "&c⚔ &7Damage: &f%min% &7- &f%max%"
+  ranged: "&a➶ &7Ranged: &f%min% &7- &f%max% &8(full draw)"
+  armor: "&9⛨ &7Armour: &f%armor%"
+  speed: "&e⚡ &7Speed: %speed%"
+  speeds:
+    quick: "&aQuick"
+    steady: "&eSteady"
+    heavy: "&6Heavy"
+  rarity:
+    common: "&f&lCOMMON"
+    uncommon: "&a&lUNCOMMON"
+    rare: "&9&lRARE"
+    epic: "&5&lEPIC"
+    legendary: "&6&lLEGENDARY"
+  flavor:
+    wooden-weapon: ["&7&o\"Splintered, but it will do.\""]
+    stone-weapon: ["&7&o\"Crude and heavy, made for honest work.\""]
+    iron-weapon: ["&7&o\"Forged by a village smith.\""]
+    golden-weapon: ["&7&o\"More shine than bite.\""]
+    diamond-weapon: ["&7&o\"A blade fit for heroes.\""]
+    netherite-weapon: ["&7&o\"Tempered in the fires below.\""]
+    leather-armor: ["&7&o\"Soft hide, stitched by hand.\""]
+    golden-armor: ["&7&o\"Gleaming, soft and vain.\""]
+    chainmail-armor: ["&7&o\"Rings of iron, loosely woven.\""]
+    iron-armor: ["&7&o\"Plate that has seen many battles.\""]
+    diamond-armor: ["&7&o\"Hard as the deep stone it came from.\""]
+    netherite-armor: ["&7&o\"Forged from ancient debris.\""]
+    turtle_helmet: ["&7&o\"Shell of the sea's old guardians.\""]
+    wooden_hoe: ["&7&o\"Meant for fields, not foes.\""]
+    stone_hoe: ["&7&o\"Meant for fields, not foes.\""]
+    iron_hoe: ["&7&o\"Meant for fields, not foes.\""]
+    golden_hoe: ["&7&o\"Meant for fields, not foes.\""]
+    diamond_hoe: ["&7&o\"Meant for fields, not foes.\""]
+    netherite_hoe: ["&7&o\"Meant for fields, not foes.\""]
+    bow: ["&7&o\"Patience and a steady hand.\""]
+    crossbow: ["&7&o\"Wound tight, released with fury.\""]
+    trident: ["&7&o\"A gift of the drowned kings.\""]
+    mace: ["&7&o\"The higher it falls, the harder it hits.\""]
 nameplate:
   text: "&8[&eLv.%level%&8] %class%\n&c❤ &f%health%&7/&f%max_health%"
 
