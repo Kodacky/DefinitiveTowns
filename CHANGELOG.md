@@ -2,6 +2,10 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.17.1 — bugfix
+- Crop inspector blinked: the HP / mana / level action bar overwrote it every second. That bar now pauses while the
+  inspector is on and comes back when it is turned off.
+
 ## 0.17.0 — crop inspector
 - `/dt admin crops` (permission `definitivetowns.admin.crops`, default op) toggles the crop inspector: look at a
   crop and the action bar shows its stage, a smooth percentage, the time left until ripe and the Crop Growth bonus

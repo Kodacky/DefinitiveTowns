@@ -104,6 +104,11 @@ public final class CropWatchService {
         return on;
     }
 
+    /** The crop inspector owns this player's action bar (the HP / level bar pauses meanwhile). */
+    public boolean inspecting(UUID player) {
+        return inspectors.contains(player);
+    }
+
     public void stop() {
         inspectors.clear();
         if (task != null) task.cancel();

@@ -44,7 +44,7 @@ public final class PlayerTickTask extends BukkitRunnable {
             double maxMana = plugin.stats().maxMana(p);
             profile.setMana(Math.min(maxMana, profile.mana() + plugin.stats().manaRegen(p)));
 
-            if (actionBar && !format.isBlank()) {
+            if (actionBar && !format.isBlank() && !plugin.cropWatch().inspecting(p.getUniqueId())) {
                 Text.actionBar(p, Text.color(Text.replace(format,
                         "health", Text.one(custom ? hs.hp(p) : p.getHealth()), "max_health", Text.one(custom ? hs.max(p) : maxHealth),
                         "mana", Text.one(profile.mana()), "max_mana", Text.one(maxMana),
