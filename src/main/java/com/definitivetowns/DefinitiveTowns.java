@@ -80,6 +80,7 @@ public final class DefinitiveTowns extends JavaPlugin {
     private TierService tiers;
     private TownUpgradeService townUpgrades;
     private com.definitivetowns.combat.HealthService health;
+    private com.definitivetowns.town.CropWatchService cropWatch;
     private com.definitivetowns.town.VillageUpgradeService villageUpgrades;
     private ChunkShopService chunkShop;
     private PlotService plots;
@@ -143,6 +144,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         tiers = new TierService(this);
         townUpgrades = new TownUpgradeService(this);
         health = new com.definitivetowns.combat.HealthService(this);
+        cropWatch = new com.definitivetowns.town.CropWatchService(this);
         villageUpgrades = new com.definitivetowns.town.VillageUpgradeService(this);
         chunkShop = new ChunkShopService(this);
         plots = new PlotService(this);
@@ -324,6 +326,7 @@ public final class DefinitiveTowns extends JavaPlugin {
     public TierService tiers() { return tiers; }
     public TownUpgradeService townUpgrades() { return townUpgrades; }
     public com.definitivetowns.combat.HealthService health() { return health; }
+    public com.definitivetowns.town.CropWatchService cropWatch() { return cropWatch; }
     public com.definitivetowns.town.VillageUpgradeService villageUpgrades() { return villageUpgrades; }
     public ChunkShopService chunkShop() { return chunkShop; }
     public PlotService plots() { return plots; }

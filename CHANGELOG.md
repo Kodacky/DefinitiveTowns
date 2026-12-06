@@ -2,6 +2,14 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.17.0 — crop inspector
+- `/dt admin crops` (permission `definitivetowns.admin.crops`, default op) toggles the crop inspector: look at a
+  crop and the action bar shows its stage, a smooth percentage, the time left until ripe and the Crop Growth bonus
+  on that land. The part of the current stage and the time left come from the measured average time per stage
+  of that crop at that bonus (game time: 20 ticks = 1 s, so /tick rate changes it).
+- `/dt admin crops stats`: per crop and bonus level - vanilla growth steps, bonus steps from Crop Growth (with the
+  % extra; -20% time should give about +25%) and the average time per stage. `/dt admin crops reset` clears them.
+
 ## 0.16.0 — Crop Growth for more plants
 - Crop Growth now also speeds up (only on the village's own land, by the same percent):
   - stacking plants (`crop-growth-stacking`): sugar cane (3 high), cactus (3), bamboo (16) get extra blocks on top;

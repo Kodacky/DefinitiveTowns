@@ -41,6 +41,7 @@ permissions:
       definitivetowns.admin.reload: true
       definitivetowns.admin.level: true
       definitivetowns.admin.cheat: true
+      definitivetowns.admin.crops: true
   definitivetowns.admin.bypass:
     description: Ignore claim protection.
     default: op
@@ -54,4 +55,7 @@ permissions:
     default: op
   definitivetowns.admin.cheat:
     description: Cheat mode (/dt admin cheat) - skip founding, upgrade and tier-up requirements.
+    default: op
+  definitivetowns.admin.crops:
+    description: Crop inspector and growth statistics (/dt admin crops [stats|reset]).
     default: op

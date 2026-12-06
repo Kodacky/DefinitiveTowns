@@ -592,6 +592,21 @@ admin:
   done: "%prefix%&a%player%: level %level%, points %points%."
   cheat-on: "%prefix%&d&lCheat mode ON. &7Founding, upgrades and tier-ups skip their requirements and cost nothing for you. &8(/dt admin cheat to turn off; a restart turns it off)"
   cheat-off: "%prefix%&7Cheat mode &cOFF&7. The realm's rules apply to you again."
+  crops-on: "%prefix%&aCrop inspector ON. &7Look at a crop to see its stage, progress and time left. &8(/dt admin crops stats - totals, /dt admin crops reset)"
+  crops-off: "%prefix%&7Crop inspector &cOFF&7."
+  crops-stats-header: "%prefix%&6Crop growth since the start (or the last reset). &7Steps = vanilla growth steps, bonus = extra steps from Crop Growth (-20% time = +25% steps, -50% = +100%):"
+  crops-stats-line: "&e%crop% &8[%land%&8] &7steps &f%steps% &7+ bonus &a%bonus% &8(+%extra%%) &7| avg &f%per_stage% &7per stage"
+  crops-stats-empty: "%prefix%&7No crop has grown yet since the start (or the last reset)."
+  crops-reset: "%prefix%&7Crop statistics cleared."
+
+# Crop inspector (/dt admin crops): action bar for the crop you look at.
+crop-inspector:
+  bar: "&e%crop% &f%stage%/%max% &8| &a%percent%% &8| &f%left% &7left &8| %bonus%"
+  ripe: "&e%crop% &f%stage%/%max% &8| &a&lRipe &8| %bonus%"
+  none: "&7Look at a crop"
+  measuring: "&7measuring..."
+  bonus: "&bCrop Growth -%percent%%"
+  no-bonus: "&7no bonus"
 
 gui:
   back: "&7« Return"

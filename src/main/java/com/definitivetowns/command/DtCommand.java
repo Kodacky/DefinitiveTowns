@@ -387,8 +387,26 @@ public final class DtCommand implements TabExecutor {
             plugin.messages().send(p, on ? "admin.cheat-on" : "admin.cheat-off");
             return;
         }
+        if (a.length > 0 && a[0].equalsIgnoreCase("crops")) {
+            if (!perm(s, "definitivetowns.admin.crops")) return;
+            String sub = a.length > 1 ? a[1].toLowerCase(Locale.ROOT) : "";
+            if (sub.equals("stats")) {
+                List<String> lines = plugin.cropWatch().report();
+                plugin.messages().send(s, lines.isEmpty() ? "admin.crops-stats-empty" : "admin.crops-stats-header");
+                for (String line : lines) s.sendMessage(line);
+                return;
+            }
+            if (sub.equals("reset")) {
+                plugin.cropWatch().reset();
+                plugin.messages().send(s, "admin.crops-reset");
+                return;
+            }
+            if (!(s instanceof Player p)) { plugin.messages().send(s, "players-only"); return; }
+            plugin.messages().send(p, plugin.cropWatch().toggle(p) ? "admin.crops-on" : "admin.crops-off");
+            return;
+        }
         if (!perm(s, "definitivetowns.admin.level")) return;
-        if (a.length < 3) { usage(s, "admin <setlevel|givexp|addpoints> <player> <value>"); return; }
+        if (a.length < 3) { usage(s, "admin <setlevel|givexp|addpoints> <player> <value> | cheat | crops [stats|reset]"); return; }
         Player target = Bukkit.getPlayerExact(a[1]);
         if (target == null) { plugin.messages().send(s, "player-not-found", "player", a[1]); return; }
         double v = parseAmount(a[2]);
@@ -517,7 +535,7 @@ public final class DtCommand implements TabExecutor {
                 case "cash" -> options.addAll(List.of("withdraw", "deposit", "townwithdraw", "towndeposit"));
                 case "market", "m" -> options.addAll(List.of("open", "addchest", "removechest", "price", "unprice", "offers"));
                 case "item" -> options.addAll(List.of("list", "give"));
-                case "admin" -> options.addAll(List.of("setlevel", "givexp", "addpoints", "cheat"));
+                case "admin" -> options.addAll(List.of("setlevel", "givexp", "addpoints", "cheat", "crops"));
                 case "npc" -> options.addAll(List.of("create", "remove", "list", "clearforeign"));
                 default -> { }
             }

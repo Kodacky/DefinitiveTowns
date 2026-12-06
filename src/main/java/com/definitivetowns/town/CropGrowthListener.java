@@ -47,13 +47,17 @@ public final class CropGrowthListener implements Listener {
         return plugin.configs().get("village-upgrades.yml");
     }
 
-    /** Growth steps to add for one vanilla step on this block's land (0 = none). */
-    private int extraSteps(Location loc) {
+    /** Crop Growth percent on this block's land (0 = none). */
+    private double bonusPercent(Location loc) {
         Claim c = plugin.claims().at(loc);
         if (c == null || !c.townLand() || c.townId() == null) return 0;
         Town town = plugin.towns().byId(c.townId());
-        if (town == null) return 0;
-        double reduction = Math.min(0.95, plugin.villageUpgrades().cropBonus(town) / 100.0);
+        return town == null ? 0 : plugin.villageUpgrades().cropBonus(town);
+    }
+
+    /** Growth steps to add for one vanilla step with this Crop Growth percent (0 = none). */
+    private static int stepsFor(double percent) {
+        double reduction = Math.min(0.95, percent / 100.0);
         if (reduction <= 0) return 0;
         double extra = reduction / (1 - reduction);
         return (int) Math.floor(extra) + (ThreadLocalRandom.current().nextDouble() < extra - Math.floor(extra) ? 1 : 0);
@@ -68,7 +72,10 @@ public final class CropGrowthListener implements Listener {
         Integer maxHeight = stackHeight(type);
         boolean ripening = maxHeight == null && e.getNewState().getBlockData() instanceof Ageable && listed("crop-growth-blocks", type);
         if (maxHeight == null && !ripening) return;
-        int steps = extraSteps(e.getBlock().getLocation());
+        double percent = bonusPercent(e.getBlock().getLocation());
+        int steps = stepsFor(percent);
+        // /dt admin crops: count vanilla and bonus steps, time the stages
+        plugin.cropWatch().record(e.getBlock(), type, (int) Math.round(percent), steps, ripening);
         if (steps <= 0) return;
         Block block = e.getBlock();
         plugin.getServer().getScheduler().runTask(plugin, () -> {
@@ -107,7 +114,9 @@ public final class CropGrowthListener implements Listener {
     public void onSpread(BlockSpreadEvent e) {
         Material type = e.getSource().getType();
         if (excluded(type) || !listed("crop-growth-spreading", type)) return;
-        int steps = extraSteps(e.getSource().getLocation());
+        double percent = bonusPercent(e.getSource().getLocation());
+        int steps = stepsFor(percent);
+        plugin.cropWatch().record(e.getSource(), type, (int) Math.round(percent), steps, false);
         if (steps <= 0) return;
         Block source = e.getSource();
         plugin.getServer().getScheduler().runTask(plugin, () -> {
