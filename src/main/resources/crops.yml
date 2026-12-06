@@ -43,11 +43,11 @@ stacking:
   CACTUS: {minutes: 8, max-height: 3}
   BAMBOO: {minutes: 2, max-height: 16}
 
-# Modded crops: on start every modded block with an "age" (ripeness) is found and timed.
+# Modded crops. Run /dt admin crops scan to find every modded block with an "age" (ripeness): each one not listed
+# yet is added to "times" below with default-minutes. Change any time here, then /dt reload.
 modded:
-  scan: true
   default-minutes: 25
-  # Own time per modded crop, e.g. "cobblemon:oran_berry": 30
+  # Minutes per modded crop, e.g. "cobblemon:oran_berry": 30
   times: {}
 
 # Never timed (vanilla growth), e.g. a modded block whose "age" is not ripeness.

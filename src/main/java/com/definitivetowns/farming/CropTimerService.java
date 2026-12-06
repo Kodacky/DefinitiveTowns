@@ -35,8 +35,8 @@ import java.util.Map;
  *       fully grown; every stage takes the same share.</li>
  *   <li><b>Stacking plants</b> (sugar cane, cactus, bamboo): {@code stacking} = minutes per new block and their
  *       highest column.</li>
- *   <li><b>Modded crops</b>: on start every modded block that has an "age" is found and gets
- *       {@code modded.default-minutes} (25), unless {@code modded.times} names it.</li>
+ *   <li><b>Modded crops</b>: {@code modded.times}, filled by {@code /dt admin crops scan}, which finds every
+ *       modded block with an "age" and adds it with {@code modded.default-minutes} (25).</li>
  * </ul>
  * Growth speed = {@code speed-multiplier} x the Crop Growth bonus of the land (-50% time = 2x) x
  * {@code dry-farmland-multiplier} on dry farmland; crops that need light don't grow below {@code require-light}
@@ -82,7 +82,6 @@ public final class CropTimerService {
     private final Map<String, Map<Long, Map<Long, Entry>>> crops = new HashMap<>();
     private YamlFile file;
     private BukkitTask task;
-    private int moddedFound;
 
     public CropTimerService(DefinitiveTowns plugin) {
         this.plugin = plugin;
@@ -98,7 +97,7 @@ public final class CropTimerService {
 
     // ------------------------------------------------------------------ rules
 
-    /** Reads crops.yml and scans for modded crops. */
+    /** Reads crops.yml. */
     public void loadRules() {
         rules.clear();
         YamlConfiguration c = cfg();
@@ -121,27 +120,59 @@ public final class CropTimerService {
                         Math.max(1, stacking.getInt(k + ".max-height", 3)), null, !listed(lightFree, m)));
             }
         }
-        moddedFound = 0;
-        if (c.getBoolean("modded.scan", true)) {
-            double def = c.getDouble("modded.default-minutes", 25);
-            ConfigurationSection own = c.getConfigurationSection("modded.times");
-            for (Material m : Material.values()) {
-                if (!m.isBlock() || rules.containsKey(m) || excluded(m)) continue;
-                String key = plugin.compat().key(m);
-                if (key.startsWith("minecraft:") || !key.contains(":")) continue;
-                BlockData data;
-                try {
-                    data = m.createBlockData();
-                } catch (Throwable t) {
-                    continue;
-                }
-                if (!(data instanceof Ageable a) || a.getMaximumAge() <= 0) continue;
-                double min = own != null && own.isSet(key) ? own.getDouble(key) : def;
-                rules.put(m, new Rule(Kind.RIPEN, minutes(min), 0, null, false));
-                moddedFound++;
+        int modded = 0;
+        ConfigurationSection own = c.getConfigurationSection("modded.times");
+        if (own != null) {
+            for (String k : own.getKeys(false)) {
+                Material m = plugin.compat().material(k);
+                if (m == null || rules.containsKey(m) || excluded(m)) continue;
+                rules.put(m, new Rule(Kind.RIPEN, minutes(own.getDouble(k)), 0, null, false));
+                modded++;
             }
         }
-        plugin.getLogger().info("Timed crops: " + rules.size() + " crop types (" + moddedFound + " modded).");
+        plugin.getLogger().info("Timed crops: " + rules.size() + " crop types (" + modded + " modded).");
+    }
+
+    /** Modded blocks with an "age" (ripeness) that are not timed yet. */
+    public List<Material> findModdedCrops() {
+        List<Material> found = new ArrayList<>();
+        for (Material m : Material.values()) {
+            if (!m.isBlock() || rules.containsKey(m) || excluded(m)) continue;
+            String key = plugin.compat().key(m);
+            if (key.startsWith("minecraft:") || !key.contains(":")) continue;
+            BlockData data;
+            try {
+                data = m.createBlockData();
+            } catch (Throwable t) {
+                continue;
+            }
+            if (data instanceof Ageable a && a.getMaximumAge() > 0) found.add(m);
+        }
+        return found;
+    }
+
+    /**
+     * {@code /dt admin crops scan}: adds every modded crop not timed yet to crops.yml {@code modded.times} with
+     * {@code modded.default-minutes}, saves the file and reloads the crop rules. Returns the added crops.
+     */
+    public List<Material> scanModded() {
+        List<Material> found = findModdedCrops();
+        if (found.isEmpty()) return found;
+        java.io.File f = new java.io.File(plugin.getDataFolder(), "crops.yml");
+        YamlConfiguration disk = YamlConfiguration.loadConfiguration(f);
+        double def = cfg().getDouble("modded.default-minutes", 25);
+        for (Material m : found) {
+            String key = plugin.compat().key(m);
+            disk.set("modded.times." + key, def);
+            cfg().set("modded.times." + key, def);
+        }
+        try {
+            disk.save(f);
+        } catch (java.io.IOException e) {
+            plugin.getLogger().warning("Could not save crops.yml: " + e.getMessage());
+        }
+        loadRules();
+        return found;
     }
 
     private static double minutes(double min) {

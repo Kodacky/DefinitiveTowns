@@ -598,6 +598,9 @@ admin:
   crops-stats-line: "&e%crop% &8[%land%&8] &7steps &f%steps% &7+ bonus &a%bonus% &8(+%extra%%) &7| avg &f%per_stage% &7per stage"
   crops-timed-line: "&e%crop% &7timed: &f%count% &8| &7fully grown in &f%time% &8(&b-50%: %half%&8)"
   crops-timed-stack-line: "&e%crop% &7timed: &f%count% &8| &7a new block every &f%time% &8(&b-50%: %half%&8)"
+  crops-scan-done: "%prefix%&aFound &e%count% &amodded crops - added to crops.yml with &e%minutes% &aminutes each:"
+  crops-scan-entry: "&8- &f%crop%"
+  crops-scan-none: "%prefix%&7No new modded crops found - every one is already in crops.yml (or excluded)."
   crops-stats-empty: "%prefix%&7No crop has grown yet since the start (or the last reset)."
   crops-reset: "%prefix%&7Crop statistics cleared."
 

@@ -2,6 +2,11 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.18.1 — tweak
+- Modded crops are no longer found automatically on every start. `/dt admin crops scan` finds every modded block
+  with an age that isn't timed yet, adds it to `crops.yml modded.times` with `modded.default-minutes` (25) and
+  lists it in chat; edit the times there and `/dt reload`. `modded.scan` is gone.
+
 ## 0.18.0 — timed crops
 - Crops grow on a fixed timer instead of vanilla random ticks (`modules.timed-crops`, new file `crops.yml`):
   wheat, carrots, potatoes, beetroot, torchflower, melon / pumpkin stems and cocoa 20 min, nether wart 30 min,

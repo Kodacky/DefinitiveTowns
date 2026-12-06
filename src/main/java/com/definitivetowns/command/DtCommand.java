@@ -396,6 +396,13 @@ public final class DtCommand implements TabExecutor {
                 for (String line : lines) s.sendMessage(line);
                 return;
             }
+            if (sub.equals("scan")) {
+                List<org.bukkit.Material> added = plugin.cropTimer().scanModded();
+                plugin.messages().send(s, added.isEmpty() ? "admin.crops-scan-none" : "admin.crops-scan-done", "count", added.size(),
+                        "minutes", com.definitivetowns.util.Text.num(plugin.configs().get("crops.yml").getDouble("modded.default-minutes", 25)));
+                for (org.bukkit.Material m : added) s.sendMessage(plugin.messages().get("admin.crops-scan-entry", "crop", plugin.compat().key(m)));
+                return;
+            }
             if (sub.equals("reset")) {
                 plugin.cropWatch().reset();
                 plugin.messages().send(s, "admin.crops-reset");
@@ -406,7 +413,7 @@ public final class DtCommand implements TabExecutor {
             return;
         }
         if (!perm(s, "definitivetowns.admin.level")) return;
-        if (a.length < 3) { usage(s, "admin <setlevel|givexp|addpoints> <player> <value> | cheat | crops [stats|reset]"); return; }
+        if (a.length < 3) { usage(s, "admin <setlevel|givexp|addpoints> <player> <value> | cheat | crops [stats|reset|scan]"); return; }
         Player target = Bukkit.getPlayerExact(a[1]);
         if (target == null) { plugin.messages().send(s, "player-not-found", "player", a[1]); return; }
         double v = parseAmount(a[2]);
