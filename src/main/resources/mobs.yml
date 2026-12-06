@@ -8,13 +8,15 @@ center-z: 0
 max-level: 100
 
 # Mob level by distance from the centre (center-x / center-z): start-level within safe-radius, then +1 level every
-# blocks-per-level further, up to max-level. No randomness - the same spot always spawns the same level.
+# blocks-per-level further, up to max-level. spread: each mob is that level or up to `spread` levels lower / higher
+# (1 = where level 15 belongs, mobs are 14, 15 or 16; 0 = always exactly the level).
 #   0-349 blocks: 1   1,000: 8   2,000: 18   3,000-3,500: 28-33 (the wall)   5,000: 48   10,150+: 100
 level-by-distance:
   enabled: true
   start-level: 1
   safe-radius: 250
   blocks-per-level: 100
+  spread: 1
 
 # Old random zones, only used when level-by-distance.enabled is false: levels inner-min..inner-max within
 # inner-radius, then every step-blocks further the lowest level rises by min-per-step and the highest by max-per-step.

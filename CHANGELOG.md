@@ -2,6 +2,10 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.22.3 — tweak
+- A little variety in mob levels: each mob spawns at the level of its distance or one level lower / higher (where
+  level 15 belongs: 14, 15 or 16). `mobs.yml level-by-distance.spread` (0 = always exact). Level 1 never goes lower.
+
 ## 0.22.2 — tweak
 - Mob levels are no longer random: the level depends only on the distance from 0,0 (`mobs.yml level-by-distance`).
   Level 1 within 350 blocks, then +1 every 100 blocks: level 8 at 1,000, 18 at 2,000, 28-33 at 3,000-3,500 (the

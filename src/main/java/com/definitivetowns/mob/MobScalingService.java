@@ -31,8 +31,8 @@ public final class MobScalingService {
     }
 
     /**
-     * Level range of the mobs at a location. mobs.yml level-by-distance (default): one exact level, start-level within
-     * safe-radius of the centre, then +1 every blocks-per-level. Otherwise level-zones: a random level in a range
+     * Level range of the mobs at a location. mobs.yml level-by-distance (default): start-level within safe-radius of
+     * the centre, then +1 every blocks-per-level, +/- spread. Otherwise level-zones: a random level in a range
      * that widens with distance. Capped at max-level; a world's level-offset is added. Null when mobs don't scale here.
      */
     public int[] levelRange(Location loc) {
@@ -47,12 +47,13 @@ public final class MobScalingService {
         double dist = Math.hypot(loc.getX() - cx, loc.getZ() - cz);
         int max = c.getInt("max-level", 100);
         if (c.getBoolean("level-by-distance.enabled", true)) {
-            // one level per blocks-per-level after safe-radius: the same spot always gives the same level
+            // one level per blocks-per-level after safe-radius, then a random level within +/- spread of it
             String d = "level-by-distance.";
             int steps = (int) Math.floor(Math.max(0, dist - c.getDouble(d + "safe-radius", 250))
                     / Math.max(1, c.getDouble(d + "blocks-per-level", 100)));
             int level = Math.max(1, Math.min(max, c.getInt(d + "start-level", 1) + steps + offset));
-            return new int[]{level, level};
+            int spread = Math.max(0, c.getInt(d + "spread", 1)); // a little variety: the level +/- spread
+            return new int[]{Math.max(1, level - spread), Math.min(max, level + spread)};
         }
         String z = "level-zones.";
         int steps = (int) Math.ceil(Math.max(0, dist - c.getDouble(z + "inner-radius", 1000)) / Math.max(1, c.getDouble(z + "step-blocks", 250)));
