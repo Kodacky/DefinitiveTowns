@@ -25,6 +25,8 @@ world-overrides:
   world_the_end:
     level-offset: 25
 
+# Only vanilla Minecraft mobs get levels. true = mobs from mods (Cobblemon...) too.
+scale-modded-mobs: false
 # Only hostile mobs (zombies, skeletons, ...). false = every living entity except players / NPCs.
 hostile-only: true
 excluded-types: [ENDER_DRAGON, WITHER, WARDEN]

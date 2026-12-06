@@ -2,6 +2,11 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.21.4 — bugfix
+- Mobs from mods (Cobblemon and others) got levels. Only vanilla Minecraft mobs are leveled now (`mobs.yml
+  scale-modded-mobs: false`); modded mobs leveled before lose their level, rank, HP, size and glow when their chunk
+  loads. `mod-support.integrations.mob-scaling` is no longer used.
+
 ## 0.21.3 — tweak
 - `/dt admin mob spawn <type> <level> [normal|elite|boss]` (permission `definitivetowns.admin.mob`) spawns a mob with
   that level and rank where you look. Spawn eggs and /summon still give plain, unscaled mobs (`mobs.yml

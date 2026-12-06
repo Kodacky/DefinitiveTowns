@@ -66,8 +66,7 @@ public final class MobScalingService {
         YamlConfiguration c = cfg();
         String key = plugin.compat().key(e.getType());
         for (String ex : c.getStringList("excluded-types")) if (plugin.compat().matches(ex, e.getType())) return false;
-        boolean modded = plugin.mods().isModded(e.getType());
-        if (modded) return plugin.mods().integration("mob-scaling");
+        if (modded(e)) return c.getBoolean("scale-modded-mobs", false); // only vanilla mobs get levels
         if (c.getBoolean("hostile-only", true)) return e instanceof Enemy;
         return !key.isEmpty();
     }
@@ -270,5 +269,36 @@ public final class MobScalingService {
         return vanilla * c.getDouble("mob-damage-curve.damage-scale", 5)
                 * Math.pow(1 + c.getDouble("mob-damage-curve.growth", 0.06) * (level - 1), c.getDouble("mob-damage-curve.power", 1.8))
                 * rankDamage(e);
+    }
+
+    /** A mob from a mod (its id isn't minecraft:...). */
+    public boolean modded(Entity e) {
+        String key = plugin.compat().key(e.getType());
+        return key.contains(":") && !key.startsWith("minecraft:");
+    }
+
+    /** Takes level, rank, HP, size and glow off a modded mob that got them before (mobs.yml scale-modded-mobs false). */
+    public void stripIfModded(LivingEntity e) {
+        if (!modded(e) || cfg().getBoolean("scale-modded-mobs", false)) return;
+        var pdc = e.getPersistentDataContainer();
+        if (!pdc.has(plugin.keys().mobLevel, PersistentDataType.INTEGER)) return;
+        Rank rank = rank(e);
+        pdc.remove(plugin.keys().mobLevel);
+        pdc.remove(plugin.keys().key("mob_rank"));
+        pdc.remove(plugin.keys().key("mob_max_hp"));
+        for (String attr : new String[]{"max_health", "scale"}) {
+            Attribute a = plugin.compat().attribute(attr);
+            AttributeInstance inst = a == null ? null : e.getAttribute(a);
+            if (inst == null) continue;
+            for (AttributeModifier m : new java.util.ArrayList<>(inst.getModifiers())) {
+                if (plugin.keys().mobHealth.equals(m.getKey()) || plugin.keys().key("rank_scale").equals(m.getKey())) inst.removeModifier(m);
+            }
+        }
+        if (rank == Rank.BOSS) e.setGlowing(false);
+        if (e.getCustomName() != null && e.getCustomName().contains("Lv.")) {
+            e.setCustomName(null);
+            e.setCustomNameVisible(false);
+        }
+        ranked.remove(e);
     }
 }

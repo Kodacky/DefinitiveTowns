@@ -46,6 +46,10 @@ public final class MobListener implements Listener {
     /** Elites / Bosses that were saved with their chunk get their particles back. */
     @EventHandler
     public void onEntitiesLoad(org.bukkit.event.world.EntitiesLoadEvent e) {
-        for (org.bukkit.entity.Entity en : e.getEntities()) if (en instanceof LivingEntity le) plugin.mobs().track(le);
+        for (org.bukkit.entity.Entity en : e.getEntities()) {
+            if (!(en instanceof LivingEntity le)) continue;
+            plugin.mobs().stripIfModded(le); // modded mobs leveled by an older version
+            plugin.mobs().track(le);
+        }
     }
 }

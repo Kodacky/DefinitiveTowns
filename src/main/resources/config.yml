@@ -613,7 +613,6 @@ mod-support:
   # Which features may use modded content automatically.
   integrations:
     market: true
-    mob-scaling: true
     custom-items: true
     quests: true
 
