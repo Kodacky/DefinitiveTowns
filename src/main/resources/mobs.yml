@@ -57,6 +57,9 @@ name-tag:
   enabled: true
   display: "&7[Lv.%level%] %rank%&f%name%"
   always-visible: false
+  # HP behind the name (custom health), always visible
+  show-health: true
+  health: " &c❤ %health%&7/&c%max_health%"
 
 # XP per kill = (base + per-level x level ^ level-power) x rank xp
 #   +higher-level-bonus % per level the mob is above you (max max-higher-bonus %)

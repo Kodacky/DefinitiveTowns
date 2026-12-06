@@ -40,9 +40,15 @@ public final class HealthService {
         return plugin.isEnabled(Feature.CUSTOM_HEALTH);
     }
 
-    /** Entities whose health the plugin tracks (not armour stands, not plugin NPCs). */
+    /** Entities whose health the plugin tracks (not armour stands, plugin NPCs or mobs from mods - Pokemon keep theirs). */
     public boolean tracks(LivingEntity e) {
-        return enabled() && !(e instanceof ArmorStand) && !plugin.npcs().isNpc(e);
+        return enabled() && !(e instanceof ArmorStand) && !plugin.npcs().isNpc(e) && !plugin.mobs().modded(e);
+    }
+
+    /** The HP we stored last, or {@code def}. */
+    public double storedHp(LivingEntity e, double def) {
+        Double v = e.getPersistentDataContainer().get(hpKey, PersistentDataType.DOUBLE);
+        return v == null ? def : v;
     }
 
     private double scale(String key) {
@@ -50,7 +56,7 @@ public final class HealthService {
         return Math.max(0.0001, c.getDouble("health." + key, 5));
     }
 
-    private double vanillaMax(LivingEntity e) {
+    public double vanillaMax(LivingEntity e) {
         Attribute a = plugin.compat().attribute("max_health");
         AttributeInstance inst = a == null ? null : e.getAttribute(a);
         return inst == null || inst.getValue() <= 0 ? 20 : inst.getValue();

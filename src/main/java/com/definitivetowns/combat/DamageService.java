@@ -35,6 +35,8 @@ public final class DamageService {
     private final DefinitiveTowns plugin;
     /** player -> game time of the last attack / item switch (vanilla attack strength restarts then) */
     private final Map<UUID, Long> lastReset = new HashMap<>();
+    /** Whether the last computed player hit was a critical (for the damage number). */
+    private boolean lastCritical;
     final NamespacedKey shotWeapon;
     final NamespacedKey shotPower;
 
@@ -80,7 +82,12 @@ public final class DamageService {
 
     /** Damage the victim takes (before HP), or 0 when a shield blocked it. */
     @SuppressWarnings("deprecation") // per-modifier damage: the only way to see a shield block on Spigot
+    public boolean lastCritical() {
+        return lastCritical;
+    }
+
     public double compute(EntityDamageEvent e, LivingEntity victim) {
+        lastCritical = false;
         if (e.isApplicable(EntityDamageEvent.DamageModifier.BLOCKING)
                 && -e.getDamage(EntityDamageEvent.DamageModifier.BLOCKING) >= e.getDamage(EntityDamageEvent.DamageModifier.BASE) - 1e-6) {
             return 0; // shield took it all
@@ -116,6 +123,7 @@ public final class DamageService {
         if (damager == p) { // melee
             double charge = charge(p);
             boolean crit = critical(p, charge);
+            lastCritical = crit;
             resetCharge(p);
             ItemStack hand = p.getInventory().getItemInMainHand();
             double dmg = roll(meleeRange(p, hand)) * (0.2 + charge * charge * 0.8);

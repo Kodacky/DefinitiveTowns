@@ -157,14 +157,8 @@ public final class MobScalingService {
                 e.setHealth(inst.getValue());
             }
         }
-        if (c.getBoolean("name-tag.enabled", true)) {
-            String rankName = rank == Rank.NORMAL ? "" : c.getString(rankPath(rank) + "name", "");
-            String name = Text.replace(c.getString("name-tag.display", "&7[Lv.%level%] %rank%&f%name%"),
-                    "level", level, "rank", rankName, "name", Text.pretty(e.getType().name()));
-            e.setCustomName(Text.color(name));
-            e.setCustomNameVisible(c.getBoolean("name-tag.always-visible", false) || (rank != Rank.NORMAL && c.getBoolean("ranks.name-always-visible", true)));
-            e.setRemoveWhenFarAway(rank == Rank.NORMAL);
-        }
+        e.setRemoveWhenFarAway(rank == Rank.NORMAL);
+        refreshName(e, hp);
         if (rank != Rank.NORMAL) showRank(e, rank);
     }
 
@@ -300,5 +294,34 @@ public final class MobScalingService {
             e.setCustomNameVisible(false);
         }
         ranked.remove(e);
+    }
+
+    /**
+     * Name tag of a scaled mob (mobs.yml name-tag): "[Lv.12] Elite Zombie" and, with show-health, its HP
+     * ("❤ 1.2k/3.5k"), always visible when show-health is on.
+     */
+    public void refreshName(LivingEntity e, double hp) {
+        YamlConfiguration c = cfg();
+        int level = level(e);
+        if (level <= 0 || !c.getBoolean("name-tag.enabled", true)) return;
+        Rank rank = rank(e);
+        String rankName = rank == Rank.NORMAL ? "" : c.getString(rankPath(rank) + "name", "");
+        String name = Text.replace(c.getString("name-tag.display", "&7[Lv.%level%] %rank%&f%name%"),
+                "level", level, "rank", rankName, "name", Text.pretty(e.getType().name()));
+        boolean health = c.getBoolean("name-tag.show-health", true) && plugin.health().tracks(e);
+        if (health) {
+            name += Text.replace(c.getString("name-tag.health", " &c❤ %health%&7/&c%max_health%"),
+                    "health", compact(Math.ceil(hp)), "max_health", compact(Math.ceil(plugin.health().max(e))));
+        }
+        e.setCustomName(Text.color(name));
+        e.setCustomNameVisible(health || c.getBoolean("name-tag.always-visible", false)
+                || (rank != Rank.NORMAL && c.getBoolean("ranks.name-always-visible", true)));
+    }
+
+    /** 950, 1.2k, 17.7k, 1.5m */
+    public static String compact(double v) {
+        if (v >= 1_000_000) return String.format(java.util.Locale.ROOT, "%.1fm", v / 1_000_000).replace(".0m", "m");
+        if (v >= 10_000) return String.format(java.util.Locale.ROOT, "%.1fk", v / 1_000).replace(".0k", "k");
+        return String.valueOf((long) v);
     }
 }

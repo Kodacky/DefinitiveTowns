@@ -490,6 +490,16 @@ nameplates:
   # background darkness 0-255
   background-alpha: 64
 
+# Floating damage numbers when a player hits something (text: messages.yml damage-indicator).
+damage-indicators:
+  enabled: true
+  # how long a number floats (ticks)
+  ticks: 20
+
+# Our damage / armour numbers in the lore of vanilla weapons and armour (text: messages.yml item-lore).
+item-lore:
+  enabled: true
+
 # Level and class in front of chat messages (text: messages.yml chat.prefix). Works with EssentialsChat.
 chat-prefix:
   enabled: true

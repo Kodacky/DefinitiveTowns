@@ -669,6 +669,13 @@ classes:
 # %player%; \n = new line).
 chat:
   prefix: "&8[&eLv.%level%&8] &8[%class%&8] &r"
+damage-indicator:
+  normal: "&c-%damage%"
+  critical: "&6&l-%damage%!"
+item-lore:
+  damage: "&7Damage: &f%min%-%max%"
+  ranged: "&7Ranged damage: &f%min%-%max% &8(full power)"
+  armor: "&7Armour: &f%armor%"
 nameplate:
   text: "&8[&eLv.%level%&8] %class%\n&c❤ &f%health%&7/&f%max_health%"
 

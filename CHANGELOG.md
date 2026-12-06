@@ -2,6 +2,18 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.21.5 — bugfix
+- Our damage didn't apply on the Arclight server (a level 100 zombie died in 3 netherite hits): the server ignores
+  the damage written into the hit event and applies vanilla's. HP no longer depends on it: a hit that must not kill
+  can't kill, a hit that empties our HP always kills, and one tick later the hearts show exactly the HP left.
+- Mobs from mods (Pokemon...) keep their own health (no custom HP).
+- Scaled mobs show their HP behind the name, always visible: "[Lv.100] Zombie ❤ 17.7k/17.7k" (`mobs.yml name-tag
+  show-health / health`).
+- Floating damage numbers when a player hits something ("-45", criticals "-67!" in gold; `config.yml
+  damage-indicators`).
+- Vanilla weapons and armour show our numbers in their lore - "Damage: 35-50", "Ranged damage: 25-40",
+  "Armour: 45" - and hide vanilla's attribute lines (`config.yml item-lore`, `messages.yml item-lore`).
+
 ## 0.21.4 — bugfix
 - Mobs from mods (Cobblemon and others) got levels. Only vanilla Minecraft mobs are leveled now (`mobs.yml
   scale-modded-mobs: false`); modded mobs leveled before lose their level, rank, HP, size and glow when their chunk
