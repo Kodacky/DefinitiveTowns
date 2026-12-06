@@ -2,6 +2,11 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.24.1 — tweak
+- The Banker only buys gold, for more than a Miner at its highest tier pays (Miner gold ingot 3 +25% = 3.75):
+  gold nugget 0.45, raw gold 3, gold ingot 4, raw gold block 27, gold block 36. `npc-shop.yml` now uses
+  `buy-lists` (replaces `shops`), so the new prices reach servers that already have the file.
+
 ## 0.24.0 — selling to townsfolk
 - A hopper under the quest book in the Miner's, Lumberjack's and Banker's menus opens their sell menu: every item
   in your bags that NPC buys, with the amount, the price each and the total.

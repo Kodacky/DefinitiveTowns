@@ -30,7 +30,9 @@ public final class NpcShopService {
     }
 
     private ConfigurationSection shop(String npcId) {
-        return plugin.configs().get("npc-shop.yml").getConfigurationSection("shops." + npcId);
+        // buy-lists replaced shops (0.24.1), so changed prices reach servers that already have the file
+        var cfg = plugin.configs().get("npc-shop.yml");
+        return cfg.getConfigurationSection((cfg.isConfigurationSection("buy-lists") ? "buy-lists." : "shops.") + npcId);
     }
 
     /** Whether this NPC buys anything. */

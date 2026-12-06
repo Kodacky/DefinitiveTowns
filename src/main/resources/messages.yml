@@ -1406,8 +1406,8 @@ gui:
       - ""
       - "&eClick to sell"
     button-lore-banker:
-      - "&7Gold, emeralds and diamonds -"
-      - "&7the bank buys what glitters."
+      - "&7Gold in any form - the bank"
+      - "&7pays better than any miner."
       - ""
       - "&eClick to sell"
     sign-name: "%npc%"
@@ -1420,8 +1420,9 @@ gui:
       - "&7\"Good timber, saplings, planks - I'll"
       - "&7take them. Coins are coins, eh?\""
     sign-lore-banker:
-      - "&7\"Gold and gems, the only honest"
-      - "&7currency. Let me see them.\""
+      - "&7\"Gold, the only honest currency."
+      - "&7Nuggets, ingots, blocks - I pay"
+      - "&7better than any miner.\""
     sign-bonus: "&aTier bonus: &f+%bonus%% &7on every price"
     nothing: "&cYou carry nothing I'd buy."
     item-lore:

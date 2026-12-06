@@ -3,13 +3,13 @@
 #  is a small income before towns, the market and diplomacy, never a way to get rich.
 #  The NPC's sell-bonus-percent (town-npcs.yml effects, by its tier) is added on top.
 #
-#  shops.<npc id from town-npcs.yml>:
+#  buy-lists.<npc id from town-npcs.yml>:
 #    <item>: {price: <money per item>, sell-all: <true = the confirm menu offers "sell all" (common goods)>}
 #  <item> is a material (COBBLESTONE), a modded key ("create:zinc_ingot") or an item tag ("#minecraft:logs").
 #  The first entry that matches an item sets its price. price: 0 = the NPC doesn't buy it.
 #  Only plain items are bought (no renamed, enchanted or custom items).
 # ============================================================================
-shops:
+buy-lists:
   miner:
     COBBLESTONE: {price: 0.1, sell-all: true}
     COBBLED_DEEPSLATE: {price: 0.1, sell-all: true}
@@ -48,11 +48,10 @@ shops:
     STICK: {price: 0.01, sell-all: true}
     CHARCOAL: {price: 0.5, sell-all: true}
     APPLE: {price: 0.5, sell-all: false}
+  # the Banker only buys gold, and pays more than a Miner at its highest tier (+25%: gold ingot 3.75)
   banker:
-    GOLD_NUGGET: {price: 0.3, sell-all: true}
-    GOLD_INGOT: {price: 3, sell-all: false}
-    GOLD_BLOCK: {price: 27, sell-all: false}
-    EMERALD: {price: 8, sell-all: false}
-    EMERALD_BLOCK: {price: 72, sell-all: false}
-    DIAMOND: {price: 20, sell-all: false}
-    DIAMOND_BLOCK: {price: 180, sell-all: false}
+    GOLD_NUGGET: {price: 0.45, sell-all: true}
+    RAW_GOLD: {price: 3, sell-all: false}
+    GOLD_INGOT: {price: 4, sell-all: false}
+    RAW_GOLD_BLOCK: {price: 27, sell-all: false}
+    GOLD_BLOCK: {price: 36, sell-all: false}
