@@ -33,13 +33,14 @@ public final class ConfigManager {
     public static final String CLASSES = "classes.yml";
     public static final String COMBAT = "combat.yml";
     public static final String STAFFS = "staffs.yml";
+    public static final String DROPS = "drops.yml";
 
     /**
      * Files whose missing values are filled from the bundled copy (so new settings and new values of the
      * shipped townsfolk / village upgrades reach servers that keep an older file).
      */
     private static final Set<String> SETTINGS = Set.of(MAIN, MESSAGES, LEVELS, MOBS, MARKET, TOWN_NPCS, VILLAGE_UPGRADES, CROPS, CLASSES, COMBAT, STAFFS);
-    private static final String[] ALL = {MAIN, MESSAGES, LEVELS, MOBS, ITEMS, QUESTS, MARKET, TIERS, TIER_UPGRADES, TOWN_NPCS, VILLAGE_UPGRADES, NPC_QUESTS, CROPS, CLASSES, COMBAT, STAFFS};
+    private static final String[] ALL = {MAIN, MESSAGES, LEVELS, MOBS, ITEMS, QUESTS, MARKET, TIERS, TIER_UPGRADES, TOWN_NPCS, VILLAGE_UPGRADES, NPC_QUESTS, CROPS, CLASSES, COMBAT, STAFFS, DROPS};
 
     private final JavaPlugin plugin;
     private final Map<String, YamlConfiguration> configs = new HashMap<>();

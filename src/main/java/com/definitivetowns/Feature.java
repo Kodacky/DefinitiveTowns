@@ -24,6 +24,7 @@ public enum Feature {
     LEVELS("levels"),
     CUSTOM_ITEMS("custom-items"),
     MOB_SCALING("mob-scaling"),
+    MOB_DROPS("mob-drops"),
     MARKET("market"),
     MOD_SUPPORT("mod-support"),
     PLACEHOLDERAPI("placeholderapi"),

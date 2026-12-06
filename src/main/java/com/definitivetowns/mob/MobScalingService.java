@@ -16,6 +16,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.persistence.PersistentDataType;
 
+import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** Mob levels that grow with distance from the world centre (default 0,0). Settings in mobs.yml. */
@@ -257,8 +258,30 @@ public final class MobScalingService {
         return xp * percent / 100.0 * rankValue(mob, "xp", 1);
     }
 
+    /**
+     * Coins for a kill (mobs.yml kill-rewards.coins.<rank>: [min, max]): min at level 1 rising evenly to max at
+     * max-level, a whole number.
+     */
     public double moneyReward(Entity mob, int level) {
-        return (cfg().getDouble("rewards.money-base", 0) + level * cfg().getDouble("rewards.money-per-level", 0)) * rankValue(mob, "money", 1);
+        YamlConfiguration c = cfg();
+        List<Double> r = c.getDoubleList("kill-rewards.coins." + rank(mob).name().toLowerCase(java.util.Locale.ROOT));
+        if (r.size() < 2) return 0;
+        int max = Math.max(2, c.getInt("max-level", 100));
+        double t = Math.max(0, Math.min(1, (level - 1) / (double) (max - 1)));
+        return Math.round(r.get(0) + (r.get(1) - r.get(0)) * t);
+    }
+
+    /** "Lv.12 Elite Zombie" for chat (mobs.yml kill-rewards.mob-name). */
+    public String chatName(Entity mob) {
+        YamlConfiguration c = cfg();
+        Rank rank = rank(mob);
+        return Text.replace(c.getString("kill-rewards.mob-name", "&7Lv.%level% %rank%&f%name%"), "level", level(mob),
+                "rank", rank == Rank.NORMAL ? "" : c.getString(rankPath(rank) + "name", ""), "name", Text.pretty(mob.getType().name()));
+    }
+
+    /** mobs.yml ranks.<rank>... path, public for the listener. */
+    public String rankSetting(Rank r, String key) {
+        return rankPath(r) + key;
     }
 
     /** Damage of a mob's plain melee hit before armour (vanilla attack damage x level scaling x rank), for /dt admin mob info. */

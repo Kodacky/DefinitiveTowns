@@ -48,11 +48,12 @@ public final class LevelService {
         return Math.min(1, p.xp() / xpRequired(p.level()));
     }
 
-    public void addXp(Player player, double amount) {
-        if (!plugin.isEnabled(Feature.LEVELS) || amount <= 0) return;
+    /** @return the XP actually added (after xp-sources.multiplier), 0 when none */
+    public double addXp(Player player, double amount) {
+        if (!plugin.isEnabled(Feature.LEVELS) || amount <= 0) return 0;
         PlayerProfile p = plugin.profiles().get(player);
         int max = maxLevel();
-        if (p.level() >= max) return;
+        if (p.level() >= max) return 0;
         amount *= plugin.configs().levels().getDouble("xp-sources.multiplier", 1.0);
         int old = p.level();
         double xp = p.xp() + amount;
@@ -78,6 +79,7 @@ public final class LevelService {
             }
         }
         syncDisplay(player);
+        return amount;
     }
 
     /**

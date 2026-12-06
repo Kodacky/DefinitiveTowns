@@ -270,6 +270,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         }
         if (isEnabled(Feature.CLAIMS)) register(new ClaimProtectionListener(this));
         if (isEnabled(Feature.MOB_SCALING)) register(new MobListener(this));
+        if (isEnabled(Feature.MOB_DROPS)) register(new com.definitivetowns.mob.MobDropListener(this));
         if (isEnabled(Feature.MARKET)) register(new MarketListener(this));
         if (isEnabled(Feature.NPCS)) {
             register(new NpcListener(this));

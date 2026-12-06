@@ -2,6 +2,17 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.23.0 — kill rewards, Elite / Boss notices, custom drops
+- Every kill of a levelled mob shows one chat line with the mob, the XP and the coins received
+  (`messages.yml mobs.kill-reward`, own lines for Elites and Bosses).
+- Coins per kill (`mobs.yml kill-rewards.coins`), rising evenly with the mob's level from level 1 to 100: regular
+  1-20, Elite 20-50, Boss 250-1,000. Town Better Bounties still adds its bonus.
+- When an Elite or a Boss spawns, players nearby (64 / 128 blocks) are told something strong is around - no
+  coordinates, they have to find it (`mobs.yml rank-announcements`, Elite notices at most once a minute).
+- Custom drops foundation (`drops.yml`, `modules.mob-drops`): tables per mob type or "any", each entry with an item
+  (material, custom:<id> or staff:<id>), amount, chance, level limits and ranks; vanilla drops can be kept or
+  replaced. Ships empty - the drops come later.
+
 ## 0.22.3 — tweak
 - A little variety in mob levels: each mob spawns at the level of its distance or one level lower / higher (where
   level 15 belongs: 14, 15 or 16). `mobs.yml level-by-distance.spread` (0 = always exact). Level 1 never goes lower.

@@ -536,6 +536,11 @@ items:
 
 mobs:
   money-reward: "&7+&a%amount% &8(Lv.%level%)"
+  kill-reward: "&8⚔ &7You slew %mob%&7. &b+%xp% XP &8| &6+%money%"
+  kill-reward-elite: "&6⚔ &eYou brought down %mob%&e! &b+%xp% XP &8| &6+%money%"
+  kill-reward-boss: "&4☠ &cThe mighty %mob% &chas fallen by your hand! &b+%xp% XP &8| &6+%money%"
+  nearby-elite: "%prefix%&6⚔ &eSomething strong stirs nearby... a fearsome %mob% &eprowls these lands. Hunt it down for a rich reward!"
+  nearby-boss: "%prefix%&4☠ &cThe ground trembles - %mob% &chas risen somewhere nearby! Seek it out for a great reward, if you dare."
 
 market:
   not-container: "%prefix%&cLook at a storage container (chest, barrel...)."

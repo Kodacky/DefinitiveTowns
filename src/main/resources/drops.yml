@@ -1,0 +1,28 @@
+# ============================================================================
+#  Custom mob drops (modules.mob-drops). Tables per mob type (ZOMBIE, SKELETON, a modded id like
+#  "cobblemon:pokemon", or "any" for every mob). Several tables can match one mob - all of them roll.
+#
+#  Per table:
+#    keep-vanilla: true          false = the mob's normal drops are removed
+#    items: a list of entries, each rolled on its own:
+#      item:       a material (IRON_INGOT), custom:<id> (items.yml) or staff:<id> (staffs.yml)
+#      amount:     a number or [min, max]
+#      chance:     percent (100 = always)
+#      min-level / max-level: only mobs of these levels (optional)
+#      ranks:      [normal, elite, boss] - only these ranks (optional, empty = all)
+#
+#  Example (copy into "drops:" below and remove the #):
+#    ZOMBIE:
+#      keep-vanilla: true
+#      items:
+#        - {item: IRON_NUGGET, amount: [1, 3], chance: 20, min-level: 10}
+#        - {item: EMERALD, amount: 1, chance: 100, ranks: [elite, boss]}
+#    any:
+#      items:
+#        - {item: staff:gold, amount: 1, chance: 5, ranks: [boss]}
+# ============================================================================
+
+# Only mobs killed by a player drop these.
+player-kills-only: true
+
+drops: {}

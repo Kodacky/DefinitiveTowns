@@ -44,6 +44,8 @@ modules:
   levels: true
   custom-items: true
   mob-scaling: true
+  # Custom mob drops (drops.yml).
+  mob-drops: true
   market: true
   mod-support: true
   placeholderapi: true

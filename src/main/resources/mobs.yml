@@ -97,6 +97,19 @@ xp:
   lower-level-penalty: 10
   min-percent: 10
 
-rewards:
-  money-base: 0
-  money-per-level: 0.0
+# Kill rewards: coins per kill, [at level 1, at max-level] rising evenly with the mob's level (whole coins), and a
+# chat line with the mob, XP and coins (messages.yml mobs.kill-reward...). Town Better Bounties adds its bonus.
+kill-rewards:
+  chat-message: true
+  mob-name: "&7Lv.%level% %rank%&f%name%"
+  coins:
+    normal: [1, 20]
+    elite: [20, 50]
+    boss: [250, 1000]
+
+# When an Elite / Boss spawns, players within radius get a chat notice - no coordinates, they have to find it
+# (messages.yml mobs.nearby-elite / nearby-boss). cooldown-seconds: at most one notice per player in that time.
+rank-announcements:
+  enabled: true
+  elite: {enabled: true, radius: 64, cooldown-seconds: 60}
+  boss: {enabled: true, radius: 128, cooldown-seconds: 0}

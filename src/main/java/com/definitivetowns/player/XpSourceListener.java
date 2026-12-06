@@ -28,12 +28,9 @@ public final class XpSourceListener implements Listener {
         if (killer == null || dead instanceof Player || plugin.npcs().isNpc(dead)) return;
         var c = plugin.configs().levels();
         if (!c.getBoolean("xp-sources.mob-kill.enabled", true)) return;
-        double xp = c.getDouble("xp-sources.mob-kill.base", 5);
-        if (plugin.isEnabled(Feature.MOB_SCALING)) {
-            int level = plugin.mobs().level(dead);
-            if (level > 0) xp = plugin.mobs().xpReward(dead, level, plugin.profiles().get(killer).level());
-        }
-        plugin.levels().addXp(killer, xp);
+        // mobs with a level: XP, coins and the chat message come from MobListener
+        if (plugin.isEnabled(Feature.MOB_SCALING) && plugin.mobs().level(dead) > 0) return;
+        plugin.levels().addXp(killer, c.getDouble("xp-sources.mob-kill.base", 5));
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
