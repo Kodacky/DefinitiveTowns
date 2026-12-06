@@ -2,6 +2,11 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.21.6 — bugfix
+- Errors in the console when chunks loaded (e.g. after respawning): cleaning up Pokemon that an older version had
+  leveled tried to remove their name, which Cobblemon doesn't accept. The "[Lv.X] ..." nickname is now cleared
+  through Cobblemon itself; if a mod still refuses, the name is left and nothing breaks.
+
 ## 0.21.5 — bugfix
 - Our damage didn't apply on the Arclight server (a level 100 zombie died in 3 netherite hits): the server ignores
   the damage written into the hit event and applies vanilla's. HP no longer depends on it: a hit that must not kill

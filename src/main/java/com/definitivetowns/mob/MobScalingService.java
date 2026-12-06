@@ -290,7 +290,7 @@ public final class MobScalingService {
         }
         if (rank == Rank.BOSS) e.setGlowing(false);
         if (e.getCustomName() != null && e.getCustomName().contains("Lv.")) {
-            e.setCustomName(null);
+            clearName(e);
             e.setCustomNameVisible(false);
         }
         ranked.remove(e);
@@ -323,5 +323,30 @@ public final class MobScalingService {
         if (v >= 1_000_000) return String.format(java.util.Locale.ROOT, "%.1fm", v / 1_000_000).replace(".0m", "m");
         if (v >= 10_000) return String.format(java.util.Locale.ROOT, "%.1fk", v / 1_000).replace(".0k", "k");
         return String.valueOf((long) v);
+    }
+
+    /**
+     * Removes the name we gave a mob. Cobblemon turns a Pokemon's custom name into its nickname and fails on "no
+     * name", so for those the nickname is cleared through Cobblemon itself (by reflection, no compile dependency).
+     */
+    private void clearName(LivingEntity e) {
+        try {
+            e.setCustomName(null);
+            return;
+        } catch (RuntimeException ignored) {
+            // a mod that doesn't accept "no name"
+        }
+        try {
+            Object handle = e.getClass().getMethod("getHandle").invoke(e);
+            Object pokemon = handle.getClass().getMethod("getPokemon").invoke(handle);
+            for (java.lang.reflect.Method m : pokemon.getClass().getMethods()) {
+                if (m.getName().equals("setNickname") && m.getParameterCount() == 1) {
+                    m.invoke(pokemon, (Object) null);
+                    return;
+                }
+            }
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            plugin.getLogger().fine("Could not clear the name of " + e.getType() + ": " + ex);
+        }
     }
 }
