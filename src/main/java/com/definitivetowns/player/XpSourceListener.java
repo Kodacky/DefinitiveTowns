@@ -31,7 +31,7 @@ public final class XpSourceListener implements Listener {
         double xp = c.getDouble("xp-sources.mob-kill.base", 5);
         if (plugin.isEnabled(Feature.MOB_SCALING)) {
             int level = plugin.mobs().level(dead);
-            if (level > 0) xp = plugin.mobs().xpReward(level);
+            if (level > 0) xp = plugin.mobs().xpReward(dead, level, plugin.profiles().get(killer).level());
         }
         plugin.levels().addXp(killer, xp);
     }

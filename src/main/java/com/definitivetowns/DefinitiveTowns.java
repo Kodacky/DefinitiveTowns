@@ -80,6 +80,7 @@ public final class DefinitiveTowns extends JavaPlugin {
     private TierService tiers;
     private TownUpgradeService townUpgrades;
     private com.definitivetowns.combat.HealthService health;
+    private com.definitivetowns.combat.DamageService damage;
     private com.definitivetowns.town.CropWatchService cropWatch;
     private com.definitivetowns.farming.CropTimerService cropTimer;
     private com.definitivetowns.player.ClassService classes;
@@ -147,6 +148,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         tiers = new TierService(this);
         townUpgrades = new TownUpgradeService(this);
         health = new com.definitivetowns.combat.HealthService(this);
+        damage = new com.definitivetowns.combat.DamageService(this);
         cropWatch = new com.definitivetowns.town.CropWatchService(this);
         cropTimer = new com.definitivetowns.farming.CropTimerService(this);
         classes = new com.definitivetowns.player.ClassService(this);
@@ -267,7 +269,10 @@ public final class DefinitiveTowns extends JavaPlugin {
             register(new NpcListener(this));
             register(new com.definitivetowns.town.TownNpcEggListener(this));
         }
-        if (isEnabled(Feature.CUSTOM_HEALTH)) register(new com.definitivetowns.combat.HealthListener(this));
+        if (isEnabled(Feature.CUSTOM_HEALTH)) {
+            register(new com.definitivetowns.combat.HealthListener(this));
+            register(new com.definitivetowns.combat.DamageListener(this));
+        }
         if (isEnabled(Feature.TOWN_UPGRADES)) register(new com.definitivetowns.town.CropGrowthListener(this));
         if (isEnabled(Feature.TIMED_CROPS)) register(new com.definitivetowns.farming.CropTimerListener(this));
         if (isEnabled(Feature.LEVELS)) register(new com.definitivetowns.player.ChatPrefixListener(this));
@@ -341,6 +346,7 @@ public final class DefinitiveTowns extends JavaPlugin {
     public TierService tiers() { return tiers; }
     public TownUpgradeService townUpgrades() { return townUpgrades; }
     public com.definitivetowns.combat.HealthService health() { return health; }
+    public com.definitivetowns.combat.DamageService damage() { return damage; }
     public com.definitivetowns.town.CropWatchService cropWatch() { return cropWatch; }
     public com.definitivetowns.farming.CropTimerService cropTimer() { return cropTimer; }
     public com.definitivetowns.player.ClassService classes() { return classes; }

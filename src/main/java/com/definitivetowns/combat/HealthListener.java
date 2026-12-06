@@ -28,7 +28,7 @@ public final class HealthListener implements Listener {
         HealthService hs = plugin.health();
         if (!hs.tracks(living)) return;
         double before = living.getHealth();
-        double hp = hs.hp(living) - hs.damageFromVanilla(e.getFinalDamage());
+        double hp = hs.hp(living) - plugin.damage().compute(e, living); // our damage (combat.yml), vanilla's is replaced
         // the vanilla damage that leaves exactly the hearts showing the new HP (a bit more on death)
         double target = hs.vanillaFor(living, hp);
         double vanillaDamage = hp <= 0 ? before + 1 : Math.max(0, before - target);

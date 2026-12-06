@@ -448,10 +448,9 @@ health:
   # Players: base HP at level 1 (Strength adds levels.yml stats.strength.hp-per-point). Their hearts always stay
   # at 10 and only show the share of HP left.
   player-base-hp: 100
-  # Mobs: max HP = vanilla max health (with level bonuses) x this
+  # Mobs without a level (passive animals, unscaled worlds): max HP = vanilla max health x this.
+  # Scaled mobs: mobs.yml health. Damage: combat.yml.
   hp-per-vanilla-point: 5
-  # damage taken = vanilla damage (after armour) x this
-  damage-per-vanilla-point: 5
   # healing (food, potions, regen stat) = vanilla healing x this
   heal-per-vanilla-point: 5
 

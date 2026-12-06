@@ -102,7 +102,10 @@ public final class PlaceholderService {
             case "magic_multiplier": return Text.num(plugin.stats().magicDamageMultiplier(online));
             case "health_regen_rate": return Text.num(plugin.stats().healthRegen(online));
             case "mana_regen_rate": return Text.num(plugin.stats().manaRegen(online));
-            case "mob_level_here": return String.valueOf(plugin.mobs().levelAt(online.getLocation()));
+            case "mob_level_here": {
+                int[] r = plugin.mobs().levelRange(online.getLocation());
+                return r == null ? "0" : r[0] == r[1] ? String.valueOf(r[0]) : r[0] + "-" + r[1];
+            }
             case "claim_owner": {
                 Claim c = plugin.claims().at(online.getLocation());
                 return c == null ? none : String.valueOf(Bukkit.getOfflinePlayer(c.owner()).getName());

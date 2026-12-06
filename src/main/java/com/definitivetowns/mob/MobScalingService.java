@@ -29,20 +29,35 @@ public final class MobScalingService {
         return plugin.configs().mobs();
     }
 
-    /** Base level for a location, before random variance. 0 when the world is not scaled. */
-    public int levelAt(Location loc) {
-        if (loc.getWorld() == null) return 0;
+    /**
+     * Level range of the mobs at a location (mobs.yml level-zones): levels 1-10 within inner-radius of the centre,
+     * then every step-blocks further the lowest level rises by min-per-step and the highest by max-per-step, up to
+     * max-level. A world's level-offset is added. Null when mobs don't scale in this world.
+     */
+    public int[] levelRange(Location loc) {
+        if (loc.getWorld() == null) return null;
         YamlConfiguration c = cfg();
         String world = loc.getWorld().getName();
-        if (!c.getStringList("worlds").isEmpty() && !c.getStringList("worlds").contains(world)) return 0;
+        if (!c.getStringList("worlds").isEmpty() && !c.getStringList("worlds").contains(world)) return null;
         ConfigurationSection w = c.getConfigurationSection("world-overrides." + world);
-        double cx = w != null ? w.getDouble("center-x", 0) : c.getDouble("center-x", 0);
-        double cz = w != null ? w.getDouble("center-z", 0) : c.getDouble("center-z", 0);
-        double perLevel = w != null ? w.getDouble("blocks-per-level", c.getDouble("blocks-per-level", 200)) : c.getDouble("blocks-per-level", 200);
-        int levelOffset = w != null ? w.getInt("level-offset", 0) : 0;
-        double dist = Math.hypot(loc.getX() - cx, loc.getZ() - cz) - c.getDouble("safe-radius", 0);
-        int level = 1 + levelOffset + (int) Math.floor(Math.max(0, dist) / Math.max(1, perLevel));
-        return Math.max(1, Math.min(c.getInt("max-level", 100), level));
+        double cx = w != null ? w.getDouble("center-x", c.getDouble("center-x", 0)) : c.getDouble("center-x", 0);
+        double cz = w != null ? w.getDouble("center-z", c.getDouble("center-z", 0)) : c.getDouble("center-z", 0);
+        int offset = w != null ? w.getInt("level-offset", 0) : 0;
+        double dist = Math.hypot(loc.getX() - cx, loc.getZ() - cz);
+        String z = "level-zones.";
+        int steps = (int) Math.ceil(Math.max(0, dist - c.getDouble(z + "inner-radius", 1000)) / Math.max(1, c.getDouble(z + "step-blocks", 250)));
+        int max = c.getInt("max-level", 100);
+        int lo = c.getInt(z + "inner-min", 1) + steps * c.getInt(z + "min-per-step", 2) + offset;
+        int hi = c.getInt(z + "inner-max", 10) + steps * c.getInt(z + "max-per-step", 3) + offset;
+        lo = Math.max(1, Math.min(max, lo));
+        hi = Math.max(lo, Math.min(max, hi));
+        return new int[]{lo, hi};
+    }
+
+    /** A random level for a mob spawning here (0 when mobs don't scale in this world). */
+    public int levelAt(Location loc) {
+        int[] r = levelRange(loc);
+        return r == null ? 0 : r[0] + ThreadLocalRandom.current().nextInt(r[1] - r[0] + 1);
     }
 
     public boolean shouldScale(LivingEntity e) {
@@ -56,30 +71,94 @@ public final class MobScalingService {
         return !key.isEmpty();
     }
 
-    public void apply(LivingEntity e, int baseLevel) {
-        YamlConfiguration c = cfg();
-        int variance = c.getInt("level-variance", 2);
-        int level = baseLevel + (variance > 0 ? ThreadLocalRandom.current().nextInt(-variance, variance + 1) : 0);
-        level = Math.max(1, Math.min(c.getInt("max-level", 100), level));
-        e.getPersistentDataContainer().set(plugin.keys().mobLevel, PersistentDataType.INTEGER, level);
+    /** Mob ranks: NORMAL, ELITE, BOSS (mobs.yml ranks). */
+    public enum Rank {NORMAL, ELITE, BOSS}
 
-        double healthBonus = (level - 1) * c.getDouble("health-per-level", 0.05);
-        Attribute maxHealth = plugin.compat().attribute("max_health");
-        AttributeInstance inst = maxHealth == null ? null : e.getAttribute(maxHealth);
-        if (inst != null && healthBonus > 0) {
-            for (AttributeModifier m : new java.util.ArrayList<>(inst.getModifiers())) {
-                if (plugin.keys().mobHealth.equals(m.getKey())) inst.removeModifier(m);
+    private String rankPath(Rank r) {
+        return "ranks." + r.name().toLowerCase(java.util.Locale.ROOT) + ".";
+    }
+
+    /** Rolls Elite / Boss with their chance (x ranks.chance-multiplier). */
+    private Rank rollRank() {
+        YamlConfiguration c = cfg();
+        double mult = c.getDouble("ranks.chance-multiplier", 1);
+        double roll = ThreadLocalRandom.current().nextDouble(100);
+        double boss = c.getDouble(rankPath(Rank.BOSS) + "chance", 0.3) * mult;
+        double elite = c.getDouble(rankPath(Rank.ELITE) + "chance", 3) * mult;
+        if (roll < boss) return Rank.BOSS;
+        if (roll < boss + elite) return Rank.ELITE;
+        return Rank.NORMAL;
+    }
+
+    public Rank rank(Entity e) {
+        String r = e.getPersistentDataContainer().get(plugin.keys().key("mob_rank"), PersistentDataType.STRING);
+        try {
+            return r == null ? Rank.NORMAL : Rank.valueOf(r);
+        } catch (IllegalArgumentException ex) {
+            return Rank.NORMAL;
+        }
+    }
+
+    private double rankValue(Entity e, String key, double normal) {
+        Rank r = rank(e);
+        return r == Rank.NORMAL ? normal : cfg().getDouble(rankPath(r) + key, normal);
+    }
+
+    public double rankDamage(Entity e) {
+        return rankValue(e, "damage", 1);
+    }
+
+    /**
+     * Max HP of a mob: health.base-hp x (vanilla max health / 20) x (1 + growth x (level - 1)) ^ power x rank:
+     * a level 1 zombie has 100, level 50 about 1,190, level 100 about 3,540 (spiders 80%, endermen 200%...).
+     */
+    public double maxHp(LivingEntity e, int level, Rank rank) {
+        YamlConfiguration c = cfg();
+        Attribute a = plugin.compat().attribute("max_health");
+        AttributeInstance inst = a == null ? null : e.getAttribute(a);
+        double vanilla = inst == null ? 20 : inst.getBaseValue();
+        double hp = c.getDouble("health.base-hp", 100) * (vanilla / 20.0)
+                * Math.pow(1 + c.getDouble("health.growth", 0.05) * (level - 1), c.getDouble("health.power", 2));
+        return hp * (rank == Rank.NORMAL ? 1 : c.getDouble(rankPath(rank) + "hp", 1));
+    }
+
+    /** Custom max HP stored on a scaled mob (custom health), or -1. */
+    public double storedMaxHp(Entity e) {
+        Double v = e.getPersistentDataContainer().get(plugin.keys().key("mob_max_hp"), PersistentDataType.DOUBLE);
+        return v == null ? -1 : v;
+    }
+
+    public void apply(LivingEntity e, int level) {
+        YamlConfiguration c = cfg();
+        level = Math.max(1, Math.min(c.getInt("max-level", 100), level));
+        Rank rank = rollRank();
+        var pdc = e.getPersistentDataContainer();
+        pdc.set(plugin.keys().mobLevel, PersistentDataType.INTEGER, level);
+        pdc.set(plugin.keys().key("mob_rank"), PersistentDataType.STRING, rank.name());
+        double hp = maxHp(e, level, rank);
+        if (plugin.health().enabled()) {
+            pdc.set(plugin.keys().key("mob_max_hp"), PersistentDataType.DOUBLE, hp);
+        } else {
+            // without custom health the vanilla max health carries it (/5)
+            Attribute maxHealth = plugin.compat().attribute("max_health");
+            AttributeInstance inst = maxHealth == null ? null : e.getAttribute(maxHealth);
+            if (inst != null) {
+                for (AttributeModifier m : new java.util.ArrayList<>(inst.getModifiers())) {
+                    if (plugin.keys().mobHealth.equals(m.getKey())) inst.removeModifier(m);
+                }
+                double factor = hp / 5.0 / Math.max(1, inst.getBaseValue()) - 1;
+                if (factor > 0) inst.addModifier(new AttributeModifier(plugin.keys().mobHealth, factor,
+                        AttributeModifier.Operation.ADD_SCALAR, EquipmentSlotGroup.ANY));
+                e.setHealth(inst.getValue());
             }
-            inst.addModifier(new AttributeModifier(plugin.keys().mobHealth, healthBonus,
-                    AttributeModifier.Operation.ADD_SCALAR, EquipmentSlotGroup.ANY));
-            e.setHealth(inst.getValue());
         }
         if (c.getBoolean("name-tag.enabled", true)) {
-            String name = Text.replace(c.getString("name-tag.format", "&7[Lv.%level%] &f%name%"),
-                    "level", level, "name", Text.pretty(e.getType().name()));
+            String rankName = rank == Rank.NORMAL ? "" : c.getString(rankPath(rank) + "name", "");
+            String name = Text.replace(c.getString("name-tag.display", "&7[Lv.%level%] %rank%&f%name%"),
+                    "level", level, "rank", rankName, "name", Text.pretty(e.getType().name()));
             e.setCustomName(Text.color(name));
-            e.setCustomNameVisible(c.getBoolean("name-tag.always-visible", false));
-            e.setRemoveWhenFarAway(true);
+            e.setCustomNameVisible(c.getBoolean("name-tag.always-visible", false) || (rank != Rank.NORMAL && c.getBoolean("ranks.name-always-visible", true)));
+            e.setRemoveWhenFarAway(rank == Rank.NORMAL);
         }
     }
 
@@ -94,15 +173,23 @@ public final class MobScalingService {
         return level(damager);
     }
 
-    public double damageMultiplier(int level) {
-        return 1 + Math.max(0, level - 1) * cfg().getDouble("damage-per-level", 0.03);
+    /**
+     * XP for killing a mob (mobs.yml xp): (base + per-level x level ^ level-power) x rank, +higher-level-bonus % per
+     * level the mob is above the killer (up to max-higher-bonus %), -lower-level-penalty % per level below (down to
+     * min-percent %). Level 1: 8.5 XP, level 50: 185, level 100: 508 - about 165 hours of same-level kills to 100.
+     */
+    public double xpReward(Entity mob, int mobLevel, int playerLevel) {
+        YamlConfiguration c = cfg();
+        String x = "xp.";
+        double xp = c.getDouble(x + "base", 8) + c.getDouble(x + "per-level", 0.5) * Math.pow(mobLevel, c.getDouble(x + "level-power", 1.5));
+        int diff = mobLevel - playerLevel;
+        double percent = diff >= 0
+                ? 100 + Math.min(c.getDouble(x + "max-higher-bonus", 100), diff * c.getDouble(x + "higher-level-bonus", 10))
+                : Math.max(c.getDouble(x + "min-percent", 10), 100 + diff * c.getDouble(x + "lower-level-penalty", 10));
+        return xp * percent / 100.0 * rankValue(mob, "xp", 1);
     }
 
-    public double xpReward(int level) {
-        return cfg().getDouble("rewards.xp-base", 5) + level * cfg().getDouble("rewards.xp-per-level", 1.5);
-    }
-
-    public double moneyReward(int level) {
-        return cfg().getDouble("rewards.money-base", 0) + level * cfg().getDouble("rewards.money-per-level", 0);
+    public double moneyReward(Entity mob, int level) {
+        return (cfg().getDouble("rewards.money-base", 0) + level * cfg().getDouble("rewards.money-per-level", 0)) * rankValue(mob, "money", 1);
     }
 }

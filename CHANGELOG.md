@@ -2,6 +2,23 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.21.0 — mobs and damage
+- Mob levels by distance (`mobs.yml level-zones`): 1-10 within 1,000 blocks of the centre, then every 250 blocks the
+  lowest level +2 and the highest +3 (1,250: 3-13, 3,500: 21-40, 8,500: 61-100), max 100.
+- Elites (3%, x3 HP, x1.5 damage, x5 XP) and Bosses (0.3%, x10 HP, x2.5 damage, x25 XP) with a visible name;
+  `ranks.chance-multiplier` scales both chances.
+- Mob HP: 100 x (vanilla max health / 20) x (1 + 0.05 x (level - 1))^2 - a level 1 zombie has 100, level 50 1,190,
+  level 100 3,540.
+- Mob XP: 8 + 0.5 x level^1.5 (level 1: 8.5, 50: 185, 100: 508), +10% per level the mob is above you (max +100%),
+  -10% per level below (min 10%), x rank. About 165 hours of same-level kills from 1 to 100.
+- Vanilla damage is replaced (`combat.yml`): weapons roll min-max (wooden sword 15-25 ... netherite 35-50, axes
+  28-40 ... 45-60, bow 25-40, crossbow 30-45, trident 40-55, fist 4-6), with vanilla attack charge, criticals (x1.5)
+  and sweeps; Strength / class bonuses on top; enchantments add nothing. Mobs hit for vanilla x 5 x level scaling
+  (zombie 15 at level 1, ~76 at level 50). Falling, fire, drowning... take the vanilla share of max HP.
+- Hyperbolic defence: damage x (1 - D / (D + K)), D = armour points per worn piece (iron set 75, diamond 100,
+  netherite 120), K = 100 + 5 per attacker level. Shields block fully, Resistance -20% per level.
+  Knockback, the hit flash, sounds and death stay vanilla.
+
 ## 0.20.0 — classes and the new Stats menu
 - 1 stat point per level (`levels.yml stat-points-per-level`). Every player's points are re-synced to their level;
   if more were spent than the level allows (the old 3 per level), the stats are reset and the points given back.

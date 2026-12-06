@@ -30,11 +30,6 @@ public final class CombatListener implements Listener {
                 return;
             }
         }
-        // class bow damage (Huntsman)
-        if (e.getDamager() instanceof org.bukkit.entity.AbstractArrow arrow && arrow.getShooter() instanceof Player shooter) {
-            double bonus = plugin.stats().bowDamageBonus(shooter);
-            if (bonus != 0) e.setDamage(e.getDamage() * (1 + bonus));
-        }
         if (e.getEntity() instanceof Player victim) {
             double chance = plugin.stats().dodgeChance(victim);
             if (chance > 0 && ThreadLocalRandom.current().nextDouble(100) < chance) {

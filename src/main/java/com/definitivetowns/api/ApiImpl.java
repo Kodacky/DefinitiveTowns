@@ -64,7 +64,10 @@ public final class ApiImpl implements DefinitiveTownsApi {
     @Override public double magicDamageMultiplier(Player player) { return plugin.stats().magicDamageMultiplier(player); }
 
     @Override public int mobLevel(Entity entity) { return plugin.mobs().level(entity); }
-    @Override public int mobLevelAt(Location location) { return plugin.mobs().levelAt(location); }
+    @Override public int mobLevelAt(Location location) {
+        int[] r = plugin.mobs().levelRange(location);
+        return r == null ? 0 : r[0];
+    }
     @Override public ItemStack customItem(String id, int amount) { return plugin.items().create(id, amount); }
     @Override public String customItemId(ItemStack item) { return plugin.items().idOf(item); }
 

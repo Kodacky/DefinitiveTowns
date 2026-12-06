@@ -1,20 +1,26 @@
 # ============================================================================
-#  Mob levels - scale with distance from the world centre
-#  level = 1 + floor((distance - safe-radius) / blocks-per-level)  (+/- variance)
+#  Mob levels, ranks, HP and XP. Mob damage and defence: combat.yml.
 # ============================================================================
 # Worlds where mobs scale. Empty = all worlds.
 worlds: []
 center-x: 0
 center-z: 0
-safe-radius: 0
-blocks-per-level: 200
 max-level: 100
-level-variance: 2
 
-# Per-world overrides
+# Level by distance from the centre: levels inner-min..inner-max within inner-radius, then every step-blocks
+# further the lowest level rises by min-per-step and the highest by max-per-step (capped at max-level).
+#   0-1000 blocks: 1-10   1,250: 3-13   3,500: 21-40   6,000: 41-70   8,500: 61-100   13,500+: 100
+level-zones:
+  inner-radius: 1000
+  inner-min: 1
+  inner-max: 10
+  step-blocks: 250
+  min-per-step: 2
+  max-per-step: 3
+
+# Per-world: own centre and levels added on top of the zone.
 world-overrides:
   world_nether:
-    blocks-per-level: 100
     level-offset: 10
   world_the_end:
     level-offset: 25
@@ -24,16 +30,39 @@ hostile-only: true
 excluded-types: [ENDER_DRAGON, WITHER, WARDEN]
 ignored-spawn-reasons: [SPAWNER_EGG, CUSTOM, COMMAND]
 
-health-per-level: 0.05    # +5% max health per level above 1
-damage-per-level: 0.03    # +3% damage per level above 1
+# Max HP = base-hp x (vanilla max health / 20) x (1 + growth x (level - 1)) ^ power  x rank hp
+#   zombie: level 1 = 100, 10 = 210, 25 = 484, 50 = 1,190, 75 = 2,209, 100 = 3,540
+health:
+  base-hp: 100
+  growth: 0.05
+  power: 2
+
+# Elites and Bosses: chance in percent per spawn (x chance-multiplier) and their multipliers.
+ranks:
+  chance-multiplier: 1.0
+  name-always-visible: true
+  elite: {chance: 3.0, hp: 3, damage: 1.5, xp: 5, money: 5, name: "&6&lElite &r"}
+  boss: {chance: 0.3, hp: 10, damage: 2.5, xp: 25, money: 25, name: "&4&lBoss &r"}
 
 name-tag:
   enabled: true
-  format: "&7[Lv.%level%] &f%name%"
+  display: "&7[Lv.%level%] %rank%&f%name%"
   always-visible: false
 
+# XP per kill = (base + per-level x level ^ level-power) x rank xp
+#   +higher-level-bonus % per level the mob is above you (max max-higher-bonus %)
+#   -lower-level-penalty % per level below you (never under min-percent %)
+#   level 1: 8.5   10: 24   25: 70   50: 185   75: 333   100: 508
+#   About 165 hours of same-level kills (200 per hour) from level 1 to 100; Elites, Bosses and stronger mobs speed it up.
+xp:
+  base: 8
+  per-level: 0.5
+  level-power: 1.5
+  higher-level-bonus: 10
+  max-higher-bonus: 100
+  lower-level-penalty: 10
+  min-percent: 10
+
 rewards:
-  xp-base: 5
-  xp-per-level: 1.5
   money-base: 0
   money-per-level: 0.0

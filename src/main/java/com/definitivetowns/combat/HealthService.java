@@ -17,7 +17,7 @@ import org.bukkit.persistence.PersistentDataType;
  *
  * <ul>
  *   <li>Max HP = vanilla max health (incl. level / stat bonuses) x {@code hp-per-vanilla-point}.</li>
- *   <li>Damage taken = vanilla damage (after armour etc.) x {@code damage-per-vanilla-point}.</li>
+ *   <li>Damage taken: {@link DamageService} (combat.yml).</li>
  *   <li>Healing = vanilla healing x {@code heal-per-vanilla-point}.</li>
  * </ul>
  * These three formulas are the single place to change when the combat system gets its own rules.
@@ -64,12 +64,8 @@ public final class HealthService {
      */
     public double max(LivingEntity e) {
         if (e instanceof org.bukkit.entity.Player p) return plugin.stats().maxHealth(p);
-        return vanillaMax(e) * scale("hp-per-vanilla-point");
-    }
-
-    /** Damage dealt, from the vanilla damage of a hit. */
-    public double damageFromVanilla(double vanillaDamage) {
-        return Math.max(0, vanillaDamage) * scale("damage-per-vanilla-point");
+        double stored = plugin.mobs().storedMaxHp(e); // scaled mobs (level, rank)
+        return stored > 0 ? stored : vanillaMax(e) * scale("hp-per-vanilla-point");
     }
 
     /** Healing, from a vanilla heal amount. */
