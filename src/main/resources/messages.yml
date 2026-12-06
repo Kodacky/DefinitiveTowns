@@ -672,6 +672,7 @@ chat:
 damage-indicator:
   normal: "&c-%damage%"
   critical: "&6&l-%damage%!"
+  heal: "&a+%damage%"
 item-lore:
   damage: "&7Damage: &f%min%-%max%"
   ranged: "&7Ranged damage: &f%min%-%max% &8(full power)"

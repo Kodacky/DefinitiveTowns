@@ -2,6 +2,10 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.21.7 — tweak
+- Damage numbers come out of a mob whenever it loses or gains HP, from any source - hits, fire, lava, poison,
+  falling - and healing shows in green ("+12"). Over players only with `config.yml damage-indicators.players`.
+
 ## 0.21.6 — bugfix
 - Errors in the console when chunks loaded (e.g. after respawning): cleaning up Pokemon that an older version had
   leveled tried to remove their name, which Cobblemon doesn't accept. The "[Lv.X] ..." nickname is now cleared

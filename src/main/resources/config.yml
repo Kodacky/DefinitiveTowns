@@ -490,9 +490,12 @@ nameplates:
   # background darkness 0-255
   background-alpha: 64
 
-# Floating damage numbers when a player hits something (text: messages.yml damage-indicator).
+# Floating HP numbers whenever a mob loses or gains HP - hits, fire, poison, healing (text: messages.yml
+# damage-indicator).
 damage-indicators:
   enabled: true
+  # also over players
+  players: false
   # how long a number floats (ticks)
   ticks: 20
 

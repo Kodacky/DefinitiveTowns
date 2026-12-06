@@ -2,12 +2,9 @@ package com.definitivetowns.combat;
 
 import com.definitivetowns.DefinitiveTowns;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
-import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityRegainHealthEvent;
 
@@ -56,12 +53,7 @@ public final class HealthListener implements Listener {
         hs.store(living, Math.max(0, hp), hp <= 0 ? 0 : target);
         if (hp > 0) correctLater(living, hp);
         plugin.mobs().refreshName(living, Math.max(0, hp));
-        if (custom > 0 && attackerIsPlayer(e)) plugin.indicators().show(living, custom, critical);
-    }
-
-    private static boolean attackerIsPlayer(EntityDamageEvent e) {
-        if (!(e instanceof EntityDamageByEntityEvent by)) return false;
-        return by.getDamager() instanceof Player || (by.getDamager() instanceof Projectile p && p.getShooter() instanceof Player);
+        if (custom > 0) plugin.indicators().show(living, -custom, critical); // any HP loss: hits, fire, poison...
     }
 
     /** One tick later the hearts show exactly the share of HP (in case the server applied vanilla's damage). */
@@ -83,10 +75,11 @@ public final class HealthListener implements Listener {
         if (!hs.tracks(living)) return;
         double before = living.getHealth();
         double max = hs.max(living);
-        double hp = Math.min(max, hs.hp(living) + hs.healFromVanilla(e.getAmount()));
+        double old = hs.hp(living);
+        double hp = Math.min(max, old + hs.healFromVanilla(e.getAmount()));
+        if (hp - old >= 0.5) plugin.indicators().show(living, hp - old, false); // HP gained
         double target = hs.vanillaFor(living, hp);
-        double amount = Math.max(0, target - before);
-        e.setAmount(amount);
+        e.setAmount(Math.max(0, target - before));
         hs.store(living, hp, target);
         plugin.getServer().getScheduler().runTask(plugin, () -> {
             if (!living.isValid() || living.isDead()) return;

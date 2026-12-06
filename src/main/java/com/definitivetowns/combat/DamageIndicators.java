@@ -12,8 +12,9 @@ import org.bukkit.entity.TextDisplay;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Floating damage numbers (config.yml damage-indicators, text: messages.yml damage-indicator): a player's hit
- * shows "-45" (a critical "-67!") over the target, rising and gone after a second. Never saved with the world.
+ * Floating HP numbers (config.yml damage-indicators, text: messages.yml damage-indicator): every time a mob loses
+ * or gains HP - hits, fire, poison, healing - "-45" (a critical "-67!", healing "+12") comes out of it, rises and is
+ * gone after a second. Players only with damage-indicators.players. Never saved with the world.
  */
 public final class DamageIndicators {
     private final DefinitiveTowns plugin;
@@ -22,12 +23,16 @@ public final class DamageIndicators {
         this.plugin = plugin;
     }
 
-    public void show(LivingEntity target, double damage, boolean critical) {
+    /** @param change HP change: negative = lost, positive = healed */
+    public void show(LivingEntity target, double change, boolean critical) {
         var cfg = plugin.configs().main();
         if (!cfg.getBoolean("damage-indicators.enabled", true)) return;
+        if (target instanceof org.bukkit.entity.Player && !cfg.getBoolean("damage-indicators.players", false)) return;
+        double damage = Math.abs(change);
+        String key = change > 0 ? "damage-indicator.heal" : critical ? "damage-indicator.critical" : "damage-indicator.normal";
         ThreadLocalRandom r = ThreadLocalRandom.current();
         Location at = target.getLocation().add(r.nextDouble(-0.4, 0.4), target.getHeight() + 0.2, r.nextDouble(-0.4, 0.4));
-        String text = Text.color(plugin.messages().raw(critical ? "damage-indicator.critical" : "damage-indicator.normal")
+        String text = Text.color(plugin.messages().raw(key)
                 .replace("%damage%", com.definitivetowns.mob.MobScalingService.compact(Math.max(1, Math.round(damage)))));
         int life = Math.max(5, cfg.getInt("damage-indicators.ticks", 20));
         TextDisplay d = at.getWorld().spawn(at, TextDisplay.class, t -> {
