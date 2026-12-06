@@ -2,6 +2,9 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.21.8 — tweak
+- Removed the clean-up of modded mobs leveled by older versions (not needed; Cobblemon keeps its own levels).
+
 ## 0.21.7 — tweak
 - Damage numbers come out of a mob whenever it loses or gains HP, from any source - hits, fire, lava, poison,
   falling - and healing shows in green ("+12"). Over players only with `config.yml damage-indicators.players`.

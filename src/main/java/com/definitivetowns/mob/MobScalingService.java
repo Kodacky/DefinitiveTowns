@@ -271,31 +271,6 @@ public final class MobScalingService {
         return key.contains(":") && !key.startsWith("minecraft:");
     }
 
-    /** Takes level, rank, HP, size and glow off a modded mob that got them before (mobs.yml scale-modded-mobs false). */
-    public void stripIfModded(LivingEntity e) {
-        if (!modded(e) || cfg().getBoolean("scale-modded-mobs", false)) return;
-        var pdc = e.getPersistentDataContainer();
-        if (!pdc.has(plugin.keys().mobLevel, PersistentDataType.INTEGER)) return;
-        Rank rank = rank(e);
-        pdc.remove(plugin.keys().mobLevel);
-        pdc.remove(plugin.keys().key("mob_rank"));
-        pdc.remove(plugin.keys().key("mob_max_hp"));
-        for (String attr : new String[]{"max_health", "scale"}) {
-            Attribute a = plugin.compat().attribute(attr);
-            AttributeInstance inst = a == null ? null : e.getAttribute(a);
-            if (inst == null) continue;
-            for (AttributeModifier m : new java.util.ArrayList<>(inst.getModifiers())) {
-                if (plugin.keys().mobHealth.equals(m.getKey()) || plugin.keys().key("rank_scale").equals(m.getKey())) inst.removeModifier(m);
-            }
-        }
-        if (rank == Rank.BOSS) e.setGlowing(false);
-        if (e.getCustomName() != null && e.getCustomName().contains("Lv.")) {
-            clearName(e);
-            e.setCustomNameVisible(false);
-        }
-        ranked.remove(e);
-    }
-
     /**
      * Name tag of a scaled mob (mobs.yml name-tag): "[Lv.12] Elite Zombie" and, with show-health, its HP
      * ("❤ 1.2k/3.5k"), always visible when show-health is on.
@@ -323,30 +298,5 @@ public final class MobScalingService {
         if (v >= 1_000_000) return String.format(java.util.Locale.ROOT, "%.1fm", v / 1_000_000).replace(".0m", "m");
         if (v >= 10_000) return String.format(java.util.Locale.ROOT, "%.1fk", v / 1_000).replace(".0k", "k");
         return String.valueOf((long) v);
-    }
-
-    /**
-     * Removes the name we gave a mob. Cobblemon turns a Pokemon's custom name into its nickname and fails on "no
-     * name", so for those the nickname is cleared through Cobblemon itself (by reflection, no compile dependency).
-     */
-    private void clearName(LivingEntity e) {
-        try {
-            e.setCustomName(null);
-            return;
-        } catch (RuntimeException ignored) {
-            // a mod that doesn't accept "no name"
-        }
-        try {
-            Object handle = e.getClass().getMethod("getHandle").invoke(e);
-            Object pokemon = handle.getClass().getMethod("getPokemon").invoke(handle);
-            for (java.lang.reflect.Method m : pokemon.getClass().getMethods()) {
-                if (m.getName().equals("setNickname") && m.getParameterCount() == 1) {
-                    m.invoke(pokemon, (Object) null);
-                    return;
-                }
-            }
-        } catch (ReflectiveOperationException | RuntimeException ex) {
-            plugin.getLogger().fine("Could not clear the name of " + e.getType() + ": " + ex);
-        }
     }
 }
