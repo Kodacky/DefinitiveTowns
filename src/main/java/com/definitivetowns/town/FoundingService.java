@@ -102,7 +102,9 @@ public final class FoundingService {
     // ------------------------------------------------------------------ lookups
 
     public List<MaterialRequirement> requirements() {
-        return MaterialRequirement.parse(plugin, cfg().getMapList("village-requirements"), rows().size(), "town-founding.village-requirements");
+        // village-cost replaced village-requirements (0.23.3), so new prices reach servers with an older config.yml
+        String key = cfg().isList("village-cost") ? "village-cost" : "village-requirements";
+        return MaterialRequirement.parse(plugin, cfg().getMapList(key), rows().size(), "town-founding." + key);
     }
 
     /** GUI rows (1-4 by default) that show one requirement each (config town-founding.menu.rows). */

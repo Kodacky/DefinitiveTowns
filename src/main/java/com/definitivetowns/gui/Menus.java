@@ -383,7 +383,8 @@ public final class Menus {
         ItemStack accent = cfgIcon(base + "accent", Material.BLUE_STAINED_GLASS_PANE).name(" ").build();
         for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
 
-        for (Map<?, ?> entry : cfg.getMapList(base + "npcs")) {
+        // townsfolk replaced npcs (0.23.3), so new prices reach servers with an older config.yml
+        for (Map<?, ?> entry : cfg.getMapList(base + (cfg.isList(base + "townsfolk") ? "townsfolk" : "npcs"))) {
             var d = tn.get(String.valueOf(entry.get("npc")));
             if (d == null || !(entry.get("slot") instanceof Number slotNum)) continue;
             double price = entry.get("price") instanceof Number n ? n.doubleValue() : d.price();

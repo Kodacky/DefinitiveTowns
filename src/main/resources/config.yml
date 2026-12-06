@@ -202,11 +202,11 @@ town-founding:
   #          = every wood log type). Only plain items count (renamed / enchanted / custom items are refused).
   #   money: paid from the player's wallet.   icon: item shown in the GUI.
   #   Names shown in the GUI: messages.yml requirement-names.<id>.
-  village-requirements:
+  village-cost:
     - {id: LOGS, item: "#minecraft:logs_that_burn", icon: OAK_LOG, amount: 512}
     - {id: COBBLESTONE, item: COBBLESTONE, amount: 512}
     - {id: BREAD, item: BREAD, amount: 128}
-    - {id: MONEY, money: 5000, icon: PAPER}
+    - {id: MONEY, money: 1000, icon: PAPER}
   # Hopper: left click deposits everything, right click one batch (never more than still needed).
   right-click:
     items: 64
@@ -351,7 +351,7 @@ village-upgrades-menu:
   crop-growth: {slot: 15, material: WHEAT, custom-model-data: 0}
 
 # Village NPC menu (piglin head in Village Upgrades). Single chest: slots 0-26.
-# npcs: townsfolk from town-npcs.yml with their icon, slot and price. Clicking buys it (managers only) and gives
+# townsfolk: NPCs from town-npcs.yml with their icon, slot and price. Clicking buys it (managers only) and gives
 # the buyer its egg; the egg is placed on the village's land. Paid like every upgrade: town treasury first,
 # then the buyer's personal account, then their wallet.
 village-npc-menu:
@@ -360,10 +360,10 @@ village-npc-menu:
   accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 12, 14, 17, 19, 25]}
   # every other empty slot
   filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
-  npcs:
-    - {npc: miner, slot: 11, material: WOODEN_PICKAXE, price: 5000}
-    - {npc: lumberjack, slot: 13, material: WOODEN_AXE, price: 5000}
-    - {npc: banker, slot: 15, material: GOLD_BLOCK, price: 5000}
+  townsfolk:
+    - {npc: miner, slot: 11, material: WOODEN_PICKAXE, price: 250}
+    - {npc: lumberjack, slot: 13, material: WOODEN_AXE, price: 250}
+    - {npc: banker, slot: 15, material: GOLD_BLOCK, price: 250}
   # the egg handed to the buyer
   egg: {material: VILLAGER_SPAWN_EGG, custom-model-data: 0, glow: true}
 

@@ -2,6 +2,12 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.23.3 — tweak
+- Founding a Village costs 1,000 money (was 5,000), besides the logs, cobblestone and bread
+  (`config.yml town-founding.village-cost`, replaces `village-requirements`).
+- Miner, Lumberjack and Banker cost 250 each in the Village NPC menu (was 5,000)
+  (`config.yml village-npc-menu.townsfolk`, replaces `npcs`).
+
 ## 0.23.2 — tweak
 - Strength gives +10% attack damage and Intelligence +10% spell power per point (was 1.5%), new keys
   `levels.yml stats.strength.attack-damage-percent` / `stats.intelligence.spell-damage-percent`.
