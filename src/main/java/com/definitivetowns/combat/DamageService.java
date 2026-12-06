@@ -145,8 +145,8 @@ public final class DamageService {
 
     private double mobDamage(LivingEntity mob, double vanilla, int level) {
         var c = cfg();
-        double scale = c.getDouble("mob-damage.damage-scale", 5)
-                * Math.pow(1 + c.getDouble("mob-damage.growth", 0.04) * (level - 1), c.getDouble("mob-damage.power", 1.5));
+        double scale = c.getDouble("mob-damage-curve.damage-scale", 5)
+                * Math.pow(1 + c.getDouble("mob-damage-curve.growth", 0.06) * (level - 1), c.getDouble("mob-damage-curve.power", 1.8));
         return vanilla * scale * plugin.mobs().rankDamage(mob);
     }
 
@@ -194,7 +194,7 @@ public final class DamageService {
     public double reduction(LivingEntity victim, int attackerLevel) {
         double d = defense(victim);
         if (d <= 0) return 0;
-        double k = cfg().getDouble("defense.base-k", 100) + cfg().getDouble("defense.k-per-attacker-level", 5) * (attackerLevel - 1);
+        double k = cfg().getDouble("defense.base-k", 100) + cfg().getDouble("defense.k-per-level", 8) * (attackerLevel - 1);
         return d / (d + Math.max(1, k));
     }
 

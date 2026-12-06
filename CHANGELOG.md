@@ -2,6 +2,13 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.21.1 — tweak
+- Steeper wall around mob level 15-20: mob HP 100 x (1 + 0.07 x (level - 1))^2.5 (level 10: 339, 20: 829, 50: 4,131),
+  mob damage vanilla x 5 x (1 + 0.06 x (level - 1))^1.8 (zombie level 20: 59), defence K = 100 + 8 per attacker level.
+  With a diamond sword, diamond armour and every point in Strength a level 20 zombie takes ~18 hits and kills you
+  in ~7. New keys (`mobs.yml hp-curve`, `combat.yml mob-damage-curve`, `defense.k-per-level`) so the new values
+  reach existing files.
+
 ## 0.21.0 — mobs and damage
 - Mob levels by distance (`mobs.yml level-zones`): 1-10 within 1,000 blocks of the centre, then every 250 blocks the
   lowest level +2 and the highest +3 (1,250: 3-13, 3,500: 21-40, 8,500: 61-100), max 100.

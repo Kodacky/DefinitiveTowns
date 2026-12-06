@@ -8,8 +8,8 @@
 #  Items not listed (modded weapons, custom items) use their vanilla attack damage x 5, +/- 20%.
 #
 #  Defence is hyperbolic: damage taken x (1 - D / (D + K)), D = armour points of the worn pieces (below; Warrior
-#  +50%), K = base-k + k-per-attacker-level x (attacker level - 1). The same armour protects less against
-#  stronger enemies, so gear has to grow with them:  D 100 vs a level 1 enemy = -50%, vs level 50 = -22%.
+#  +50%), K = base-k + k-per-level x (attacker level - 1). The same armour protects less against stronger
+#  enemies, so gear has to grow with them:  D 100 vs level 1 = -50%, level 10 = -37%, level 20 = -28%, level 50 = -17%.
 # ============================================================================
 
 weapons:
@@ -85,14 +85,15 @@ armor:
   TURTLE_HELMET: 10
 defense:
   base-k: 100
-  k-per-attacker-level: 5
+  k-per-level: 8
 
 # Mob attacks (melee, arrows, explosions...): vanilla damage x damage-scale x (1 + growth x (level - 1)) ^ power
-#  x Elite / Boss multiplier. A level 1 zombie hits for 15, level 50 for ~77, level 100 for ~165 (before armour).
-mob-damage:
+#  x Elite / Boss multiplier. A zombie hits for 15 at level 1, 33 at 10, 45 at 15, 59 at 20, 177 at 50, 490 at 100
+#  (before armour). In diamond with every point in Strength a level 20 zombie kills you in about 7 hits.
+mob-damage-curve:
   damage-scale: 5
-  growth: 0.04
-  power: 1.5
+  growth: 0.06
+  power: 1.8
 # Falling, fire, lava, drowning, starving...: vanilla damage x (max HP / 20), so it feels like vanilla at any HP
 # (falling for 5 vanilla damage takes a quarter of your health).
 environment-percent-of-max-hp: true

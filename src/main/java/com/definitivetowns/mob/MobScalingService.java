@@ -109,16 +109,16 @@ public final class MobScalingService {
     }
 
     /**
-     * Max HP of a mob: health.base-hp x (vanilla max health / 20) x (1 + growth x (level - 1)) ^ power x rank:
-     * a level 1 zombie has 100, level 50 about 1,190, level 100 about 3,540 (spiders 80%, endermen 200%...).
+     * Max HP of a mob: hp-curve.base-hp x (vanilla max health / 20) x (1 + growth x (level - 1)) ^ power x rank:
+     * a level 1 zombie has 100, level 10 339, 20 829, 50 4,131, 100 17,709 (spiders 80%, endermen 200%...).
      */
     public double maxHp(LivingEntity e, int level, Rank rank) {
         YamlConfiguration c = cfg();
         Attribute a = plugin.compat().attribute("max_health");
         AttributeInstance inst = a == null ? null : e.getAttribute(a);
         double vanilla = inst == null ? 20 : inst.getBaseValue();
-        double hp = c.getDouble("health.base-hp", 100) * (vanilla / 20.0)
-                * Math.pow(1 + c.getDouble("health.growth", 0.05) * (level - 1), c.getDouble("health.power", 2));
+        double hp = c.getDouble("hp-curve.base-hp", 100) * (vanilla / 20.0)
+                * Math.pow(1 + c.getDouble("hp-curve.growth", 0.07) * (level - 1), c.getDouble("hp-curve.power", 2.5));
         return hp * (rank == Rank.NORMAL ? 1 : c.getDouble(rankPath(rank) + "hp", 1));
     }
 
