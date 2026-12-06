@@ -1160,40 +1160,139 @@ public final class Menus {
 
     // ------------------------------------------------------------------ stats
 
+    /**
+     * Stats menu (design 2026-12-06), layout in config.yml {@code stats-menu}: player head = every current stat
+     * (gear and class included), sword = Strength, feather = Agility, book = Intelligence, red splash potion =
+     * Health Regen, water splash bottle = Mana Regen (click +1, shift-click +5), armor stand = choose a class
+     * (from level 10), or the class icon once chosen.
+     */
     public static void stats(Player p) {
         if (!guard(p, Feature.LEVELS)) return;
         PlayerProfile prof = plugin().profiles().get(p);
-        Gui gui = new Gui(msg().get("gui.stats.title"));
-        gui.set(13, new ItemBuilder(Material.EXPERIENCE_BOTTLE).name(msg().get("gui.stats.info-name", "level", prof.level()))
-                .lore(msg().list("gui.stats.info-lore",
-                        "level", prof.level(),
-                        "xp", Text.num(Math.floor(prof.xp())),
-                        "needed", Text.num(Math.ceil(plugin().levels().xpRequired(prof.level()))),
-                        "points", prof.unspentPoints()))
-                .build());
-        int slot = 29;
-        for (Stat stat : Stat.values()) {
-            String effect = switch (stat) {
-                case STRENGTH -> msg().get("gui.stats.strength-effect", "health", Text.one(plugin().stats().bonusHealth(p)),
-                        "damage", Text.one(plugin().stats().attackBonus(p) * 100));
-                case INTELLIGENCE -> msg().get("gui.stats.effect-intelligence", "mana", Text.one(plugin().stats().maxMana(p)),
-                        "magic", Text.one((plugin().stats().magicDamageMultiplier(p) - 1) * 100));
-                case AGILITY -> msg().get("gui.stats.effect-agility", "speed", Text.one(plugin().stats().speedBonus(p) * 100),
-                        "dodge", Text.one(plugin().stats().dodgeChance(p)));
-                case HEALTH_REGEN -> msg().get("gui.stats.effect-health-regen", "regen", Text.num(plugin().stats().healthRegen(p)));
-                case MANA_REGEN -> msg().get("gui.stats.effect-mana-regen", "regen", Text.num(plugin().stats().manaRegen(p)));
-            };
-            List<String> lore = new ArrayList<>(msg().list("gui.stats.stat-lore",
-                    "points", prof.stat(stat), "max", plugin().stats().maxPoints(stat),
-                    "bonus", plugin().stats().itemBonus(p, stat)));
-            lore.add(effect);
-            gui.set(slot++, new ItemBuilder(stat.icon()).name(msg().get("gui.stats.stat-name", "stat", Text.pretty(stat.name())))
-                            .lore(lore).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
-                    e -> after(p, plugin().stats().allocate(p, stat, e.isShiftClick() ? 5 : 1), () -> stats(p)));
+        var st = plugin().stats();
+        var cs = plugin().classes();
+        String base = "stats-menu.";
+        String mt = "gui.stats-menu.";
+        var cfg = plugin().configs().main();
+        Gui gui = new Gui(msg().get(mt + "title"));
+        ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "corner.slots")) gui.set(slot, corner);
+        ItemStack accent = cfgIcon(base + "accent", Material.RED_STAINED_GLASS_PANE).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
+
+        // player head: everything at a glance
+        var hs = plugin().health();
+        double hp = hs.tracks(p) ? hs.hp(p) : p.getHealth();
+        List<String> info = new ArrayList<>(msg().list(mt + "head-lore",
+                "level", prof.level(), "max_level", plugin().levels().maxLevel(),
+                "xp", Text.num(Math.floor(prof.xp())), "needed", Text.num(Math.ceil(plugin().levels().xpRequired(prof.level()))),
+                "class", cs.displayName(p), "points", prof.unspentPoints(), "class_points", cs.classPoints(prof),
+                "health", Text.num(Math.ceil(hp)), "max_health", Text.num(Math.ceil(st.maxHealth(p))),
+                "attack", Text.one(st.attackBonus(p) * 100), "armor", Text.one(st.armor(p)),
+                "mana", Text.num(Math.floor(prof.mana())), "max_mana", Text.num(Math.ceil(st.maxMana(p))),
+                "spell", Text.one((st.magicDamageMultiplier(p) - 1) * 100),
+                "speed", Text.one(st.speedBonus(p) * 100), "dodge", Text.one(st.dodgeChance(p)),
+                "health_regen", Text.one(st.healthRegen(p)), "mana_regen", Text.one(st.manaRegen(p))));
+        String[][] extras = {{"mining", String.valueOf(st.miningSpeedBonus(p))}, {"bow-damage", String.valueOf(st.bowDamageBonus(p))},
+                {"bow-draw", String.valueOf(st.bowDrawBonus(p))}, {"luck", String.valueOf(st.luckBonus(p))},
+                {"summon", String.valueOf(st.summonPowerBonus(p))}};
+        for (String[] x : extras) {
+            double v = Double.parseDouble(x[1]);
+            if (v != 0) info.add(msg().get(mt + "extra-" + x[0], "value", Text.one(v * 100)));
         }
-        gui.set(45, GuiItems.back(), e -> town(p));
-        gui.set(53, GuiItems.close(), e -> p.closeInventory());
-        gui.fill(GuiItems.filler()).open(p);
+        gui.set(cfgSlot(base + "head", 4), head(p, msg().get(mt + "head-name", "player", p.getName(), "level", prof.level()), info));
+
+        // the five stats
+        for (Stat stat : Stat.values()) {
+            String path = base + "stats." + stat.key();
+            int slot = cfg.getInt(path + ".slot", -1);
+            if (slot < 0) continue;
+            String effect = switch (stat) {
+                case STRENGTH -> msg().get("gui.stats.strength-effect", "health", Text.one(st.bonusHealth(p)),
+                        "damage", Text.one(st.attackBonus(p) * 100));
+                case INTELLIGENCE -> msg().get("gui.stats.effect-intelligence", "mana", Text.one(st.maxMana(p)),
+                        "magic", Text.one((st.magicDamageMultiplier(p) - 1) * 100));
+                case AGILITY -> msg().get("gui.stats.effect-agility", "speed", Text.one(st.speedBonus(p) * 100),
+                        "dodge", Text.one(st.dodgeChance(p)));
+                case HEALTH_REGEN -> msg().get("gui.stats.effect-health-regen", "regen", Text.one(st.healthRegen(p)));
+                case MANA_REGEN -> msg().get("gui.stats.effect-mana-regen", "regen", Text.one(st.manaRegen(p)));
+            };
+            List<String> lore = new ArrayList<>(msg().list(mt + "stat-desc-" + stat.key()));
+            lore.add("");
+            lore.addAll(msg().list("gui.stats.stat-lore", "points", prof.stat(stat), "max", st.maxPoints(stat),
+                    "bonus", st.itemBonus(p, stat)));
+            lore.add(effect);
+            lore.add(msg().get(mt + "unspent", "points", prof.unspentPoints()));
+            ItemStack icon = cfgIcon(path, stat.icon()).name(msg().get("gui.stats.stat-name", "stat", msg().get(mt + "name-" + stat.key())))
+                    .lore(lore).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build();
+            String color = cfg.getString(path + ".potion-color", "");
+            if (!color.isEmpty() && icon.getItemMeta() instanceof org.bukkit.inventory.meta.PotionMeta pm) {
+                try {
+                    pm.setColor(org.bukkit.Color.fromRGB(Integer.parseInt(color.replace("#", ""), 16)));
+                    pm.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
+                    icon.setItemMeta(pm);
+                } catch (NumberFormatException ignored) {
+                    // not a hex colour
+                }
+            }
+            gui.set(slot, icon, e -> after(p, st.allocate(p, stat, e.isShiftClick() ? 5 : 1), () -> stats(p)));
+        }
+
+        // armor stand: choose a class (from level 10) - or the chosen class
+        var chosen = cs.of(p);
+        if (chosen == null) {
+            boolean ready = prof.level() >= cs.levelRequired();
+            gui.set(cfgSlot(base + "class", 49), cfgIcon(base + "class", Material.ARMOR_STAND).name(msg().get(mt + "class-name"))
+                            .lore(msg().list(ready ? mt + "class-lore-ready" : mt + "class-lore-locked", "level", cs.levelRequired())).build(),
+                    e -> {
+                        if (prof.level() >= cs.levelRequired()) classSelect(p);
+                        else msg().send(p, "classes.level-too-low", "level", cs.levelRequired());
+                    });
+        } else {
+            List<String> lore = new ArrayList<>(msg().list("classes." + chosen.id() + ".lore"));
+            lore.add("");
+            lore.add(msg().get(mt + "class-points", "points", cs.classPoints(prof)));
+            lore.add(msg().get(mt + "class-upgrades-soon"));
+            gui.set(cfgSlot(base + "class", 49), new ItemBuilder(chosen.icon()).name(cs.name(chosen)).lore(lore)
+                    .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build());
+        }
+        gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
+    }
+
+    /**
+     * Class choice (design 2026-12-06; armor stand in the Stats menu), layout in config.yml {@code class-select-menu},
+     * classes from classes.yml. Click a class to become it (once): the menu closes and a title says "You are now X".
+     * Armor stand = back to the Stats menu.
+     */
+    public static void classSelect(Player p) {
+        if (!guard(p, Feature.LEVELS)) return;
+        var cs = plugin().classes();
+        PlayerProfile prof = plugin().profiles().get(p);
+        String base = "class-select-menu.";
+        String mt = "gui.class-select-menu.";
+        var cfg = plugin().configs().main();
+        Gui gui = new Gui(msg().get(mt + "title"));
+        ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "corner.slots")) gui.set(slot, corner);
+        ItemStack accent = cfgIcon(base + "accent", Material.RED_STAINED_GLASS_PANE).name(" ").build();
+        for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
+        gui.set(cfgSlot(base + "head", 4), head(p, msg().get(mt + "head-name", "player", p.getName()),
+                msg().list(mt + "head-lore", "level", prof.level(), "class", cs.displayName(p))));
+        for (var c : cs.all()) {
+            if (c.slot() < 0) continue;
+            List<String> lore = new ArrayList<>(msg().list("classes." + c.id() + ".lore"));
+            lore.add("");
+            lore.add(msg().get(mt + "hint"));
+            gui.set(c.slot(), new ItemBuilder(c.icon()).name(cs.name(c)).lore(lore)
+                            .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
+                    e -> {
+                        Result r = cs.choose(p, c);
+                        if (r.success()) p.closeInventory();
+                        r.send(p);
+                    });
+        }
+        gui.set(cfgSlot(base + "back", 49), cfgIcon(base + "back", Material.ARMOR_STAND).name(msg().get("gui.back")).build(), e -> stats(p));
+        gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }
 
     // ------------------------------------------------------------------ claim

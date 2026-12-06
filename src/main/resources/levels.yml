@@ -10,7 +10,8 @@ xp-curve:
   multiplier: 25
   square: 1
   linear: 3
-points-per-level: 3
+# Stat points per level after the first (level 100 = 99 points). Changing it re-syncs every player's points.
+stat-points-per-level: 1
 starting-points: 0
 
 level-up:

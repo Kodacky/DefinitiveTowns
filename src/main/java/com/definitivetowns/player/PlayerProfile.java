@@ -21,6 +21,9 @@ public final class PlayerProfile {
     private double refundPending;
     private String refundTown = "";
     private long dividendLast;
+    /** Chosen class id (classes.yml), null = Adept. */
+    private String playerClass;
+    private int classPointsSpent;
     private final EnumMap<Stat, Integer> stats = new EnumMap<>(Stat.class);
     /** quest id -> progress per objective index */
     private final Map<String, int[]> activeQuests = new LinkedHashMap<>();
@@ -48,6 +51,18 @@ public final class PlayerProfile {
     public void setDividendLast(long v) { this.dividendLast = v; }
     public double bank() { return bank; }
     public void setBank(double bank) { this.bank = Math.max(0, bank); }
+    public String playerClass() { return playerClass; }
+    public void setPlayerClass(String id) { this.playerClass = id == null || id.isBlank() ? null : id; }
+    public int classPointsSpent() { return classPointsSpent; }
+    public void setClassPointsSpent(int v) { this.classPointsSpent = Math.max(0, v); }
+
+    /** Stat points spent on all stats. */
+    public int spentPoints() {
+        int sum = 0;
+        for (int v : stats.values()) sum += v;
+        return sum;
+    }
+
     public double mana() { return mana; }
     public void setMana(double mana) { this.mana = Math.max(0, mana); }
 

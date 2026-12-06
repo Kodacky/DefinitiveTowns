@@ -91,7 +91,10 @@ public final class ProfileManager {
         p.setDividendLast(c.getLong("dividend.last"));
         p.setRefundPending(c.getDouble("refund.pending"));
         p.setRefundTown(c.getString("refund.town", ""));
+        p.setPlayerClass(c.getString("class"));
+        p.setClassPointsSpent(c.getInt("class-points-spent"));
         for (Stat s : Stat.values()) p.setStat(s, c.getInt("stats." + s.key()));
+        plugin.levels().syncPoints(p);
         ConfigurationSection active = c.getConfigurationSection("quests.active");
         if (active != null) {
             for (String id : active.getKeys(false)) {
@@ -114,6 +117,8 @@ public final class ProfileManager {
         c.set("dividend.last", p.dividendLast());
         c.set("refund.pending", p.refundPending());
         c.set("refund.town", p.refundTown());
+        c.set("class", p.playerClass());
+        c.set("class-points-spent", p.classPointsSpent());
         for (Stat s : Stat.values()) c.set("stats." + s.key(), p.stat(s));
         for (Map.Entry<String, int[]> e : p.activeQuests().entrySet()) {
             c.set("quests.active." + e.getKey(), Arrays.stream(e.getValue()).boxed().toList());

@@ -455,6 +455,46 @@ health:
   # healing (food, potions, regen stat) = vanilla healing x this
   heal-per-vanilla-point: 5
 
+# Stats menu (/dt stats). Double chest: slots 0-53. Stat icons: click +1 point, shift-click +5.
+stats-menu:
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
+  accent: {material: RED_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 12, 14, 17, 20, 24, 28, 30, 31, 32, 34, 36, 38, 42, 44, 46, 52]}
+  # every other empty slot
+  filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
+  # the player's own head: every current stat (gear and class included)
+  head: {slot: 4}
+  stats:
+    strength: {slot: 21, material: IRON_SWORD, custom-model-data: 0}
+    agility: {slot: 22, material: FEATHER, custom-model-data: 0}
+    intelligence: {slot: 23, material: BOOK, custom-model-data: 0}
+    health-regen: {slot: 29, material: SPLASH_POTION, custom-model-data: 0, potion-color: "F82423"}
+    mana-regen: {slot: 33, material: SPLASH_POTION, custom-model-data: 0, potion-color: "385DC6"}
+  # choose a class (from classes.yml level-required); shows the class icon once chosen
+  class: {slot: 49, material: ARMOR_STAND, custom-model-data: 0}
+
+# Class choice (armor stand in the Stats menu). Classes and their slots: classes.yml.
+class-select-menu:
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
+  accent: {material: RED_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 12, 14, 17, 20, 22, 24, 28, 30, 31, 32, 34, 36, 38, 42, 44, 46, 52]}
+  filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
+  head: {slot: 4}
+  # back to the Stats menu
+  back: {slot: 49, material: ARMOR_STAND, custom-model-data: 0}
+
+# Level, class and HP above every player's head (text: messages.yml nameplate.text).
+nameplates:
+  enabled: true
+  # blocks above the player's feet (the vanilla name is at about 2.1)
+  height: 2.45
+  # how often (ticks) the text is refreshed; the position follows every tick
+  update-ticks: 10
+  # background darkness 0-255
+  background-alpha: 64
+
+# Level and class in front of chat messages (text: messages.yml chat.prefix). Works with EssentialsChat.
+chat-prefix:
+  enabled: true
+
 # Village Settings GUI (lectern in the Village Management Menu).
 settings-menu:
   corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}

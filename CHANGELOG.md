@@ -2,6 +2,22 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.20.0 — classes and the new Stats menu
+- 1 stat point per level (`levels.yml stat-points-per-level`). Every player's points are re-synced to their level;
+  if more were spent than the level allows (the old 3 per level), the stats are reset and the points given back.
+- Stats menu redesigned (`config.yml stats-menu`): player head with every current stat (gear and class
+  included), sword = Strength, feather = Agility, book = Intelligence, red splash potion = Health Regen, water
+  splash bottle = Mana Regen, armor stand = choose a class (the class icon once chosen).
+- Classes (`classes.yml`, chosen once from level 10 in the class menu `class-select-menu`; "You are now X" title):
+  Gatherer (+25% speed, +25% luck, +50% mining speed), Warrior (+35% HP, +75% attack, +50% armour), Paladin
+  (+100% health and mana regen, +50 HP, +25% spell power), Huntsman (+50% speed, +15% dodge, +50% bow damage,
+  -25% bow reload), Wizard (+50% spell power, +100% mana pool, +25% mana regen), Necromancer (+75% summon
+  power, +100% mana pool, +75% mana regen). Luck and summon power are stored for later content. 1 class point at
+  level 10 and 1 per level after (for class upgrades, coming later).
+- Chat: `[Lv.12] [Warrior]` in front of every message (`[Adept]` without a class; `messages.yml chat.prefix`).
+- Level, class and HP float above every player's head (`config.yml nameplates`, `messages.yml nameplate.text`).
+- PlaceholderAPI: `%dtowns_class%`, `%dtowns_class_id%`, `%dtowns_class_points%`.
+
 ## 0.19.0 — player stats
 - Players start with 100 HP (`config.yml health.player-base-hp`). Hearts always stay at 10 and show the share of
   HP left; Strength no longer adds heart containers.

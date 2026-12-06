@@ -28,7 +28,7 @@ public final class PlaceholderService {
             "strength", "intelligence", "agility", "health_regen", "mana_regen",
             "mana", "max_mana", "dodge_chance", "magic_multiplier", "health_regen_rate", "mana_regen_rate",
             "mob_level_here", "active_quests", "completed_quests", "market_chests", "platform",
-            "quest_name", "quest_progress", "quest_target", "quest_<id>_name", "quest_<id>_status",
+            "class", "class_id", "class_points", "quest_name", "quest_progress", "quest_target", "quest_<id>_name", "quest_<id>_status",
             "quest_<id>_progress", "quest_<id>_target");
 
     private final DefinitiveTowns plugin;
@@ -75,6 +75,9 @@ public final class PlaceholderService {
         PlayerProfile prof = plugin.profiles().get(player.getUniqueId());
         switch (id) {
             case "level": return String.valueOf(prof.level());
+            case "class": return plugin.classes().displayName(player);
+            case "class_id": return prof.playerClass() == null ? "adept" : prof.playerClass();
+            case "class_points": return String.valueOf(plugin.classes().classPoints(prof));
             case "xp": return Text.num(Math.floor(prof.xp()));
             case "xp_needed": return Text.num(Math.ceil(plugin.levels().xpRequired(prof.level())));
             case "xp_progress": return String.valueOf(Math.round(plugin.levels().progress(prof) * 100));

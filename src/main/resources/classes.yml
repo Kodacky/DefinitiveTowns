@@ -1,0 +1,50 @@
+# ============================================================================
+#  Player classes (armor stand in the Stats menu). A class is chosen once, from level-required on.
+#  From that level a player gets 1 class point, and 1 more every level after (for the class upgrades - later).
+#  Names / descriptions: messages.yml classes.<id>. Colour codes: & + 0-9 a-f.
+#
+#  bonuses (percent unless noted; they add to the stat points' bonuses):
+#    hp-percent           max HP x (1 + %)            hp-flat           + HP
+#    attack-percent       melee attack damage          armor-percent     armour (attribute)
+#    speed-percent        movement speed               dodge-percent     dodge chance (percentage points)
+#    mining-speed-percent block breaking speed (ores, stone, trees...)
+#    spell-power-percent  spell power                  mana-pool-percent max mana x (1 + %)
+#    health-regen-percent HP regen x (1 + %)           mana-regen-percent mana regen x (1 + %)
+#    bow-damage-percent   bow and crossbow arrow damage
+#    bow-draw-percent     a bow reaches full power this % sooner (-25% reload time)
+#    luck-percent, summon-power-percent: kept for later content
+# ============================================================================
+level-required: 10
+class-points-per-level: 1
+
+classes:
+  gatherer:
+    color: "&6"
+    icon: CHEST
+    slot: 19
+    bonuses: {speed-percent: 25, luck-percent: 25, mining-speed-percent: 50}
+  warrior:
+    color: "&c"
+    icon: IRON_SWORD
+    slot: 21
+    bonuses: {hp-percent: 35, attack-percent: 75, armor-percent: 50}
+  paladin:
+    color: "&e"
+    icon: SHIELD
+    slot: 23
+    bonuses: {health-regen-percent: 100, mana-regen-percent: 100, hp-flat: 50, spell-power-percent: 25}
+  huntsman:
+    color: "&2"
+    icon: BOW
+    slot: 25
+    bonuses: {speed-percent: 50, dodge-percent: 15, bow-damage-percent: 50, bow-draw-percent: 25}
+  wizard:
+    color: "&9"
+    icon: BLAZE_ROD
+    slot: 29
+    bonuses: {spell-power-percent: 50, mana-pool-percent: 100, mana-regen-percent: 25}
+  necromancer:
+    color: "&5"
+    icon: WITHER_SKELETON_SKULL
+    slot: 33
+    bonuses: {summon-power-percent: 75, mana-pool-percent: 100, mana-regen-percent: 75}

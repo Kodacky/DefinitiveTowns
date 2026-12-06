@@ -604,6 +604,70 @@ admin:
   crops-stats-empty: "%prefix%&7No crop has grown yet since the start (or the last reset)."
   crops-reset: "%prefix%&7Crop statistics cleared."
 
+# Classes (classes.yml): names and descriptions. Colours of the names: classes.yml color.
+classes:
+  adept: "&7Adept"
+  title: "&fYou are now %class%"
+  subtitle: "&7Your path is chosen"
+  chosen: "%prefix%&aYou are now %class%&a. Your class bonuses are active."
+  already-chosen: "%prefix%&cYou already walk the path of %class%&c."
+  level-too-low: "%prefix%&cOnly heroes of level &e%level% &ccan choose a class."
+  unlocked: "%prefix%&6&lA new path opens! &7Open &e/dt stats &7and choose your class. &8(%points% class point)"
+  point-gained: "%prefix%&aYou gained a class point! &7(%points% unspent)"
+  gatherer:
+    name: "Gatherer"
+    lore:
+      - "&7Lives off the land: fast feet,"
+      - "&7fortunate finds and a tireless pick."
+      - "&8» &f+25% movement speed"
+      - "&8» &f+25% luck"
+      - "&8» &f+50% mining speed &7(trees too)"
+  warrior:
+    name: "Warrior"
+    lore:
+      - "&7Steel and stubbornness. First into"
+      - "&7the fight, last to leave it."
+      - "&8» &f+35% HP"
+      - "&8» &f+75% attack damage"
+      - "&8» &f+50% armour"
+  paladin:
+    name: "Paladin"
+    lore:
+      - "&7A holy knight who mends his wounds"
+      - "&7as quickly as he takes them."
+      - "&8» &f+100% health and mana regen"
+      - "&8» &f+50 HP"
+      - "&8» &f+25% spell power"
+  huntsman:
+    name: "Huntsman"
+    lore:
+      - "&7Quick, quiet and deadly from afar."
+      - "&8» &f+50% movement speed"
+      - "&8» &f+15% dodge chance"
+      - "&8» &f+50% bow damage"
+      - "&8» &f-25% bow reload time"
+  wizard:
+    name: "Wizard"
+    lore:
+      - "&7Master of the arcane arts."
+      - "&8» &f+50% spell power"
+      - "&8» &f+100% mana pool"
+      - "&8» &f+25% mana regen"
+  necromancer:
+    name: "Necromancer"
+    lore:
+      - "&7Commands the dead to fight for him."
+      - "&8» &f+75% summon power"
+      - "&8» &f+100% mana pool"
+      - "&8» &f+75% mana regen"
+
+# Chat prefix and the text above players' heads (%level%, %class%; nameplate also %health%, %max_health%,
+# %player%; \n = new line).
+chat:
+  prefix: "&8[&eLv.%level%&8] &8[%class%&8] &r"
+nameplate:
+  text: "&8[&eLv.%level%&8] %class%\n&c❤ &f%health%&7/&f%max_health%"
+
 # Crop inspector (/dt admin crops): action bar for the crop you look at.
 crop-inspector:
   bar: "&e%crop% &f%stage%/%max% &8| &a%percent%% &8| &f%left% &7left &8| %bonus%"
@@ -789,6 +853,73 @@ gui:
     state-cooldown: "&7Not yet"
     state-done: "&8Completed"
     not-finished: "%prefix%&7%quest%&7: &e%progress%&7/&e%target% &7- not finished yet."
+  stats-menu:
+    title: "&8Your Powers"
+    head-name: "&6&l%player% &7- &eLevel %level%"
+    head-lore:
+      - "&7Level: &e%level%&7/&e%max_level%"
+      - "&7Experience: &f%xp%&7/&f%needed%"
+      - "&7Class: %class%"
+      - "&7Stat points: &e%points%  &7Class points: &e%class_points%"
+      - ""
+      - "&c❤ Health: &f%health%&7/&f%max_health%"
+      - "&6⚔ Attack damage: &f+%attack%%"
+      - "&7⛨ Armour: &f%armor%"
+      - "&b✦ Mana: &f%mana%&7/&f%max_mana%"
+      - "&d✧ Spell power: &f+%spell%%"
+      - "&a» Speed: &f+%speed%%"
+      - "&e~ Dodge: &f%dodge%%"
+      - "&c♥ Health regen: &f%health_regen% HP/s"
+      - "&9♦ Mana regen: &f%mana_regen% mana/s"
+    extra-mining: "&6⛏ Mining speed: &f+%value%%"
+    extra-bow-damage: "&2➶ Bow damage: &f+%value%%"
+    extra-bow-draw: "&2➶ Bow reload: &f-%value%%"
+    extra-luck: "&a☘ Luck: &f+%value%%"
+    extra-summon: "&5☠ Summon power: &f+%value%%"
+    name-strength: "&c&lStrength"
+    name-agility: "&a&lAgility"
+    name-intelligence: "&9&lIntelligence"
+    name-health-regen: "&c&lHealth Regen"
+    name-mana-regen: "&b&lMana Regen"
+    stat-desc-strength:
+      - "&7Raw might: more health and"
+      - "&7harder blows."
+      - "&8» &f+10 HP, +1.5% attack damage &7per point"
+    stat-desc-agility:
+      - "&7Light feet and quick reflexes."
+      - "&8» &f+1% speed, +0.25% dodge &7per point"
+    stat-desc-intelligence:
+      - "&7A sharp mind and a deep well"
+      - "&7of mana."
+      - "&8» &f+10 mana, +1.5% spell power &7per point"
+    stat-desc-health-regen:
+      - "&7Wounds close on their own."
+      - "&8» &f+0.25 HP per second &7per point"
+    stat-desc-mana-regen:
+      - "&7The well of mana refills."
+      - "&8» &f+0.5 mana per second &7per point"
+    unspent: "&eClick +1, shift-click +5 &7(%points% points left)"
+    class-name: "&6&lChoose your Class"
+    class-lore-ready:
+      - "&7Six paths lie before you."
+      - "&7Choose wisely - the choice is final."
+      - ""
+      - "&eClick to choose your class"
+    class-lore-locked:
+      - "&7Six paths lie before you."
+      - ""
+      - "&cReach level %level% to choose a class"
+    class-points: "&7Class points: &e%points%"
+    class-upgrades-soon: "&8Class upgrades are coming"
+  class-select-menu:
+    title: "&8Choose your Class"
+    head-name: "&6&l%player%"
+    head-lore:
+      - "&7Level: &e%level%"
+      - "&7Now: %class%"
+      - ""
+      - "&7Choose wisely - the choice is final."
+    hint: "&eClick to walk this path"
   materials:
     material-name: "&e%material%"
     material-name-done: "&a%material% &2(gathered)"

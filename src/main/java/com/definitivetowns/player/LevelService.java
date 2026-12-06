@@ -56,16 +56,20 @@ public final class LevelService {
         amount *= plugin.configs().levels().getDouble("xp-sources.multiplier", 1.0);
         int old = p.level();
         double xp = p.xp() + amount;
-        int pointsPerLevel = plugin.configs().levels().getInt("points-per-level", 3);
         while (p.level() < max && xp >= xpRequired(p.level())) {
             xp -= xpRequired(p.level());
             p.setLevel(p.level() + 1);
-            p.setUnspentPoints(p.unspentPoints() + pointsPerLevel);
         }
+        syncPoints(p);
         p.setXp(p.level() >= max ? 0 : xp);
         if (p.level() > old) {
             Bukkit.getPluginManager().callEvent(new PlayerLevelUpEvent(player, old, p.level()));
             plugin.messages().send(player, "level.up", "level", p.level(), "points", p.unspentPoints());
+            int classPoints = plugin.classes().classPoints(p);
+            if (p.level() >= plugin.classes().levelRequired() && classPoints > 0) {
+                plugin.messages().send(player, p.playerClass() == null && old < plugin.classes().levelRequired()
+                        ? "classes.unlocked" : "classes.point-gained", "points", classPoints);
+            }
             if (plugin.configs().levels().getBoolean("level-up.sound", true)) {
                 player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 1f, 1f);
             }
@@ -76,10 +80,28 @@ public final class LevelService {
         syncDisplay(player);
     }
 
+    /**
+     * Stat points always match the level: levels.yml starting-points + stat-points-per-level (1) for every level
+     * after the first. Unspent points are topped up; if more were spent than the level allows (e.g. the old 3 per
+     * level), every stat is reset and all points are given back to spend again.
+     */
+    public void syncPoints(PlayerProfile p) {
+        var c = plugin.configs().levels();
+        int allowed = c.getInt("starting-points", 0) + (p.level() - 1) * Math.max(0, c.getInt("stat-points-per-level", 1));
+        int spent = p.spentPoints();
+        if (spent > allowed) {
+            for (Stat s : Stat.values()) p.setStat(s, 0);
+            spent = 0;
+        }
+        p.setUnspentPoints(allowed - spent);
+    }
+
     public void setLevel(Player player, int level) {
         PlayerProfile p = plugin.profiles().get(player);
         p.setLevel(Math.min(maxLevel(), Math.max(1, level)));
         p.setXp(0);
+        syncPoints(p);
+        plugin.stats().apply(player, true);
         syncDisplay(player);
     }
 

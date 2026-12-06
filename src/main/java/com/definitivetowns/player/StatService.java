@@ -60,43 +60,71 @@ public final class StatService {
         return bonus;
     }
 
+    private double cls(Player p, String key) {
+        return plugin.classes().bonus(p, key);
+    }
+
+    /** Max HP of a player: (base + Strength + class flat HP) x (1 + class HP %). */
+    public double maxHealth(Player p) {
+        double base = plugin.configs().main().getDouble("health.player-base-hp", 100) + bonusHealth(p) + cls(p, "hp-flat");
+        return Math.max(1, base * (1 + cls(p, "hp-percent") / 100.0));
+    }
+
     /** Extra HP from Strength (custom health points). */
     public double bonusHealth(Player p) { return effective(p, Stat.STRENGTH) * cfg(Stat.STRENGTH, "hp-per-point", 10); }
 
     /** Extra attack damage from Strength as a share (0.375 = +37.5%). */
     public double attackBonus(Player p) {
-        return effective(p, Stat.STRENGTH) * cfg(Stat.STRENGTH, "attack-percent-per-point", 1.5) / 100.0;
+        return (effective(p, Stat.STRENGTH) * cfg(Stat.STRENGTH, "attack-percent-per-point", 1.5) + cls(p, "attack-percent")) / 100.0;
     }
 
     /** Extra movement speed from Agility as a share (0.25 = +25%). */
     public double speedBonus(Player p) {
         return Math.min(cfg(Stat.AGILITY, "max-speed-percent", 100) / 100.0,
-                effective(p, Stat.AGILITY) * cfg(Stat.AGILITY, "speed-percent-per-point", 1) / 100.0);
+                effective(p, Stat.AGILITY) * cfg(Stat.AGILITY, "speed-percent-per-point", 1) / 100.0) + cls(p, "speed-percent") / 100.0;
     }
 
     /** Dodge chance in percent (0-100). */
     public double dodgeChance(Player p) {
-        return Math.min(cfg(Stat.AGILITY, "max-dodge", 40), effective(p, Stat.AGILITY) * cfg(Stat.AGILITY, "dodge-per-point", 0.25));
+        return Math.min(cfg(Stat.AGILITY, "max-dodge", 40), effective(p, Stat.AGILITY) * cfg(Stat.AGILITY, "dodge-per-point", 0.25) + cls(p, "dodge-percent"));
     }
 
     public double maxMana(Player p) {
-        return plugin.configs().levels().getDouble("mana.base", 100)
-                + effective(p, Stat.INTELLIGENCE) * cfg(Stat.INTELLIGENCE, "mana-pool-per-point", 10);
+        return (plugin.configs().levels().getDouble("mana.base", 100)
+                + effective(p, Stat.INTELLIGENCE) * cfg(Stat.INTELLIGENCE, "mana-pool-per-point", 10)) * (1 + cls(p, "mana-pool-percent") / 100.0);
     }
 
     /** Multiplier for spell / magic damage (API for future magic content): 1.375 = +37.5%. */
     public double magicDamageMultiplier(Player p) {
-        return 1 + effective(p, Stat.INTELLIGENCE) * cfg(Stat.INTELLIGENCE, "spell-power-percent-per-point", 1.5) / 100.0;
+        return 1 + (effective(p, Stat.INTELLIGENCE) * cfg(Stat.INTELLIGENCE, "spell-power-percent-per-point", 1.5) + cls(p, "spell-power-percent")) / 100.0;
     }
 
     /** HP per second (custom health points). */
     public double healthRegen(Player p) {
-        return cfg(Stat.HEALTH_REGEN, "base", 0) + effective(p, Stat.HEALTH_REGEN) * cfg(Stat.HEALTH_REGEN, "hp-per-second-per-point", 0.25);
+        return (cfg(Stat.HEALTH_REGEN, "base", 0) + effective(p, Stat.HEALTH_REGEN) * cfg(Stat.HEALTH_REGEN, "hp-per-second-per-point", 0.25))
+                * (1 + cls(p, "health-regen-percent") / 100.0);
     }
 
     /** Mana per second. */
     public double manaRegen(Player p) {
-        return cfg(Stat.MANA_REGEN, "base", 1) + effective(p, Stat.MANA_REGEN) * cfg(Stat.MANA_REGEN, "mana-per-second-per-point", 0.5);
+        return (cfg(Stat.MANA_REGEN, "base", 1) + effective(p, Stat.MANA_REGEN) * cfg(Stat.MANA_REGEN, "mana-per-second-per-point", 0.5))
+                * (1 + cls(p, "mana-regen-percent") / 100.0);
+    }
+
+    /** Class extras (share, 0.5 = +50%). */
+    public double armorBonus(Player p) { return cls(p, "armor-percent") / 100.0; }
+    public double miningSpeedBonus(Player p) { return cls(p, "mining-speed-percent") / 100.0; }
+    public double bowDamageBonus(Player p) { return cls(p, "bow-damage-percent") / 100.0; }
+    /** Share sooner a bow reaches full power (0.25 = -25% reload time). */
+    public double bowDrawBonus(Player p) { return Math.min(0.9, cls(p, "bow-draw-percent") / 100.0); }
+    public double luckBonus(Player p) { return cls(p, "luck-percent") / 100.0; }
+    public double summonPowerBonus(Player p) { return cls(p, "summon-power-percent") / 100.0; }
+
+    /** Armour value (attribute, armour items and class bonus included). */
+    public double armor(Player p) {
+        var a = plugin.compat().attribute("armor");
+        var inst = a == null ? null : p.getAttribute(a);
+        return inst == null ? 0 : inst.getValue();
     }
 
     /** Re-applies attribute modifiers when values changed (or always, when forced). */
@@ -106,12 +134,16 @@ public final class StatService {
         double health = custom ? 0 : bonusHealth(p) / Math.max(0.0001, plugin.configs().main().getDouble("health.hp-per-vanilla-point", 5));
         double damage = attackBonus(p);
         double speed = speedBonus(p);
-        String sig = health + ";" + damage + ";" + speed;
+        double armor = armorBonus(p);
+        double mining = miningSpeedBonus(p);
+        String sig = health + ";" + damage + ";" + speed + ";" + armor + ";" + mining;
         if (!force && sig.equals(applied.get(p.getUniqueId()))) return;
         applied.put(p.getUniqueId(), sig);
         setModifier(p, "max_health", plugin.keys().statHealth, health, AttributeModifier.Operation.ADD_NUMBER);
         setModifier(p, "attack_damage", plugin.keys().statDamage, damage, AttributeModifier.Operation.ADD_SCALAR);
         setModifier(p, "movement_speed", plugin.keys().statSpeed, speed, AttributeModifier.Operation.ADD_SCALAR);
+        setModifier(p, "armor", plugin.keys().key("class_armor"), armor, AttributeModifier.Operation.ADD_SCALAR);
+        setModifier(p, "block_break_speed", plugin.keys().key("class_mining_speed"), mining, AttributeModifier.Operation.ADD_SCALAR);
         Attribute maxHealth = plugin.compat().attribute("max_health");
         AttributeInstance inst = maxHealth == null ? null : p.getAttribute(maxHealth);
         if (inst != null && p.getHealth() > inst.getValue()) p.setHealth(inst.getValue());
