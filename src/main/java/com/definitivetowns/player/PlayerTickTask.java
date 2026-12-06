@@ -37,9 +37,10 @@ public final class PlayerTickTask extends BukkitRunnable {
             boolean custom = hs.tracks(p);
             if (custom) {
                 // regen per second is in vanilla health points; custom HP scales it like any other heal
-                if (!p.isDead()) hs.heal(p, hs.healFromVanilla(plugin.stats().healthRegen(p)));
+                if (!p.isDead()) hs.heal(p, plugin.stats().healthRegen(p)); // regen is in custom HP
             } else if (!p.isDead() && p.getHealth() < maxHealth) {
-                p.setHealth(Math.min(maxHealth, p.getHealth() + plugin.stats().healthRegen(p)));
+                double perVanilla = Math.max(0.0001, plugin.configs().main().getDouble("health.hp-per-vanilla-point", 5));
+                p.setHealth(Math.min(maxHealth, p.getHealth() + plugin.stats().healthRegen(p) / perVanilla));
             }
             double maxMana = plugin.stats().maxMana(p);
             profile.setMana(Math.min(maxMana, profile.mana() + plugin.stats().manaRegen(p)));

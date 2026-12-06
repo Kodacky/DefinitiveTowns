@@ -58,7 +58,14 @@ public final class HealthService {
 
     // ------------------------------------------------------------------ formulas
 
+    /**
+     * Max HP. Players: config.yml health.player-base-hp (100) + Strength HP; their hearts stay at 10 and only show
+     * the share left. Mobs: vanilla max health (with level bonuses) x hp-per-vanilla-point.
+     */
     public double max(LivingEntity e) {
+        if (e instanceof org.bukkit.entity.Player p) {
+            return Math.max(1, plugin.configs().main().getDouble("health.player-base-hp", 100) + plugin.stats().bonusHealth(p));
+        }
         return vanillaMax(e) * scale("hp-per-vanilla-point");
     }
 

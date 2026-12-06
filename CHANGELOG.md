@@ -2,6 +2,14 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.19.0 — player stats
+- Players start with 100 HP (`config.yml health.player-base-hp`). Hearts always stay at 10 and show the share of
+  HP left; Strength no longer adds heart containers.
+- Stats per point (`levels.yml stats`, new keys): Strength +10 HP and +1.5% attack damage; Intelligence +10 mana
+  and +1.5% spell power; Agility +1% movement speed (cap 100%) and +0.25% dodge; Health Regen +0.25 HP/s; Mana
+  Regen +0.5 mana/s. Old keys (health-per-point, damage-per-point, mana-per-point, ...) are no longer read.
+- Health regen from stats now heals custom HP directly (0.25 HP/s per point, not x5).
+
 ## 0.18.2 — tweak
 - Level curve: XP to the next level = 25 x (level^2 + 3 x level) (`levels.yml xp-curve`), so 1 -> 2 costs 100,
   2 -> 3 250, 50 -> 51 66,250, 99 -> 100 252,450; 8,580,000 XP from level 1 to the max level 100.

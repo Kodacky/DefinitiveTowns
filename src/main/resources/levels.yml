@@ -52,27 +52,27 @@ mana:
 stats:
   strength:
     max: 100
-    health-per-point: 0.5      # max HP (1.0 = half a heart)
-    damage-per-point: 0.1      # melee damage
+    hp-per-point: 10                   # max HP (players start with config.yml health.player-base-hp = 100)
+    attack-percent-per-point: 1.5      # +1.5% attack damage
   intelligence:
     max: 100
-    mana-per-point: 5
-    magic-damage-per-point: 0.02   # +2% magic damage per point (API for spells)
+    mana-pool-per-point: 10            # +10 max mana (base: mana.base)
+    spell-power-percent-per-point: 1.5 # +1.5% spell power
   agility:
     max: 100
-    speed-per-point: 0.002     # +0.2% movement speed per point
-    max-speed-bonus: 0.5
-    dodge-per-point: 0.25      # percent
-    max-dodge: 40              # percent
+    speed-percent-per-point: 1         # +1% movement speed
+    max-speed-percent: 100
+    dodge-per-point: 0.25              # percent
+    max-dodge: 40                      # percent
     dodge-message: true
   health-regen:
     max: 50
-    base: 0.0                  # HP per second without points (vanilla food regen still applies)
-    per-point: 0.05
+    base: 0.0                          # HP per second without points (vanilla food regen still applies)
+    hp-per-second-per-point: 0.25
   mana-regen:
     max: 50
-    base: 1.0                  # mana per second
-    per-point: 0.2
+    base: 1.0                          # mana per second without points
+    mana-per-second-per-point: 0.5
 
 # Extra plugin XP on top of the converted vanilla XP above.
 xp-sources:

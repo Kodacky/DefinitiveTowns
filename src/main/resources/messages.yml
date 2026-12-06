@@ -702,7 +702,7 @@ gui:
     stat-lore:
       - "&7Points: &f%points%&7/&f%max% &8(+%bonus% from gear)"
       - "&7Click +1, Shift-click +5"
-    effect-strength: "&7+%health% HP, +%damage% damage"
+    strength-effect: "&7+%health% HP, +%damage%% attack damage"
     effect-intelligence: "&7%mana% mana pool, +%magic%% spell power"
     effect-agility: "&7+%speed%% speed, %dodge%% dodge"
     effect-health-regen: "&7%regen% HP / second"

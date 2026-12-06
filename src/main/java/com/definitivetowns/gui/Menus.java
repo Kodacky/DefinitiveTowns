@@ -1174,11 +1174,11 @@ public final class Menus {
         int slot = 29;
         for (Stat stat : Stat.values()) {
             String effect = switch (stat) {
-                case STRENGTH -> msg().get("gui.stats.effect-strength", "health", Text.one(plugin().stats().bonusHealth(p)),
-                        "damage", Text.one(plugin().stats().bonusDamage(p)));
+                case STRENGTH -> msg().get("gui.stats.strength-effect", "health", Text.one(plugin().stats().bonusHealth(p)),
+                        "damage", Text.one(plugin().stats().attackBonus(p) * 100));
                 case INTELLIGENCE -> msg().get("gui.stats.effect-intelligence", "mana", Text.one(plugin().stats().maxMana(p)),
-                        "magic", Text.num(Math.round((plugin().stats().magicDamageMultiplier(p) - 1) * 100)));
-                case AGILITY -> msg().get("gui.stats.effect-agility", "speed", Text.num(Math.round(plugin().stats().speedBonus(p) * 100)),
+                        "magic", Text.one((plugin().stats().magicDamageMultiplier(p) - 1) * 100));
+                case AGILITY -> msg().get("gui.stats.effect-agility", "speed", Text.one(plugin().stats().speedBonus(p) * 100),
                         "dodge", Text.one(plugin().stats().dodgeChance(p)));
                 case HEALTH_REGEN -> msg().get("gui.stats.effect-health-regen", "regen", Text.num(plugin().stats().healthRegen(p)));
                 case MANA_REGEN -> msg().get("gui.stats.effect-mana-regen", "regen", Text.num(plugin().stats().manaRegen(p)));

@@ -18,8 +18,15 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Turns stat points into gameplay values. Strength/Agility are applied as attribute modifiers
- * (max health, attack damage, movement speed); the rest is read by the tick task / combat listener.
+ * Turns stat points into gameplay values (levels.yml stats):
+ * <ul>
+ *   <li>Strength: +10 HP (custom health) and +1.5% attack damage per point</li>
+ *   <li>Intelligence: +10 mana pool and +1.5% spell power per point</li>
+ *   <li>Agility: +1% movement speed and +0.25% dodge chance per point</li>
+ *   <li>Health regen: +0.25 HP / s per point; Mana regen: +0.5 mana / s per point</li>
+ * </ul>
+ * Attack damage and speed are attribute modifiers (scaled); HP is added to the custom health pool, so the
+ * hearts never grow - they show the share of HP left.
  */
 public final class StatService {
     private final DefinitiveTowns plugin;
@@ -53,11 +60,18 @@ public final class StatService {
         return bonus;
     }
 
-    public double bonusHealth(Player p) { return effective(p, Stat.STRENGTH) * cfg(Stat.STRENGTH, "health-per-point", 0.5); }
-    public double bonusDamage(Player p) { return effective(p, Stat.STRENGTH) * cfg(Stat.STRENGTH, "damage-per-point", 0.1); }
+    /** Extra HP from Strength (custom health points). */
+    public double bonusHealth(Player p) { return effective(p, Stat.STRENGTH) * cfg(Stat.STRENGTH, "hp-per-point", 10); }
 
+    /** Extra attack damage from Strength as a share (0.375 = +37.5%). */
+    public double attackBonus(Player p) {
+        return effective(p, Stat.STRENGTH) * cfg(Stat.STRENGTH, "attack-percent-per-point", 1.5) / 100.0;
+    }
+
+    /** Extra movement speed from Agility as a share (0.25 = +25%). */
     public double speedBonus(Player p) {
-        return Math.min(cfg(Stat.AGILITY, "max-speed-bonus", 0.5), effective(p, Stat.AGILITY) * cfg(Stat.AGILITY, "speed-per-point", 0.002));
+        return Math.min(cfg(Stat.AGILITY, "max-speed-percent", 100) / 100.0,
+                effective(p, Stat.AGILITY) * cfg(Stat.AGILITY, "speed-percent-per-point", 1) / 100.0);
     }
 
     /** Dodge chance in percent (0-100). */
@@ -67,34 +81,36 @@ public final class StatService {
 
     public double maxMana(Player p) {
         return plugin.configs().levels().getDouble("mana.base", 100)
-                + effective(p, Stat.INTELLIGENCE) * cfg(Stat.INTELLIGENCE, "mana-per-point", 5);
+                + effective(p, Stat.INTELLIGENCE) * cfg(Stat.INTELLIGENCE, "mana-pool-per-point", 10);
     }
 
-    /** Multiplier for spell / magic damage (API for future magic content). */
+    /** Multiplier for spell / magic damage (API for future magic content): 1.375 = +37.5%. */
     public double magicDamageMultiplier(Player p) {
-        return 1 + effective(p, Stat.INTELLIGENCE) * cfg(Stat.INTELLIGENCE, "magic-damage-per-point", 0.02);
+        return 1 + effective(p, Stat.INTELLIGENCE) * cfg(Stat.INTELLIGENCE, "spell-power-percent-per-point", 1.5) / 100.0;
     }
 
-    /** HP per second. */
+    /** HP per second (custom health points). */
     public double healthRegen(Player p) {
-        return cfg(Stat.HEALTH_REGEN, "base", 0) + effective(p, Stat.HEALTH_REGEN) * cfg(Stat.HEALTH_REGEN, "per-point", 0.05);
+        return cfg(Stat.HEALTH_REGEN, "base", 0) + effective(p, Stat.HEALTH_REGEN) * cfg(Stat.HEALTH_REGEN, "hp-per-second-per-point", 0.25);
     }
 
     /** Mana per second. */
     public double manaRegen(Player p) {
-        return cfg(Stat.MANA_REGEN, "base", 1) + effective(p, Stat.MANA_REGEN) * cfg(Stat.MANA_REGEN, "per-point", 0.2);
+        return cfg(Stat.MANA_REGEN, "base", 1) + effective(p, Stat.MANA_REGEN) * cfg(Stat.MANA_REGEN, "mana-per-second-per-point", 0.5);
     }
 
     /** Re-applies attribute modifiers when values changed (or always, when forced). */
     public void apply(Player p, boolean force) {
-        double health = bonusHealth(p);
-        double damage = bonusDamage(p);
+        // with custom health the HP goes to the custom pool: the hearts stay at 10 and show the share left
+        boolean custom = plugin.health().tracks(p);
+        double health = custom ? 0 : bonusHealth(p) / Math.max(0.0001, plugin.configs().main().getDouble("health.hp-per-vanilla-point", 5));
+        double damage = attackBonus(p);
         double speed = speedBonus(p);
         String sig = health + ";" + damage + ";" + speed;
         if (!force && sig.equals(applied.get(p.getUniqueId()))) return;
         applied.put(p.getUniqueId(), sig);
         setModifier(p, "max_health", plugin.keys().statHealth, health, AttributeModifier.Operation.ADD_NUMBER);
-        setModifier(p, "attack_damage", plugin.keys().statDamage, damage, AttributeModifier.Operation.ADD_NUMBER);
+        setModifier(p, "attack_damage", plugin.keys().statDamage, damage, AttributeModifier.Operation.ADD_SCALAR);
         setModifier(p, "movement_speed", plugin.keys().statSpeed, speed, AttributeModifier.Operation.ADD_SCALAR);
         Attribute maxHealth = plugin.compat().attribute("max_health");
         AttributeInstance inst = maxHealth == null ? null : p.getAttribute(maxHealth);

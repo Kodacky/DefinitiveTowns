@@ -445,7 +445,10 @@ banker-menu:
 # Custom health (modules.custom-health): the plugin keeps every player's and mob's HP itself; vanilla hearts
 # only show the share left. Town NPCs have their own HP (town-npcs.yml health) and can't be hurt yet.
 health:
-  # max HP = vanilla max health (with level / stat bonuses) x this: a player's 20 becomes 100 HP
+  # Players: base HP at level 1 (Strength adds levels.yml stats.strength.hp-per-point). Their hearts always stay
+  # at 10 and only show the share of HP left.
+  player-base-hp: 100
+  # Mobs: max HP = vanilla max health (with level bonuses) x this
   hp-per-vanilla-point: 5
   # damage taken = vanilla damage (after armour) x this
   damage-per-vanilla-point: 5
