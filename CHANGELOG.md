@@ -2,6 +2,11 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.18.2 — tweak
+- Level curve: XP to the next level = 25 x (level^2 + 3 x level) (`levels.yml xp-curve`), so 1 -> 2 costs 100,
+  2 -> 3 250, 50 -> 51 66,250, 99 -> 100 252,450; 8,580,000 XP from level 1 to the max level 100.
+  `xp-formula` is gone.
+
 ## 0.18.1 — tweak
 - Modded crops are no longer found automatically on every start. `/dt admin crops scan` finds every modded block
   with an age that isn't timed yet, adds it to `crops.yml modded.times` with `modded.default-minutes` (25) and

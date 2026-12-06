@@ -33,10 +33,14 @@ public final class LevelService {
     }
 
     /** XP needed to go from {@code level} to {@code level + 1}. */
+    /**
+     * XP from {@code level} to the next: multiplier x (square x level^2 + linear x level) (levels.yml xp-curve).
+     * Default f(x) = x^2 + 3x scaled by 25: level 1 -> 2 costs 100, 2 -> 3 costs 250, 99 -> 100 costs 252,450.
+     */
     public double xpRequired(int level) {
         var c = plugin.configs().levels();
-        return Math.max(1, c.getDouble("xp-formula.base", 100) * Math.pow(level, c.getDouble("xp-formula.exponent", 1.5))
-                + c.getDouble("xp-formula.flat", 0));
+        return Math.max(1, c.getDouble("xp-curve.multiplier", 25)
+                * (c.getDouble("xp-curve.square", 1) * level * level + c.getDouble("xp-curve.linear", 3) * level));
     }
 
     public double progress(PlayerProfile p) {

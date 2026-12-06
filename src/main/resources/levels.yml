@@ -2,11 +2,14 @@
 #  Player levels & stats (replace vanilla experience levels)
 # ============================================================================
 max-level: 100
-# XP needed for the next level = base * level ^ exponent + flat
-xp-formula:
-  base: 100
-  exponent: 1.5
-  flat: 0
+# XP needed from a level to the next = multiplier x (square x level^2 + linear x level)
+# Default: f(x) = x^2 + 3x, scaled by 25 so level 1 -> 2 costs 100 XP.
+#   1 -> 2: 100   2 -> 3: 250   10 -> 11: 3,250   50 -> 51: 66,250   99 -> 100: 252,450
+#   Level 1 -> 100 in total: 8,580,000 XP
+xp-curve:
+  multiplier: 25
+  square: 1
+  linear: 3
 points-per-level: 3
 starting-points: 0
 
