@@ -31,7 +31,7 @@ public final class ForgeService {
     private final NamespacedKey socketsKey;
 
     /** A gem (gems.yml): socketed into weapons at the forge. */
-    public record Gem(String id, Material material, int modelData, double damagePercent) {
+    public record Gem(String id, String category, Material material, int modelData, double damagePercent) {
     }
 
     private final java.util.Map<String, Gem> gems = new java.util.LinkedHashMap<>();
@@ -52,7 +52,8 @@ public final class ForgeService {
         for (String id : root.getKeys(false)) {
             ConfigurationSection g = root.getConfigurationSection(id);
             if (g == null) continue;
-            gems.put(id, new Gem(id, plugin.compat().material(g.getString("material"), Material.AMETHYST_SHARD),
+            gems.put(id, new Gem(id, g.getString("category", "damage").toLowerCase(Locale.ROOT),
+                    plugin.compat().material(g.getString("material"), Material.AMETHYST_SHARD),
                     g.getInt("custom-model-data", 0), g.getDouble("damage-percent", 0)));
         }
     }
@@ -152,9 +153,17 @@ public final class ForgeService {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < Math.max(sockets, in.size()); i++) {
             if (i > 0) sb.append(' ');
-            sb.append(i < in.size() && gems.containsKey(in.get(i)) ? msg.raw("gems." + in.get(i) + ".symbol") : msg.raw("gems.empty-symbol"));
+            Gem g = i < in.size() ? gems.get(in.get(i)) : null;
+            sb.append(g != null ? symbol(g) : msg.raw("gems.empty-symbol"));
         }
         return msg.get("gems.sockets-line", "sockets", sb.toString());
+    }
+
+    /** A gem's tooltip symbol: the ❖ in its category's colour (messages.yml gems.category-symbols). */
+    public String symbol(Gem g) {
+        var msg = plugin.messages();
+        String key = "gems.category-symbols." + g.category();
+        return msg.has(key) ? msg.raw(key) : msg.raw("gems.category-symbols.damage");
     }
 
     /** Everything that raises a weapon's damage: rarity, then gems on top of it. */

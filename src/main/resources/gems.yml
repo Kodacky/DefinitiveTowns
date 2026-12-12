@@ -4,21 +4,26 @@
 #  rarity's damage (a +10% gem on an Uncommon 16.5-27.5 sword: 18.2-30.3, the tooltip shows "+(1.7-2.8)").
 #  Names, lore and symbols: messages.yml gems.  Getting them: drops.yml (item: gem:<id>) or /dt admin gem.
 #
-#  Per gem:  material + custom-model-data (the item), damage-percent (more weapon damage)
+#  Per gem:  category (damage / defense / utility / magic - the colour of its ❖ in tooltips: red, orange, grey,
+#            purple; messages.yml gems.category-symbols), material + custom-model-data (the item),
+#            damage-percent (more weapon damage)
 # ============================================================================
 # true = clicking a set gem in the forge takes it out again (back to the inventory)
 removable: true
 
 gems:
   chipped_ruby:
+    category: damage
     material: RED_DYE
     custom-model-data: 0
     damage-percent: 5
   ruby:
+    category: damage
     material: REDSTONE
     custom-model-data: 0
     damage-percent: 10
   flawless_ruby:
+    category: damage
     material: RED_CANDLE
     custom-model-data: 0
     damage-percent: 15

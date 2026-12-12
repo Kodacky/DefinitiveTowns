@@ -2,6 +2,10 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.26.1 — tweak
+- Gem symbols: every gem shows as ❖ in its category's colour - red = damage, orange = defensive, grey = mining and
+  utility, purple = magic (`gems.yml category`, `messages.yml gems.category-symbols`). The rubies are damage gems.
+
 ## 0.26.0 — forge redesign and gems
 - New Forge menu (design 2026-12-12, `config.yml forge-gui`): click a weapon in your inventory and it moves into
   both item frames; click a frame (or close the menu) to get it back.

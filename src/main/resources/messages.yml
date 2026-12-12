@@ -561,9 +561,14 @@ forge:
   not-enough-money: "%prefix%&cThe forge's price is &6%money%&c."
 
 gems:
-  # one symbol per socket in a weapon's tooltip: an empty socket, or the gem's own symbol
+  # one symbol per socket in a weapon's tooltip: an empty socket, or a ❖ in the colour of the gem's category
   sockets-line: "&7Gems: %sockets%"
   empty-symbol: "&8◇"
+  category-symbols:
+    damage: "&c❖"
+    defense: "&6❖"
+    utility: "&7❖"
+    magic: "&5❖"
   stat-damage: "&c⚔ &7Weapon damage: &a+%percent%%"
   use:
     - ""
@@ -573,18 +578,15 @@ gems:
   socketed: "%prefix%&aThe forge sets %gem% &ainto your weapon."
   chipped_ruby:
     name: "&cChipped Ruby"
-    symbol: "&c◆"
     lore:
       - "&7A cracked red stone, still warm"
       - "&7with a spark of fury."
   ruby:
     name: "&c&lRuby"
-    symbol: "&c◆"
     lore:
       - "&7Blood-red and burning within."
   flawless_ruby:
     name: "&4&lFlawless Ruby"
-    symbol: "&4◆"
     lore:
       - "&7Not a single flaw - pure, raging fire."
 
