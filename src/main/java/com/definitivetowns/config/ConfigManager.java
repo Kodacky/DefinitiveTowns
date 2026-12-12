@@ -37,13 +37,14 @@ public final class ConfigManager {
     public static final String NPC_SHOP = "npc-shop.yml";
     public static final String FORGE = "forge.yml";
     public static final String GEMS = "gems.yml";
+    public static final String EXCHANGE = "exchange.yml";
 
     /**
      * Files whose missing values are filled from the bundled copy (so new settings and new values of the
      * shipped townsfolk / village upgrades reach servers that keep an older file).
      */
-    private static final Set<String> SETTINGS = Set.of(MAIN, MESSAGES, LEVELS, MOBS, MARKET, TOWN_NPCS, VILLAGE_UPGRADES, CROPS, CLASSES, COMBAT, STAFFS, NPC_SHOP, FORGE, DROPS, GEMS);
-    private static final String[] ALL = {MAIN, MESSAGES, LEVELS, MOBS, ITEMS, QUESTS, MARKET, TIERS, TIER_UPGRADES, TOWN_NPCS, VILLAGE_UPGRADES, NPC_QUESTS, CROPS, CLASSES, COMBAT, STAFFS, DROPS, NPC_SHOP, FORGE, GEMS};
+    private static final Set<String> SETTINGS = Set.of(MAIN, MESSAGES, LEVELS, MOBS, MARKET, TOWN_NPCS, VILLAGE_UPGRADES, CROPS, CLASSES, COMBAT, STAFFS, NPC_SHOP, FORGE, DROPS, GEMS, EXCHANGE);
+    private static final String[] ALL = {MAIN, MESSAGES, LEVELS, MOBS, ITEMS, QUESTS, MARKET, TIERS, TIER_UPGRADES, TOWN_NPCS, VILLAGE_UPGRADES, NPC_QUESTS, CROPS, CLASSES, COMBAT, STAFFS, DROPS, NPC_SHOP, FORGE, GEMS, EXCHANGE};
 
     private final JavaPlugin plugin;
     private final Map<String, YamlConfiguration> configs = new HashMap<>();

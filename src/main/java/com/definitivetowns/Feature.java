@@ -27,6 +27,7 @@ public enum Feature {
     MOB_SCALING("mob-scaling"),
     MOB_DROPS("mob-drops"),
     MARKET("market"),
+    EXCHANGE("exchange"),
     MOD_SUPPORT("mod-support"),
     PLACEHOLDERAPI("placeholderapi"),
     JOURNEYMAP("journeymap");

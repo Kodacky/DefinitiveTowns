@@ -325,7 +325,8 @@ public final class DtCommand implements TabExecutor {
     private void market(Player p, String[] a) {
         if (!perm(p, "definitivetowns.market")) return;
         if (a.length == 0 || a[0].equalsIgnoreCase("open")) {
-            Menus.market(p, 0);
+            if (plugin.isEnabled(com.definitivetowns.Feature.EXCHANGE)) com.definitivetowns.gui.ExchangeMenus.market(p, 0, null);
+            else Menus.market(p, 0);
             return;
         }
         if (!perm(p, "definitivetowns.market.sell")) return;
@@ -465,6 +466,12 @@ public final class DtCommand implements TabExecutor {
         if (a.length > 0 && (a[0].equalsIgnoreCase("balance") || a[0].equalsIgnoreCase("bal"))) {
             if (!perm(s, "definitivetowns.admin.economy")) return;
             adminBalance(s, a);
+            return;
+        }
+        if (a.length > 0 && a[0].equalsIgnoreCase("markettest")) {
+            if (!perm(s, "definitivetowns.admin.economy")) return;
+            boolean on = plugin.exchange().toggleSimulation();
+            plugin.messages().send(s, on ? "admin.market-test-on" : "admin.market-test-off");
             return;
         }
         if (a.length > 0 && a[0].equalsIgnoreCase("gem")) {
@@ -726,7 +733,7 @@ public final class DtCommand implements TabExecutor {
                 case "cash" -> options.addAll(List.of("withdraw", "deposit", "townwithdraw", "towndeposit"));
                 case "market", "m" -> options.addAll(List.of("open", "addchest", "removechest", "price", "unprice", "offers"));
                 case "item" -> options.addAll(List.of("list", "give"));
-                case "admin" -> options.addAll(List.of("setlevel", "givexp", "addpoints", "cheat", "crops", "mob", "resetclass", "stars", "gem", "balance"));
+                case "admin" -> options.addAll(List.of("setlevel", "givexp", "addpoints", "cheat", "crops", "mob", "resetclass", "stars", "gem", "balance", "markettest"));
                 case "npc" -> options.addAll(List.of("create", "remove", "list", "clearforeign"));
                 default -> { }
             }

@@ -107,6 +107,7 @@ public final class DefinitiveTowns extends JavaPlugin {
     private StatService stats;
     private MobScalingService mobs;
     private MarketService market;
+    private com.definitivetowns.exchange.ExchangeService exchange;
     private NpcManager npcs;
     private QuestManager quests;
     private PlaceholderService placeholders;
@@ -179,6 +180,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         stats = new StatService(this);
         mobs = new MobScalingService(this);
         market = new MarketService(this);
+        exchange = new com.definitivetowns.exchange.ExchangeService(this);
         npcs = new NpcManager(this);
         placeholders = new PlaceholderService(this);
         journeyMap = new JourneyMapBridge(this);
@@ -188,6 +190,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         claims.load();
         cash.load();
         market.load();
+        exchange.load();
         npcs.load();
         cropTimer.load();
         founding.load();
@@ -252,6 +255,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         claims.save(async);
         cash.save(async);
         market.save(async);
+        if (exchange != null) exchange.save(async);
         npcs.save(async);
         founding.save(async);
         plots.save(async);
@@ -392,6 +396,7 @@ public final class DefinitiveTowns extends JavaPlugin {
     public StatService stats() { return stats; }
     public MobScalingService mobs() { return mobs; }
     public MarketService market() { return market; }
+    public com.definitivetowns.exchange.ExchangeService exchange() { return exchange; }
     public NpcManager npcs() { return npcs; }
     public QuestManager quests() { return quests; }
     public PlaceholderService placeholders() { return placeholders; }

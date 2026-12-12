@@ -49,6 +49,8 @@ modules:
   # Custom mob drops (drops.yml).
   mob-drops: true
   market: true
+  # The Exchange: stock-market style trading of farmable goods (exchange.yml; Banker / /dt market).
+  exchange: true
   mod-support: true
   placeholderapi: true
   journeymap: true
@@ -447,8 +449,14 @@ banker-menu:
   upgrades: {slot: 24, material: NETHERITE_UPGRADE_SMITHING_TEMPLATE, custom-model-data: 0}
   # quests (Quests menu)
   quests: {slot: 31, material: BOOK, custom-model-data: 0}
-  # sell valuables to the banker (npc-shop.yml)
+  # (older layout, replaced by gold-exchange below)
   sell: {slot: 40, material: HOPPER, custom-model-data: 0}
+  # design 2026-12-12: the Exchange (stock market, exchange.yml) and the gold exchange (npc-shop.yml)
+  market: {slot: 42, material: CHEST_MINECART, custom-model-data: 0}
+  gold-exchange: {slot: 43, material: HOPPER, custom-model-data: 0}
+  # the ender pearl button (take the banker back as its egg) - the design has none; an ender pearl used on the
+  # NPC still works
+  move-button: false
   # managers take the banker back as its egg (to place it elsewhere); others can't move it
   move: {slot: 49, material: ENDER_PEARL, custom-model-data: 0}
 
@@ -482,6 +490,44 @@ forge-gui:
       rare: {material: LIGHT_BLUE_STAINED_GLASS_PANE, custom-model-data: 0}
       epic: {material: MAGENTA_STAINED_GLASS_PANE, custom-model-data: 0}
       legendary: {material: ORANGE_STAINED_GLASS_PANE, custom-model-data: 0}
+
+# The Exchange (design 2026-12-12; chest minecart in the Banker's menu, /dt market). Double chest: slots 0-53.
+# item-slots = the empty middle (items on the market, or your sell orders). previous = arrow (page one: barrier,
+# back to the banker), next = spectral arrow, search = sign (typed in chat), sell = minecart (your sell orders).
+exchange-gui:
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
+  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 17, 28, 34, 36, 38, 42, 44, 46, 52]}
+  border: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0, slots: [2, 3, 5, 6, 18, 26, 27, 35, 39, 40, 41, 47, 49, 51]}
+  info: {slot: 4, material: CHEST_MINECART, custom-model-data: 0}
+  item-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 29, 30, 31, 32, 33]
+  previous: {slot: 37, material: ARROW, custom-model-data: 0}
+  previous-first: {material: BARRIER, custom-model-data: 0}
+  next: {slot: 43, material: SPECTRAL_ARROW, custom-model-data: 0}
+  search: {slot: 48, material: OAK_SIGN, custom-model-data: 0}
+  sell: {slot: 50, material: MINECART, custom-model-data: 0}
+
+# Buying one item. Single chest: slots 0-26. buy: left click 1, right click 16, shift click 64; custom = typed.
+exchange-buy-gui:
+  rows: 3
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 18, 26]}
+  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 4, 7, 9, 17, 19, 25]}
+  filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
+  back: {slot: 11, material: RED_CONCRETE, custom-model-data: 0}
+  item: {slot: 13}
+  buy: {slot: 15, material: GREEN_CONCRETE, custom-model-data: 0}
+  custom: {slot: 22, material: OAK_SIGN, custom-model-data: 0}
+  # cheapest price levels listed on the item
+  price-levels-shown: 5
+
+# Confirming a sell order. Single chest: slots 0-26.
+exchange-confirm-gui:
+  rows: 3
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 18, 26]}
+  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 4, 7, 9, 17, 19, 25]}
+  filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
+  cancel: {slot: 11, material: RED_CONCRETE, custom-model-data: 0}
+  item: {slot: 13}
+  confirm: {slot: 15, material: GREEN_CONCRETE, custom-model-data: 0}
 
 # Sell menu (hopper in an NPC's menu). Double chest: slots 0-53. Every item in the player's bags the NPC buys
 # (npc-shop.yml) goes into item-slots (the empty middle); clicking one opens the confirm menu.

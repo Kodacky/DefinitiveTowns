@@ -1,0 +1,62 @@
+# ============================================================================
+#  The Exchange (modules.exchange): a stock market for farmable goods. Chest minecart in the Banker's menu or
+#  /dt market. Sellers put items on the market at a price per item; the items leave their inventory and wait in
+#  the market. Buyers always buy the cheapest items first - when everything at $0.25 is sold, the price moves to
+#  the next lowest sell order. Sellers are paid into their wallet straight away (online or offline).
+#  Taking a sell order off the market gives the unsold items back. Data: plugins/DefinitiveTowns/exchange-data.yml.
+# ============================================================================
+min-price: 0.01
+max-price: 1000000
+# percent of every sale that disappears (0 = sellers get everything)
+tax-percent: 0
+# sell orders one player can have at once
+max-orders-per-player: 50
+# false = your own sell orders are skipped when you buy
+allow-self-buy: false
+
+# What may be sold: plain items only (no names, enchantments, custom items), and only goods that stack to at least
+# min-stack-size (wood, stone, crops, ores, mob drops... - not tools, weapons, armour, potions or other single items).
+#   always: allowed even if they don't stack that far (materials, modded keys, #tags)
+#   never:  never allowed (materials, modded keys, #tags, or patterns like "*_SPAWN_EGG")
+allowed-items:
+  min-stack-size: 16
+  modded: true
+  always: []
+  never: ["*_SPAWN_EGG", BEDROCK, BARRIER, COMMAND_BLOCK, CHAIN_COMMAND_BLOCK, REPEATING_COMMAND_BLOCK,
+          STRUCTURE_BLOCK, STRUCTURE_VOID, JIGSAW, LIGHT, DEBUG_STICK, END_PORTAL_FRAME, SPAWNER, TRIAL_SPAWNER,
+          VAULT, REINFORCED_DEEPSLATE, KNOWLEDGE_BOOK, PETRIFIED_OAK_SLAB, "*_BANNER_PATTERN", "*_POTTERY_SHERD",
+          "*_SMITHING_TEMPLATE", NETHER_STAR, DRAGON_BREATH, ENDER_EYE, EXPERIENCE_BOTTLE, FIREWORK_STAR, OMINOUS_TRIAL_KEY,
+          TRIAL_KEY, HEAVY_CORE]
+
+# /dt admin markettest: simulated sell orders for testing (never saved). Base price per item; every item gets
+# price-levels sell orders from the base price up, 16-256 items each. Buying from them gives real items.
+test-market:
+  price-levels: 4
+  items:
+    COBBLESTONE: 0.1
+    STONE: 0.15
+    DEEPSLATE: 0.15
+    OAK_LOG: 0.25
+    SPRUCE_LOG: 0.25
+    BIRCH_LOG: 0.25
+    OAK_PLANKS: 0.06
+    WHEAT: 0.2
+    CARROT: 0.2
+    POTATO: 0.2
+    SUGAR_CANE: 0.15
+    PUMPKIN: 0.5
+    MELON_SLICE: 0.05
+    COAL: 0.8
+    IRON_INGOT: 2.5
+    GOLD_INGOT: 4
+    REDSTONE: 0.4
+    LAPIS_LAZULI: 0.6
+    DIAMOND: 25
+    STRING: 0.3
+    BONE: 0.3
+    ROTTEN_FLESH: 0.05
+    GUNPOWDER: 0.6
+    LEATHER: 0.8
+    EGG: 0.1
+    SAND: 0.08
+    GLASS: 0.2

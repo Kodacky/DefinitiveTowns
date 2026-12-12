@@ -2,6 +2,21 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.0 — the Exchange (stock market)
+- New Banker menu (design 2026-12-12): chest minecart = the Exchange, hopper = Gold Exchange (the banker's gold
+  buying). The ender pearl button is gone from the banker's menu (`banker-menu.move-button`); an ender pearl used
+  on the NPC still picks it up.
+- The Exchange (`exchange.yml`, `modules.exchange`, also `/dt market`): every item on the market sorted like NEI
+  (vanilla first, then by mod, registry order) with its lowest price and stock. Arrow = previous page (barrier on
+  page one: back to the banker), spectral arrow = next page, sign = search (typed in chat), minecart = your offers.
+- Stock-market order book: sellers name a price per item, buyers always get the cheapest offers first and the price
+  climbs to the next offer when one runs out. Buy 1 / 16 / 64 or a typed amount; the item shows its price levels.
+  Sellers are paid into their wallet straight away, online or offline.
+- Selling: click an item in your inventory in "Your Offers", type the price and amount in chat, confirm - the items
+  go to the market. Shift-click an offer to take it back (unsold items return). Only plain goods that stack to 16+
+  (wood, stone, crops, ores, mob drops) - no tools, weapons, armour or other single items (`allowed-items`).
+- `/dt admin markettest` turns simulated offers on / off for testing (never saved).
+
 ## 0.27.4 — tweak
 - Ruby gems look like tier 1 redstone, tier 2 enchanted redstone, tier 3 enchanted redstone block. Gems have
   `icon` (replaces `material`, so the new looks reach existing gems.yml files) and `glow` for the enchanted look.

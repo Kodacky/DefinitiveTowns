@@ -638,13 +638,21 @@ public final class Menus {
         gui.set(cfgSlot(base + "quests", 31), cfgIcon(base + "quests", Material.BOOK)
                         .name(msg().get(mt + "quests-name")).lore(msg().list(mt + "quests-lore")).build(),
                 e -> npcQuests(p, npc, 0));
-        sellButton(gui, p, npc, d, base);
-        gui.set(cfgSlot(base + "move", 49), cfgIcon(base + "move", Material.ENDER_PEARL)
-                        .name(msg().get(mt + "move-name")).lore(msg().list(mt + "move-lore")).build(),
-                e -> {
-                    p.closeInventory();
-                    tn.pickUp(p, town, d).send(p);
-                });
+        // design 2026-12-12: chest minecart = the Exchange, hopper = gold exchange (the banker's sell menu)
+        if (plugin().isEnabled(Feature.EXCHANGE)) {
+            gui.set(cfgSlot(base + "market", 42), cfgIcon(base + "market", Material.CHEST_MINECART)
+                    .name(msg().get(mt + "market-name")).lore(msg().list(mt + "market-lore")).build(),
+                    e -> ExchangeMenus.market(p, 0, () -> banker(p, npc)));
+        }
+        sellButton(gui, p, npc, d, base + "gold-exchange", base);
+        if (cfg.getBoolean(base + "move-button", false)) {
+            gui.set(cfgSlot(base + "move", 49), cfgIcon(base + "move", Material.ENDER_PEARL)
+                            .name(msg().get(mt + "move-name")).lore(msg().list(mt + "move-lore")).build(),
+                    e -> {
+                        p.closeInventory();
+                        tn.pickUp(p, town, d).send(p);
+                    });
+        }
         gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }
 
@@ -656,10 +664,17 @@ public final class Menus {
 
     /** Hopper under the quest book: the NPC's sell menu (only NPCs that buy something, npc-shop.yml). */
     private static void sellButton(Gui gui, Player p, com.definitivetowns.npc.NpcData npc, com.definitivetowns.town.TownNpcService.Def d, String base) {
+        sellButton(gui, p, npc, d, base + "sell", base);
+    }
+
+    /** @param path config.yml path of the button (slot / material) */
+    private static void sellButton(Gui gui, Player p, com.definitivetowns.npc.NpcData npc, com.definitivetowns.town.TownNpcService.Def d,
+                                   String path, String base) {
         if (!plugin().npcShop().hasShop(d)) return;
         String name = plugin().townNpcs().name(d);
-        gui.set(cfgSlot(base + "sell", 40), cfgIcon(base + "sell", Material.HOPPER)
-                        .name(msg().get("gui.npc-sell-menu.button-name"))
+        gui.set(cfgSlot(path, 40), cfgIcon(path, Material.HOPPER)
+                        .name(msg().has("gui.npc-sell-menu.button-name-" + d.id()) ? msg().get("gui.npc-sell-menu.button-name-" + d.id())
+                                : msg().get("gui.npc-sell-menu.button-name"))
                         .lore(msg().list("gui.npc-sell-menu.button-lore-" + d.id(), "npc", name).isEmpty()
                                 ? msg().list("gui.npc-sell-menu.button-lore", "npc", name)
                                 : msg().list("gui.npc-sell-menu.button-lore-" + d.id(), "npc", name)).build(),
