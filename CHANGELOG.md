@@ -2,6 +2,12 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.27.3 — admin tool
+- `/dt admin balance <player>` shows a player's wallet and personal account; `add`, `remove` and `set <amount>`
+  change the wallet, or the personal account with `account` at the end
+  (`/dt admin balance Steve add 500 account`). Remove never goes below 0. Works for offline players.
+  Permission `definitivetowns.admin.economy` (part of `definitivetowns.admin`); every change is logged.
+
 ## 0.27.2 — tweak
 - The gems' share in tooltips ("+(7.6-10.6)") is gold now; the total stays green. New message keys
   `item-tooltip.damage-with-gems / ranged-with-gems / armor-with-gems`, `staffs.damage-with-gems`.

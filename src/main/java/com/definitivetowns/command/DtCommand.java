@@ -378,6 +378,67 @@ public final class DtCommand implements TabExecutor {
         usage(s, "item <list|give <player> <id> [amount]>");
     }
 
+    /**
+     * /dt admin balance &lt;player&gt; [add|remove|set &lt;amount&gt; [wallet|account]] - shows or changes a player's money:
+     * the wallet (economy balance) or the personal account (bank). Remove never goes below 0.
+     */
+    private void adminBalance(CommandSender s, String[] a) {
+        var msg = plugin.messages();
+        var eco = plugin.economy();
+        if (a.length < 2) { msg.send(s, "admin.balance.usage"); return; }
+        OfflinePlayer target = offline(a[1]);
+        if (target.getName() == null && !target.hasPlayedBefore() && !target.isOnline()) {
+            msg.send(s, "player-not-found", "player", a[1]);
+            return;
+        }
+        String name = target.getName() == null ? a[1] : target.getName();
+        if (a.length < 4) {
+            msg.send(s, "admin.balance.show", "player", name, "wallet", eco.format(eco.balance(target)),
+                    "account", eco.format(plugin.bank().balance(target)));
+            return;
+        }
+        String action = a[2].toLowerCase(Locale.ROOT);
+        double amount;
+        try {
+            amount = Double.parseDouble(a[3].replace(",", "."));
+        } catch (NumberFormatException e) {
+            msg.send(s, "invalid-amount");
+            return;
+        }
+        if (amount < 0 || Double.isNaN(amount) || Double.isInfinite(amount) || !java.util.Set.of("add", "remove", "set").contains(action)) {
+            msg.send(s, "admin.balance.usage");
+            return;
+        }
+        boolean account = a.length > 4 && (a[4].equalsIgnoreCase("account") || a[4].equalsIgnoreCase("bank"));
+        double before, after;
+        if (account) {
+            var prof = plugin.profiles().get(target.getUniqueId());
+            before = prof.bank();
+            after = switch (action) {
+                case "add" -> before + amount;
+                case "remove" -> Math.max(0, before - amount);
+                default -> amount;
+            };
+            prof.setBank(after);
+            plugin.profiles().save(prof);
+        } else {
+            if (!eco.available()) { msg.send(s, "economy-unavailable"); return; }
+            before = eco.balance(target);
+            after = switch (action) {
+                case "add" -> before + amount;
+                case "remove" -> Math.max(0, before - amount);
+                default -> amount;
+            };
+            boolean ok = after >= before ? eco.deposit(target, after - before) : eco.withdraw(target, before - after);
+            if (!ok) { msg.send(s, "economy-error"); return; }
+            after = eco.balance(target);
+        }
+        String where = msg.get(account ? "admin.balance.account" : "admin.balance.wallet");
+        msg.send(s, "admin.balance.changed", "player", name, "where", where, "before", eco.format(before), "after", eco.format(after));
+        plugin.getLogger().info(s.getName() + " " + action + " " + amount + " -> " + name + " " + (account ? "account" : "wallet")
+                + ": " + before + " -> " + after);
+    }
+
     private void admin(CommandSender s, String[] a) {
         if (a.length > 0 && a[0].equalsIgnoreCase("cheat")) {
             if (!perm(s, "definitivetowns.admin.cheat")) return;
@@ -399,6 +460,11 @@ public final class DtCommand implements TabExecutor {
             plugin.stats().apply(target, true);
             plugin.messages().send(s, "admin.class-reset", "player", target.getName(), "class", old);
             if (target != s) plugin.messages().send(target, "classes.reset");
+            return;
+        }
+        if (a.length > 0 && (a[0].equalsIgnoreCase("balance") || a[0].equalsIgnoreCase("bal"))) {
+            if (!perm(s, "definitivetowns.admin.economy")) return;
+            adminBalance(s, a);
             return;
         }
         if (a.length > 0 && a[0].equalsIgnoreCase("gem")) {
@@ -660,7 +726,7 @@ public final class DtCommand implements TabExecutor {
                 case "cash" -> options.addAll(List.of("withdraw", "deposit", "townwithdraw", "towndeposit"));
                 case "market", "m" -> options.addAll(List.of("open", "addchest", "removechest", "price", "unprice", "offers"));
                 case "item" -> options.addAll(List.of("list", "give"));
-                case "admin" -> options.addAll(List.of("setlevel", "givexp", "addpoints", "cheat", "crops", "mob", "resetclass", "stars", "gem"));
+                case "admin" -> options.addAll(List.of("setlevel", "givexp", "addpoints", "cheat", "crops", "mob", "resetclass", "stars", "gem", "balance"));
                 case "npc" -> options.addAll(List.of("create", "remove", "list", "clearforeign"));
                 default -> { }
             }
@@ -679,6 +745,10 @@ public final class DtCommand implements TabExecutor {
                     || a1.equals("promote") || a1.equals("demote") || a1.equals("transfer")) {
                 Bukkit.getOnlinePlayers().forEach(pl -> options.add(pl.getName()));
             }
+        } else if (args.length == 4 && args[0].equalsIgnoreCase("admin") && args[1].equalsIgnoreCase("balance")) {
+            options.addAll(List.of("add", "remove", "set"));
+        } else if (args.length == 6 && args[0].equalsIgnoreCase("admin") && args[1].equalsIgnoreCase("balance")) {
+            options.addAll(List.of("wallet", "account"));
         } else if (args.length == 4) {
             if (args[0].equalsIgnoreCase("item") && args[1].equalsIgnoreCase("give")) {
                 plugin.items().all().forEach(i -> options.add(i.id()));

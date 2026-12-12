@@ -680,6 +680,12 @@ mods:
   entry: "&8- &e%id% &7%name% &8%version% (%loader%)"
 
 admin:
+  balance:
+    usage: "%prefix%&7Usage: &f/dt admin balance <player> [add|remove|set <amount> [wallet|account]]"
+    show: "%prefix%&e%player%&7: wallet &6%wallet%&7, personal account &6%account%"
+    wallet: "wallet"
+    account: "personal account"
+    changed: "%prefix%&aSet &e%player%&a's %where%: &6%before% &7-> &6%after%"
   gem-given: "%prefix%&aGave %amount%x %gem% &ato &e%player%&a."
   gem-list: "%prefix%&7Usage: /dt admin gem <id> [amount] [player]. Gems: &f%gems%"
   stars-given: "%prefix%&aGave &d%amount%x Ascension Star &ato &e%player%&a."
