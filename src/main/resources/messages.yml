@@ -1127,13 +1127,16 @@ gui:
     legend-lore:
       - "&7Grey: &fneutral"
       - "&aGreen: &fpeace &8(%peace_days% days)"
-      - "&8  Your people can't hurt each other."
+      - "&8  Your people can't hurt each other,"
+      - "&8  and your flea markets are linked."
       - "&9Blue: &ftrade treaty &8(%trade_days% days)"
       - "&8  Links your flea markets."
       - "&cRed: &fwar &8(%war_days% days)"
       - ""
       - "&8Peace and trade must be accepted by the"
       - "&8other town; war is declared at once."
+      - "&8Linked markets don't chain: your partner's"
+      - "&8partners stay out of your market."
     town-name: "&6&l%town%"
     town-lore:
       - "&7Leader: &f%leader%"
@@ -1155,7 +1158,8 @@ gui:
     ask-peace-name: "&a&lAsk for Peace"
     ask-peace-lore:
       - "&7For %days% days neither town's"
-      - "&7people can hurt the other's."
+      - "&7people can hurt the other's, and"
+      - "&7your flea markets are linked."
       - "&8%town% must accept."
       - ""
       - "&eClick to send envoys"
@@ -1432,6 +1436,8 @@ gui:
       - "&7Goods on the market: &f%items%"
       - ""
       - "&eClick an item to buy it"
+    circle: "&7Trading with: &e%town% &7+ &f%partners% &7allied towns"
+    circle-alone: "&cWithout a town you trade with nobody."
     test-market: "&d&lTEST MARKET &7(simulated offers)"
     # hover of an item on the Flea Market (and in the purchase menu)
     market-lore:

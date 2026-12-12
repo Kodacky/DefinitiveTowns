@@ -2,6 +2,12 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.13 — tweak
+- The Flea Market is no longer one market for everyone: you trade with your own town, plus towns you have
+  **peace or a trade treaty** with - direct partners only, it doesn't chain through their partners. Offers,
+  stock, prices, buy orders and matching all follow that; players without a town trade with nobody. The price
+  history (1H / 1D / 1W / 1M change) stays realm-wide. The market's info icon shows who you trade with.
+
 ## 0.28.12 — Diplomacy menu
 - The banner in the Town Management Menu opens **Diplomacy** (needs the tier perk `politics`): laid out like the
   residents menu, a banner per other Town - grey neutral, green peace, blue trade treaty, red war - with leader,

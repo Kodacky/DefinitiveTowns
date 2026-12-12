@@ -57,13 +57,13 @@ public final class FleaMarketMenus {
      * The hover lines of an item on the Flea Market: asking price (highest buy order), market price (lowest offer),
      * total stock and the price change over 1H / 1D / 1W / 1M (messages.yml gui.flea-market.market-lore).
      */
-    private static List<String> marketLines(Material m) {
+    private static List<String> marketLines(Player p, Material m) {
         var msg = Menus.msg();
         var ex = ex();
-        double bid = ex.bestBid(m);
-        double price = ex.marketPrice(m);
+        double bid = ex.bestBid(p.getUniqueId(), m);
+        double price = ex.marketPrice(p.getUniqueId(), m);
         return msg.list(MT + "market-lore", "asking", bid > 0 ? Menus.money(bid) : msg.get(MT + "no-price"),
-                "price", price > 0 ? Menus.money(price) : msg.get(MT + "no-price"), "stock", ex.stock(m),
+                "price", price > 0 ? Menus.money(price) : msg.get(MT + "no-price"), "stock", ex.stock(p.getUniqueId(), m),
                 "h", change(m, 3_600_000L), "d", change(m, 86_400_000L), "w", change(m, 7L * 86_400_000L), "m", change(m, 30L * 86_400_000L));
     }
 
@@ -88,7 +88,7 @@ public final class FleaMarketMenus {
         String base = "flea-market-gui.";
         var msg = Menus.msg();
         String search = SEARCH.get(p.getUniqueId());
-        List<Material> items = ex().listed(search);
+        List<Material> items = ex().listed(p.getUniqueId(), search);
         List<Integer> slots = cfg().getIntegerList(base + "item-slots");
         int per = Math.max(1, slots.size());
         int pages = Math.max(1, (items.size() + per - 1) / per);
@@ -96,6 +96,19 @@ public final class FleaMarketMenus {
         Gui gui = frame(base, msg.get(MT + "title", "page", current + 1, "pages", pages));
 
         List<String> info = new ArrayList<>(msg.list(MT + "info-lore", "items", items.size()));
+        // who this player trades with: their town and its direct partners (peace / trade treaty)
+        var own = Menus.plugin().towns().townOf(p.getUniqueId());
+        if (own == null) {
+            info.add(msg.get(MT + "circle-alone"));
+        } else {
+            int partners = 0;
+            for (var t : Menus.plugin().towns().all()) {
+                if (t.id().equals(own.id())) continue;
+                var r = Menus.plugin().diplomacy().relation(own, t);
+                if (r == com.definitivetowns.town.DiplomacyService.Relation.PEACE || r == com.definitivetowns.town.DiplomacyService.Relation.TRADE) partners++;
+            }
+            info.add(msg.get(MT + "circle", "town", own.name(), "partners", partners));
+        }
         if (ex().simulation()) info.add(msg.get(MT + "test-market"));
         gui.set(Menus.cfgSlot(base + "info", 4), Menus.cfgIcon(base + "info", Material.CHEST_MINECART)
                 .name(msg.get(MT + "info-name")).lore(info).build());
@@ -104,7 +117,7 @@ public final class FleaMarketMenus {
             int index = current * per + i;
             if (index >= items.size()) break;
             Material m = items.get(index);
-            List<String> lore = new ArrayList<>(marketLines(m));
+            List<String> lore = new ArrayList<>(marketLines(p, m));
             lore.addAll(msg.list(MT + "market-lore-click"));
             gui.set(slots.get(i), new ItemBuilder(m).lore(lore).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
                     e -> buy(p, m, current, back));
@@ -180,17 +193,17 @@ public final class FleaMarketMenus {
 
         // the item: its order book
         List<String> lore = new ArrayList<>();
-        if (ex.stock(m) > 0) {
+        if (ex.stock(p.getUniqueId(), m) > 0) {
             lore.addAll(msg.list(MT + "book-head"));
-            for (var level : ex.levels(m, Math.max(1, cfg().getInt(base + "price-levels-shown", 5)))) {
+            for (var level : ex.levels(p.getUniqueId(), m, Math.max(1, cfg().getInt(base + "price-levels-shown", 5)))) {
                 lore.add(msg.get(MT + "book-level", "price", Menus.money(level.price()), "amount", level.amount()));
             }
-            lore.addAll(msg.list(MT + "book-foot", "stock", ex.stock(m), "sellers", ex.sellers(m)));
+            lore.addAll(msg.list(MT + "book-foot", "stock", ex.stock(p.getUniqueId(), m), "sellers", ex.sellers(p.getUniqueId(), m)));
         } else {
             lore.add(msg.get(MT + "book-empty"));
         }
         lore.add("");
-        lore.addAll(marketLines(m));
+        lore.addAll(marketLines(p, m));
         gui.set(Menus.cfgSlot(base + "item", 4), new ItemBuilder(m).lore(lore).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build());
 
         // instant buying
@@ -215,7 +228,7 @@ public final class FleaMarketMenus {
                     if (amount <= 0) Menus.msg().send(p, "invalid-amount");
                     else ex().buy(p, m, amount).send(p); // more than fits gives what fits
                     reopen.run();
-                }, "max", ex().stock(m)));
+                }, "max", ex().stock(p.getUniqueId(), m)));
 
         // buy order
         var bid = ex.bid(p.getUniqueId(), m);
@@ -234,7 +247,7 @@ public final class FleaMarketMenus {
         gui.set(Menus.cfgSlot(base + "order-price", 33), Menus.cfgIcon(base + "order-price", Material.GOLD_NUGGET)
                 .name(msg.get(MT + "order-price-name"))
                 .lore(msg.list(MT + "order-price-lore", "price", shownPrice > 0 ? Menus.money(shownPrice) : msg.get(MT + "not-set"),
-                        "best", ex.bestPrice(m) > 0 ? Menus.money(ex.bestPrice(m)) : msg.get(MT + "no-price"))).build(), e -> {
+                        "best", ex.bestPrice(p.getUniqueId(), m) > 0 ? Menus.money(ex.bestPrice(p.getUniqueId(), m)) : msg.get(MT + "no-price"))).build(), e -> {
             if (active || !d.on) return;
             Menus.plugin().signInput().ask(p, MT + "sign-price", "flea-market.bid-price-prompt", text -> {
                 double price = ChatPrompts.parseMoney(text);
@@ -361,7 +374,7 @@ public final class FleaMarketMenus {
                 continue;
             }
             FleaMarketService.Order o = mine.get(index).order();
-            double best = ex.bestPrice(o.item);
+            double best = ex.bestPrice(p.getUniqueId(), o.item);
             if (o.soldOut()) {
                 gui.set(slots.get(i), new ItemBuilder(o.item).glow(true)
                         .lore(msg.list(MT + "stock-sold-out-lore", "listed", o.listed, "sold", o.sold, "price", Menus.money(o.price),
@@ -482,8 +495,8 @@ public final class FleaMarketMenus {
         ItemStack accent = Menus.cfgIcon(base + "accent", Material.BLUE_STAINED_GLASS_PANE).name(" ").build();
         for (int s : cfg().getIntegerList(base + "accent.slots")) gui.set(s, accent);
         Runnable reopen = () -> addStock(p, back);
-        double best = ex.bestPrice(m);
-        double bid = ex.bestBid(m);
+        double best = ex.bestPrice(p.getUniqueId(), m);
+        double bid = ex.bestBid(p.getUniqueId(), m);
         String bestText = best > 0 ? Menus.money(best) : msg.get(MT + "no-price");
         String bidText = bid > 0 ? Menus.money(bid) : msg.get(MT + "no-price");
         String price = l.price > 0 ? Menus.money(l.price) : msg.get(MT + "not-set");

@@ -29,6 +29,9 @@ import java.util.concurrent.ThreadLocalRandom;
  * order. Sellers are paid straight into their wallet, online or not. Only plain, stackable goods (wood, stone,
  * crops, mob drops...) - no tools, weapons, armour or other single items (flea-market.yml allowed-items).
  * Saved in flea-market-data.yml. /dt admin markettest adds simulated sell orders for testing (never saved).
+ * <p>Who trades with whom ({@link #trades}): members of the same town, and towns with peace or a trade treaty
+ * with each other (direct partners only - a partner's partners stay out). Everything a player sees, buys and
+ * fills is limited to that circle; the price history and its 1H / 1D / 1W / 1M change are realm-wide.</p>
  */
 public final class FleaMarketService {
     /** One sell order: {@code amount} items still for sale at {@code price} each. */
@@ -282,18 +285,40 @@ public final class FleaMarketService {
         }
     }
 
-    /** Market price now: the lowest offer, or the last known one when nothing is on offer. -1 = never traded. */
-    public double marketPrice(Material m) {
-        double best = bestPrice(m);
-        if (best > 0) return best;
+    /**
+     * Market price for a player: the lowest offer they can buy, else the realm's last known price. -1 = never traded.
+     */
+    public double marketPrice(UUID viewer, Material m) {
+        double best = bestPrice(viewer, m);
+        return best > 0 ? best : lastPrice(m);
+    }
+
+    /** The realm's last recorded price (lowest offer anywhere), -1 = never traded. */
+    private double lastPrice(Material m) {
+        List<Order> all = book.getOrDefault(m, List.of());
+        if (!all.isEmpty()) return all.get(0).price;
         List<Point> points = history.get(m);
         return points == null || points.isEmpty() ? -1 : points.get(points.size() - 1).price();
+    }
+
+    /**
+     * Whether two players trade on the market: the same player or town, or towns with peace or a trade treaty
+     * (diplomacy). Simulated test orders trade with everyone; players without a town only with themselves.
+     */
+    public boolean trades(UUID a, UUID b) {
+        if (a.equals(b) || a.equals(MARKET_TEST) || b.equals(MARKET_TEST)) return true;
+        var ta = plugin.towns().townOf(a);
+        var tb = plugin.towns().townOf(b);
+        if (ta == null || tb == null) return false;
+        if (ta.id().equals(tb.id())) return true;
+        var r = plugin.diplomacy().relation(ta, tb);
+        return r == com.definitivetowns.town.DiplomacyService.Relation.PEACE || r == com.definitivetowns.town.DiplomacyService.Relation.TRADE;
     }
 
     /** Price change in percent against {@code millis} ago, or null when the item has no price that old. */
     public Double change(Material m, long millis) {
         List<Point> points = history.get(m);
-        double now = marketPrice(m);
+        double now = lastPrice(m);
         if (points == null || points.isEmpty() || now <= 0) return null;
         long at = System.currentTimeMillis() - millis;
         Double then = null;
@@ -343,11 +368,11 @@ public final class FleaMarketService {
      * Items on the market, sorted like NEI's item list: vanilla first, then by mod, each in registry order.
      * {@code filter} (may be null) keeps items whose name or id contains it.
      */
-    public List<Material> listed(String filter) {
-        // items with sell offers, and items with buy orders (so buyers can always reach theirs)
+    public List<Material> listed(UUID viewer, String filter) {
+        // items with sell offers, and items with buy orders (so buyers can always reach theirs) - in the viewer's circle
         java.util.Set<Material> all = new java.util.LinkedHashSet<>();
-        for (var e : book.entrySet()) if (!e.getValue().isEmpty()) all.add(e.getKey());
-        for (var e : bids.entrySet()) if (!e.getValue().isEmpty()) all.add(e.getKey());
+        for (var e : book.entrySet()) if (!orders(viewer, e.getKey()).isEmpty()) all.add(e.getKey());
+        for (var e : bids.entrySet()) for (Bid b : e.getValue()) if (trades(viewer, b.buyer)) all.add(e.getKey());
         List<Material> out = new ArrayList<>();
         for (Material m : all) {
             if (filter != null && !filter.isBlank()) {
@@ -363,14 +388,17 @@ public final class FleaMarketService {
         return out;
     }
 
-    private List<Order> orders(Material m) {
-        return book.getOrDefault(m, List.of());
+    /** The sell orders of an item the viewer can buy, cheapest first. */
+    private List<Order> orders(UUID viewer, Material m) {
+        List<Order> out = new ArrayList<>();
+        for (Order o : book.getOrDefault(m, List.of())) if (trades(viewer, o.seller)) out.add(o);
+        return out;
     }
 
     /** Price levels, cheapest first (up to {@code max}). */
-    public List<Level> levels(Material m, int max) {
+    public List<Level> levels(UUID viewer, Material m, int max) {
         Map<Double, Integer> levels = new LinkedHashMap<>();
-        for (Order o : orders(m)) levels.merge(o.price, o.amount, Integer::sum);
+        for (Order o : orders(viewer, m)) levels.merge(o.price, o.amount, Integer::sum);
         List<Level> out = new ArrayList<>();
         for (var e : levels.entrySet()) {
             if (out.size() >= max) break;
@@ -379,19 +407,19 @@ public final class FleaMarketService {
         return out;
     }
 
-    public double bestPrice(Material m) {
-        List<Order> l = orders(m);
+    public double bestPrice(UUID viewer, Material m) {
+        List<Order> l = orders(viewer, m);
         return l.isEmpty() ? -1 : l.get(0).price;
     }
 
-    public int stock(Material m) {
+    public int stock(UUID viewer, Material m) {
         int n = 0;
-        for (Order o : orders(m)) n += o.amount;
+        for (Order o : orders(viewer, m)) n += o.amount;
         return n;
     }
 
-    public int sellers(Material m) {
-        return (int) orders(m).stream().map(o -> o.seller).distinct().count();
+    public int sellers(UUID viewer, Material m) {
+        return (int) orders(viewer, m).stream().map(o -> o.seller).distinct().count();
     }
 
     private boolean selfBuy() {
@@ -402,7 +430,7 @@ public final class FleaMarketService {
     public Quote quote(Player p, Material m, int amount) {
         int left = amount;
         double cost = 0;
-        for (Order o : orders(m)) {
+        for (Order o : orders(p.getUniqueId(), m)) {
             if (left <= 0) break;
             if (!selfBuy() && o.seller.equals(p.getUniqueId())) continue;
             int take = Math.min(left, o.amount);
@@ -498,6 +526,7 @@ public final class FleaMarketService {
         while (it.hasNext() && left > 0) {
             Order o = it.next();
             if (!selfBuy() && o.seller.equals(p.getUniqueId())) continue;
+            if (!trades(p.getUniqueId(), o.seller)) continue;
             int take = Math.min(left, o.amount);
             left -= take;
             if (sell(o, take, o.price, p.getName())) it.remove();
@@ -585,9 +614,9 @@ public final class FleaMarketService {
         return best;
     }
 
-    /** Highest active buy order price for an item, -1 when none. */
-    public double bestBid(Material m) {
-        for (Bid b : bids.getOrDefault(m, List.of())) if (b.active && b.remaining() > 0) return b.price;
+    /** Highest active buy order price for an item in the viewer's circle, -1 when none. */
+    public double bestBid(UUID viewer, Material m) {
+        for (Bid b : bids.getOrDefault(m, List.of())) if (b.active && b.remaining() > 0 && trades(viewer, b.buyer)) return b.price;
         return -1;
     }
 
@@ -621,6 +650,7 @@ public final class FleaMarketService {
             Order o = it.next();
             if (o.price > b.price) break;
             if (!selfBuy() && o.seller.equals(b.buyer)) continue;
+            if (!trades(b.buyer, o.seller)) continue;
             int take = Math.min(b.remaining(), o.amount);
             b.filled += take;
             b.waiting += take;
@@ -640,6 +670,7 @@ public final class FleaMarketService {
             if (!b.active || b.remaining() <= 0) continue;
             if (b.price < o.price) break;
             if (!selfBuy() && b.buyer.equals(o.seller)) continue;
+            if (!trades(o.seller, b.buyer)) continue;
             int take = Math.min(o.amount, b.remaining());
             b.filled += take;
             b.waiting += take;
