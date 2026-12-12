@@ -134,7 +134,7 @@ public final class ForgeService {
 
     /**
      * A damage line of a tooltip: min-max with the rarity; with gems the numbers turn green and the gems' share is
-     * added: "16.5 - 27.5 +(1.5-2.5)". {@code key} = messages.yml line, {@code key}-gems when gems add damage.
+     * added: "16.5 - 27.5 +(1.5-2.5)". {@code key} = messages.yml line, {@code key}-with-gems when gems add damage (the gems' share in gold).
      */
     public String damageLine(String key, double min, double max, ItemStack it) {
         var msg = plugin.messages();
@@ -143,7 +143,7 @@ public final class ForgeService {
         String dmin = com.definitivetowns.combat.ItemLoreListener.dmg(min * rarity * (1 + gem));
         String dmax = com.definitivetowns.combat.ItemLoreListener.dmg(max * rarity * (1 + gem));
         if (gem == 0) return msg.get(key, "min", dmin, "max", dmax);
-        return msg.get(key + "-gems", "min", dmin, "max", dmax,
+        return msg.get(key + "-with-gems", "min", dmin, "max", dmax,
                 "gem_min", com.definitivetowns.combat.ItemLoreListener.dmg(min * rarity * gem),
                 "gem_max", com.definitivetowns.combat.ItemLoreListener.dmg(max * rarity * gem));
     }
@@ -292,7 +292,7 @@ public final class ForgeService {
         double gem = gemDefensePercent(it) / 100.0;
         String total = com.definitivetowns.combat.ItemLoreListener.dmg(armor * rarity * (1 + gem));
         if (gem == 0) return msg.get("item-tooltip.armor", "armor", total);
-        return msg.get("item-tooltip.armor-gems", "armor", total, "gem", com.definitivetowns.combat.ItemLoreListener.dmg(armor * rarity * gem));
+        return msg.get("item-tooltip.armor-with-gems", "armor", total, "gem", com.definitivetowns.combat.ItemLoreListener.dmg(armor * rarity * gem));
     }
 
     public int stepStars(int toRarity) {

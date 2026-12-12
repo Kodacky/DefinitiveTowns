@@ -769,7 +769,7 @@ chat:
 staffs:
   kind: "Magic Staff"
   damage: "&d✦ &7Magic damage: &f%min% &7- &f%max%"
-  damage-gems: "&d✦ &7Magic damage: &a%min% &7- &a%max% &a+(%gem_min%-%gem_max%)"
+  damage-with-gems: "&d✦ &7Magic damage: &a%min% &7- &a%max% &6+(%gem_min%-%gem_max%)"
   speed: "&e⚡ &7Speed: &f%speed% &7casts / second"
   range: "&b➶ &7Range: &f%range% &7blocks"
   use: "&8Right-click (or hold) to cast"
@@ -821,11 +821,12 @@ item-tooltip:
     boots: "Boots"
     turtle_helmet: "Helmet"
   damage: "&c⚔ &7Damage: &f%min% &7- &f%max%"
-  damage-gems: "&c⚔ &7Damage: &a%min% &7- &a%max% &a+(%gem_min%-%gem_max%)"
-  ranged-gems: "&a➶ &7Ranged: &a%min% &7- &a%max% &a+(%gem_min%-%gem_max%) &8(full draw)"
+  # with gems: the total in green, the gems' share in gold
+  damage-with-gems: "&c⚔ &7Damage: &a%min% &7- &a%max% &6+(%gem_min%-%gem_max%)"
+  ranged-with-gems: "&a➶ &7Ranged: &a%min% &7- &a%max% &6+(%gem_min%-%gem_max%) &8(full draw)"
   ranged: "&a➶ &7Ranged: &f%min% &7- &f%max% &8(full draw)"
   armor: "&9⛨ &7Armour: &f%armor%"
-  armor-gems: "&9⛨ &7Armour: &a%armor% &a+(%gem%)"
+  armor-with-gems: "&9⛨ &7Armour: &a%armor% &6+(%gem%)"
   speed: "&e⚡ &7Speed: %speed%"
   speeds:
     quick: "&aQuick"

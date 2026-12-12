@@ -2,6 +2,10 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.27.2 — tweak
+- The gems' share in tooltips ("+(7.6-10.6)") is gold now; the total stays green. New message keys
+  `item-tooltip.damage-with-gems / ranged-with-gems / armor-with-gems`, `staffs.damage-with-gems`.
+
 ## 0.27.1 — bugfix
 - Clicking a gem in the forge took it from the inventory but never set it into the weapon (the first gem of an
   item failed). Gems now go into the socket first and leave the inventory only once they are set.
