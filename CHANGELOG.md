@@ -2,6 +2,11 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.25.1 — tweak
+- The Ascension Star drop moved to `drops.yml` (`any: {item: ascension-star, chance: 0.5, levelled-only: true}`),
+  where every mob drop lives; `forge.yml` no longer has a drop chance. New entry option `levelled-only`.
+- `drops.yml` now gets new shipped entries added to existing files on its own (set chance: 0 to turn one off).
+
 ## 0.25.0 — the forge: rarity upgrades and Ascension Stars
 - The anvil in a Miner's / Lumberjack's menu opens the Forge: the held weapon (or click one in your inventory),
   the price, and a preview one rarity higher. Common -> Uncommon -> Rare -> Epic -> Legendary adds +10% / +15% /

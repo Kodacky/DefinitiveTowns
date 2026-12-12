@@ -19,7 +19,7 @@ import java.util.Locale;
  * Rarity upgrades (forge.yml, modules.forge): a weapon's rarity rises Common -> Uncommon -> Rare -> Epic ->
  * Legendary at a townsfolk's forge (anvil in a Miner's / Lumberjack's menu) for money and Ascension Stars. Every step
  * raises the damage by its percent of the damage so far (compounding: +10% then +15% of that...). The rarity is
- * stored on the item (PDC item_rarity). Ascension Stars are nether stars that drop from mobs and can't be crafted with.
+ * stored on the item (PDC item_rarity). Ascension Stars are nether stars that drop from mobs (drops.yml) and can't be crafted with.
  */
 public final class ForgeService {
     public static final List<String> RARITIES = List.of("common", "uncommon", "rare", "epic", "legendary");
@@ -139,15 +139,6 @@ public final class ForgeService {
             else contents[i].setAmount(contents[i].getAmount() - take);
         }
         p.getInventory().setStorageContents(contents);
-    }
-
-    /** Chance in percent that a mob of this rank drops a star (forge.yml star.drop-chance). */
-    public double dropChance(String rank) {
-        return cfg().getDouble("star.drop-chance." + rank, cfg().getDouble("star.drop-chance.normal", 0.5));
-    }
-
-    public boolean onlyLevelledMobs() {
-        return cfg().getBoolean("star.only-levelled-mobs", true);
     }
 
     // ------------------------------------------------------------------ upgrading

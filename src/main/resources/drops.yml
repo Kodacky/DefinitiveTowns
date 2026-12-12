@@ -10,6 +10,8 @@
 #      chance:     percent (100 = always)
 #      min-level / max-level: only mobs of these levels (optional)
 #      ranks:      [normal, elite, boss] - only these ranks (optional, empty = all)
+#      levelled-only: true = only mobs with a level (vanilla hostile mobs) (optional)
+#  To stop a shipped drop, set its chance to 0 (removed entries come back on the next start).
 #
 #  Example (copy into "drops:" below and remove the #):
 #    ZOMBIE:
@@ -25,4 +27,8 @@
 # Only mobs killed by a player drop these.
 player-kills-only: true
 
-drops: {}
+drops:
+  any:
+    items:
+      # the forge's catalyst (forge.yml): 0.5% from any levelled mob a player kills
+      - {item: ascension-star, amount: 1, chance: 0.5, levelled-only: true}

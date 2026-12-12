@@ -41,7 +41,7 @@ public final class ConfigManager {
      * Files whose missing values are filled from the bundled copy (so new settings and new values of the
      * shipped townsfolk / village upgrades reach servers that keep an older file).
      */
-    private static final Set<String> SETTINGS = Set.of(MAIN, MESSAGES, LEVELS, MOBS, MARKET, TOWN_NPCS, VILLAGE_UPGRADES, CROPS, CLASSES, COMBAT, STAFFS, NPC_SHOP, FORGE);
+    private static final Set<String> SETTINGS = Set.of(MAIN, MESSAGES, LEVELS, MOBS, MARKET, TOWN_NPCS, VILLAGE_UPGRADES, CROPS, CLASSES, COMBAT, STAFFS, NPC_SHOP, FORGE, DROPS);
     private static final String[] ALL = {MAIN, MESSAGES, LEVELS, MOBS, ITEMS, QUESTS, MARKET, TIERS, TIER_UPGRADES, TOWN_NPCS, VILLAGE_UPGRADES, NPC_QUESTS, CROPS, CLASSES, COMBAT, STAFFS, DROPS, NPC_SHOP, FORGE};
 
     private final JavaPlugin plugin;

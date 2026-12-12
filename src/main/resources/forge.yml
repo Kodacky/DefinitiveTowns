@@ -16,13 +16,7 @@ upgrades:
 exclude: [WOODEN_HOE, STONE_HOE, IRON_HOE, GOLDEN_HOE, DIAMOND_HOE, NETHERITE_HOE]
 
 # Ascension Star: the forge's catalyst. A nether star underneath (it can't be crafted with - no beacons).
+# Where and how often it drops: drops.yml (item: ascension-star).
 star:
   material: NETHER_STAR
   custom-model-data: 0
-  # chance in percent to drop when a player kills a mob, per rank (normal / elite / boss)
-  drop-chance:
-    normal: 0.5
-    elite: 0.5
-    boss: 0.5
-  # true = only mobs with a level (vanilla hostile mobs) can drop it
-  only-levelled-mobs: true

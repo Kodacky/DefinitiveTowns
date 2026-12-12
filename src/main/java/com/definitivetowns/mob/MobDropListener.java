@@ -36,7 +36,8 @@ public final class MobDropListener implements Listener {
         if (cfg.getBoolean("player-kills-only", true) && dead.getKiller() == null) return;
         ConfigurationSection tables = cfg.getConfigurationSection("drops");
         if (tables == null) return;
-        int level = Math.max(1, plugin.mobs().level(dead));
+        int realLevel = plugin.mobs().level(dead);
+        int level = Math.max(1, realLevel);
         String rank = plugin.mobs().rank(dead).name().toLowerCase(Locale.ROOT);
         List<ItemStack> extra = new ArrayList<>();
         boolean clearVanilla = false;
@@ -46,8 +47,11 @@ public final class MobDropListener implements Listener {
             if (t == null) continue;
             if (!t.getBoolean("keep-vanilla", true)) clearVanilla = true;
             for (Map<?, ?> entry : t.getMapList("items")) {
+                if (Boolean.TRUE.equals(entry.get("levelled-only")) && realLevel <= 0) continue;
                 ItemStack item = roll(entry, level, rank, key);
-                if (item != null) extra.add(item);
+                if (item == null) continue;
+                extra.add(item);
+                if (dead.getKiller() != null && plugin.forge().isStar(item)) plugin.messages().send(dead.getKiller(), "forge.star.dropped");
             }
         }
         if (clearVanilla) e.getDrops().clear();
