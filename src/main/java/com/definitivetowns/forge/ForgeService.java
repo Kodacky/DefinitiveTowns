@@ -105,10 +105,13 @@ public final class ForgeService {
 
     /** Gem ids socketed in an item, bottom socket first (unknown ids are kept but count for nothing). */
     public List<String> socketed(ItemStack it) {
-        if (it == null || !it.hasItemMeta()) return List.of();
+        // always a new, changeable list: callers add / remove gems and write it back
+        List<String> out = new java.util.ArrayList<>();
+        if (it == null || !it.hasItemMeta()) return out;
         String raw = it.getItemMeta().getPersistentDataContainer().get(socketsKey, PersistentDataType.STRING);
-        if (raw == null || raw.isEmpty()) return List.of();
-        return new java.util.ArrayList<>(List.of(raw.split(",")));
+        if (raw == null || raw.isEmpty()) return out;
+        out.addAll(List.of(raw.split(",")));
+        return out;
     }
 
     public void setSocketed(ItemStack it, List<String> ids) {

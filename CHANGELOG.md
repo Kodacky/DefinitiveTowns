@@ -2,6 +2,12 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.27.1 — bugfix
+- Clicking a gem in the forge took it from the inventory but never set it into the weapon (the first gem of an
+  item failed). Gems now go into the socket first and leave the inventory only once they are set.
+- Versioning rule clarified (VERSIONING.md): changes and extensions of existing features are +0.0.1; 0.27.0
+  should have been 0.26.2.
+
 ## 0.27.0 — gem sockets per line, gems by item kind, armour at the forge
 - Tooltips list one line per socket the rarity opens: "◇ - Empty Socket", or "❖ - <gem name>" with the ❖ in the
   gem's category colour (`messages.yml gems.socket-empty / socket-gem`).

@@ -249,12 +249,13 @@ public final class ForgeMenu {
             return;
         }
         ItemStack stack = p.getInventory().getItem(slot);
-        if (stack == null) return;
-        stack.setAmount(stack.getAmount() - 1);
-        p.getInventory().setItem(slot, stack.getAmount() <= 0 ? null : stack);
+        if (stack == null || !gem.equals(forge.gemOf(stack))) return;
+        // set the gem first, take it from the inventory only once it's in
         set.add(gem.id());
         forge.setSocketed(weapon, set);
         forge.refresh(weapon);
+        stack.setAmount(stack.getAmount() - 1);
+        p.getInventory().setItem(slot, stack.getAmount() <= 0 ? null : stack);
         p.playSound(p.getLocation(), org.bukkit.Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 1.2f);
         Menus.msg().send(p, "gems.socketed", "gem", Menus.msg().get("gems." + gem.id() + ".name"));
         render();
