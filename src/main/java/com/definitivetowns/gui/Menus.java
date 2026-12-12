@@ -105,7 +105,9 @@ public final class Menus {
      * Village Management Menu (design 2026-12-05; Town Manager after founding, also {@code /dt menu}).
      * Layout in config.yml {@code village-main-menu}: nether-star corners, blue accent panes, black panes on
      * every other empty slot, the welcome sign (4), the lectern = information + settings (22), player head =
-     * members (29), smithing template = tier up (33), hopper minecart = village upgrades (40). Towns use it too.
+     * members (29), smithing template = tier up (33), hopper minecart = village upgrades (40).
+     * Towns (tier 2+) get the Town Management Menu (design 2026-12-12, config.yml {@code town-main-menu}, texts
+     * gui.town-menu): the same plus a piglin head = townsfolk (30) and a banner = diplomacy (32, locked for now).
      */
     public static void town(Player p) {
         if (!guard(p, Feature.TOWNS)) return;
@@ -117,8 +119,9 @@ public final class Menus {
             gui.fill(GuiItems.filler()).open(p);
             return;
         }
-        String base = "village-main-menu.";
-        String mt = "gui.village-menu.";
+        boolean isTown = town.tier() >= 2;
+        String base = isTown ? "town-main-menu." : "village-main-menu.";
+        String mt = isTown ? "gui.town-menu." : "gui.village-menu.";
         var cfg = plugin().configs().main();
         var tiers = plugin().tiers();
         Tier tier = tiers.of(town);
@@ -172,6 +175,19 @@ public final class Menus {
                 .name(msg().get(mt + "anvil-name")).lore(msg().list(mt + "anvil-lore"))
                 .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
                 e -> townFounding(p));
+
+        if (isTown) {
+            // piglin head: the townsfolk (buy, place, train)
+            if (plugin().isEnabled(Feature.NPCS)) {
+                gui.set(cfgSlot(base + "npcs", 30), cfgIcon(base + "npcs", Material.PIGLIN_HEAD)
+                        .name(msg().get(mt + "npcs-name")).lore(msg().list(mt + "npcs-lore")).build(), e -> villageNpcMenu(p));
+            }
+            // banner: diplomacy - locked until its upgrade exists
+            gui.set(cfgSlot(base + "diplomacy", 32), cfgIcon(base + "diplomacy", Material.RED_BANNER)
+                    .name(msg().get(mt + "diplomacy-name")).lore(msg().list(mt + "diplomacy-lore"))
+                    .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
+                    e -> msg().send(p, "gui.town-menu.diplomacy-locked"));
+        }
 
         // every other empty slot: black panes
         gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);

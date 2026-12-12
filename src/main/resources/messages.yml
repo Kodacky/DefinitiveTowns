@@ -1052,6 +1052,52 @@ gui:
       - "&7Raise your village into a Town."
       - ""
       - "&eClick to begin the Town Founding"
+  town-menu:
+    title: "&8%town%"
+    sign-name: "&6&l%town%"
+    sign-lore:
+      - "&7Welcome to the Town Management Menu."
+      - "&7Using the options below, you can oversee"
+      - "&7nearly every aspect of your town, from"
+      - "&7banking to diplomacy."
+    info-name: "&6&l%town%"
+    info-lore:
+      - "&7Name: &f%town%"
+      - "&7Leader: &f%leader%"
+      - "&7Residents: &f%members%/%member_limit%"
+      - "&7Town Treasury: &a%balance%&7/&a%treasury_limit%"
+      - "&7Lands: &f%claims%/%claim_limit% &7chunks"
+      - ""
+      - "&eClick to manage your Town"
+    invite-name: "&aGather Residents"
+    invite-lore:
+      - "&7Residents: &f%members%/%member_limit%"
+      - ""
+      - "&eClick to send invitations"
+    npcs-name: "&6Townsfolk"
+    npcs-lore:
+      - "&7The folk who keep your town alive:"
+      - "&7hire them, call them to their posts"
+      - "&7and train them."
+      - ""
+      - "&eClick to manage your townsfolk"
+    diplomacy-name: "&cDiplomacy"
+    diplomacy-lore:
+      - "&7Truces, trade pacts and wars"
+      - "&7with other towns."
+      - ""
+      - "&c&lLocked &8- needs an upgrade"
+    diplomacy-locked: "%prefix%&cDiplomacy is locked - your town needs the right upgrade first."
+    upgrades-name: "&aTown Upgrades"
+    upgrades-hint:
+      - "&7Current rank: %tier%"
+      - ""
+      - "&eClick to strengthen your town"
+    anvil-name: "&6Kingdom Founding"
+    anvil-lore:
+      - "&7Raise your town into a Kingdom."
+      - ""
+      - "&eClick to see what it takes"
   town-founding:
     title: "&8Town Founding"
     info-name: "&6&lThe Rise of %town%"

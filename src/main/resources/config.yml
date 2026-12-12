@@ -249,6 +249,22 @@ village-main-menu:
   tier-up: {slot: 33, material: NETHERITE_UPGRADE_SMITHING_TEMPLATE, custom-model-data: 0}
   upgrades: {slot: 40, material: HOPPER_MINECART, custom-model-data: 0}
 
+# Town Management Menu (design 2026-12-12; a Village that became a Town, tier 2+). Double chest: slots 0-53.
+# Like the village menu, plus: piglin head = townsfolk (buy, place and train NPCs), banner = diplomacy (locked
+# until its upgrade exists).
+town-main-menu:
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
+  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 10, 13, 16, 17, 21, 23, 28, 31, 34, 36, 39, 41, 44, 46, 47, 51, 52]}
+  filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
+  sign: {slot: 4, material: OAK_HANGING_SIGN, custom-model-data: 0}
+  info: {slot: 22, material: LECTERN, custom-model-data: 0}
+  # the player head always shows the viewer
+  invite: {slot: 29}
+  npcs: {slot: 30, material: PIGLIN_HEAD, custom-model-data: 0}
+  diplomacy: {slot: 32, material: RED_BANNER, custom-model-data: 0}
+  tier-up: {slot: 33, material: NETHERITE_UPGRADE_SMITHING_TEMPLATE, custom-model-data: 0}
+  upgrades: {slot: 40, material: HOPPER_MINECART, custom-model-data: 0}
+
 # Treasury GUI (gold ingot in the Village Management Menu, Banker NPC, /dt bank, /dt town bank).
 # Left: personal account, right: town treasury. Limits come from tiers.yml (bank-limit, treasury-limit).
 # Left click deposits, right click withdraws, shift + right click withdraws as a cash bill.

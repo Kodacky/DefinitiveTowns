@@ -2,6 +2,11 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.11 — tweak
+- Towns have their own Town Management Menu again (design 2026-12-12, config.yml `town-main-menu`, messages
+  `gui.town-menu`): the village layout plus a piglin head (slot 30) that opens the townsfolk menu and a banner
+  (slot 32) for Diplomacy - locked for now, until its upgrade exists. Villages keep their menu.
+
 ## 0.28.10 — tweak
 - Each townsfolk's forge only works items of their trade (town-npcs.yml `forge`, a new key per NPC):
   Miner - pickaxes and shovels; Lumberjack - axes; Wizard - staffs; General - swords, bows, crossbows, tridents,
