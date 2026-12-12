@@ -4,7 +4,6 @@ import com.definitivetowns.forge.ForgeService;
 import com.definitivetowns.npc.NpcData;
 import com.definitivetowns.town.Town;
 import com.definitivetowns.town.TownNpcService;
-import com.definitivetowns.util.ItemBuilder;
 import com.definitivetowns.util.Result;
 import com.definitivetowns.util.Text;
 import org.bukkit.Material;
@@ -61,7 +60,7 @@ public final class ForgeMenu {
         if (town == null || d == null) return;
         ItemStack corner = Menus.cfgIcon(BASE + "corner", Material.NETHER_STAR).name(" ").build();
         for (int s : cfg().getIntegerList(BASE + "corner.slots")) gui.set(s, corner);
-        ItemStack accent = Menus.accentPane(BASE, town);
+        ItemStack accent = Menus.accentPane(BASE);
         for (int s : cfg().getIntegerList(BASE + "accent.slots")) gui.set(s, accent);
         gui.set(Menus.cfgSlot(BASE + "info", 4), Menus.cfgIcon(BASE + "info", Material.ANVIL)
                 .name(Menus.msg().get(MT + "info-name", "npc", tn.name(d))).lore(Menus.msg().list(MT + "info-lore", "npc", tn.name(d))).build());

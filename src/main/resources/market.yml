@@ -5,7 +5,7 @@
 #  Buyers:  /dt market or a Market NPC.
 # ============================================================================
 # Residents see / buy from their own settlement's market, plus settlements they have a direct truce or
-# trade agreement with ("Politics" upgrade, /dt town relation). Players without a settlement only see
+# trade agreement with (tier perk politics, /dt town relation). Players without a settlement only see
 # each other. false = everyone sees everything.
 cross-town-requires-politics: true
 

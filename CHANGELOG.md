@@ -2,6 +2,16 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.7 — tweak
+- The Town-only menus are gone for good (no switch): Town main menu, Town Upgrades, the Town NPC hiring menu and
+  the orange accent panes, with their config.yml sections and messages. Towns use the Village menus.
+- The Town upgrade tree is removed (`tier-upgrades.yml`, buying, its tier-up requirement, `UpgradePurchaseEvent`).
+  What it unlocked is now a perk of the Town tier itself (`tiers.yml perks`): politics, buy-chunks,
+  max-plot-size 3 (Kingdom 5), savings-dividend-percent 1, bounty-bonus 25. API: `upgradeEffect` -> `tierPerk`.
+- Member, bank and treasury limits come from the tier only (townsfolk still raise the treasury limit).
+- town-npcs.yml: the unused `slot`, `status-slot` and `services` keys are gone.
+- New project rule (CLAUDE.md): no dead code - replaced things are removed completely.
+
 ## 0.28.6 — tweak
 - Towns use the Village menus for now: the Village main menu layout, Village Upgrades (townsfolk, claim size) and
   the same blue accents everywhere (no orange). `config.yml town-gui.own-layout: true` brings the Town layouts back.

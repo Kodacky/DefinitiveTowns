@@ -35,7 +35,8 @@ public interface DefinitiveTownsApi {
     double treasuryBalance(Town town);
     boolean depositToTreasury(Town town, double amount);
     boolean withdrawFromTreasury(Town town, double amount);
-    double upgradeEffect(Town town, String effectKey);
+    /** A perk of the town's tier (tiers.yml perks: politics, buy-chunks, max-plot-size, ...), 0 when it has none. */
+    double tierPerk(Town town, String perkKey);
     /** Town tier, 1 = Village. */
     int townTier(Town town);
     /** Most the treasury can hold at the town's tier (0 or less = unlimited). */

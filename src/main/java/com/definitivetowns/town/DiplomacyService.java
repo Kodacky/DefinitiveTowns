@@ -77,7 +77,7 @@ public final class DiplomacyService {
     }
 
     public boolean hasPolitics(Town t) {
-        return t != null && plugin.townUpgrades().effect(t, "politics", 0) > 0;
+        return t != null && plugin.tiers().perk(t, "politics", 0) > 0;
     }
 
     /** Market partners: a direct truce or trade agreement (never through a third settlement). */

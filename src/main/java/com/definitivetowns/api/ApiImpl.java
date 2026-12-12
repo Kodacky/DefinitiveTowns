@@ -45,7 +45,7 @@ public final class ApiImpl implements DefinitiveTownsApi {
         var q = plugin.quests().active(player);
         return q == null ? 0 : plugin.quests().totalTarget(q);
     }
-    @Override public double upgradeEffect(Town town, String effectKey) { return plugin.townUpgrades().effect(town, effectKey, 0); }
+    @Override public double tierPerk(Town town, String perkKey) { return plugin.tiers().perk(town, perkKey, 0); }
 
     @Override public int level(OfflinePlayer player) { return plugin.profiles().get(player.getUniqueId()).level(); }
     @Override public void addXp(Player player, double amount) { plugin.levels().addXp(player, amount); }

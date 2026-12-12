@@ -40,8 +40,8 @@ import java.util.Map;
  * per tier and the settlement tier caps the NPC tier ({@code max-tier}).</p>
  */
 public final class TownNpcService {
-    public record Def(String id, Material icon, int slot, int statusSlot, double price, String entity,
-                      String variant, String skinType, String skinValue, List<String> services,
+    public record Def(String id, Material icon, double price, String entity,
+                      String variant, String skinType, String skinValue,
                       List<Double> health, Map<Integer, Integer> maxTier, List<Double> upgradePrices,
                       List<String> upgradeIcons, List<Integer> upgradeQuests, Map<String, List<Double>> effects) {
     }
@@ -74,10 +74,10 @@ public final class TownNpcService {
             Map<String, List<Double>> effects = new LinkedHashMap<>();
             ConfigurationSection ef = s.getConfigurationSection("effects");
             if (ef != null) for (String k : ef.getKeys(false)) effects.put(k, ef.getDoubleList(k));
-            defs.put(id, new Def(id, plugin.compat().material(s.getString("icon"), Material.EMERALD), s.getInt("slot", -1),
-                    s.getInt("status-slot", -1), s.getDouble("price", 50000), s.getString("entity", "easy_npc:humanoid"),
+            defs.put(id, new Def(id, plugin.compat().material(s.getString("icon"), Material.EMERALD),
+                    s.getDouble("price", 50000), s.getString("entity", "easy_npc:humanoid"),
                     s.getString("variant", ""), s.getString("skin.type", ""), s.getString("skin.value", ""),
-                    s.getStringList("services"), s.getDoubleList("health"), maxTier,
+                    s.getDoubleList("health"), maxTier,
                     s.getDoubleList("upgrade-prices"), s.getStringList("upgrade-icons"), s.getIntegerList("upgrade-quests"),
                     effects));
         }
@@ -132,10 +132,6 @@ public final class TownNpcService {
         String link = link(town, d);
         for (NpcData n : plugin.npcs().all()) if (n.type() == NpcType.TOWN_NPC && link.equals(n.questGroup())) return n;
         return null;
-    }
-
-    public boolean unlocked(Town town) {
-        return plugin.townUpgrades().effect(town, "unlock-npcs", 0) > 0;
     }
 
     // ------------------------------------------------------------------ tiers / health
@@ -276,44 +272,6 @@ public final class TownNpcService {
     }
 
     // ------------------------------------------------------------------ actions
-
-    private Result standingOnTownLand(Player p, Town town) {
-        Claim c = plugin.claims().at(p.getLocation());
-        if (c == null || !c.townLand() || !town.id().equals(c.townId())) return Result.fail("town-npcs.not-on-town-land");
-        return null;
-    }
-
-    /** Hires the NPC where the manager stands (on the town's land), paid from the treasury. */
-    public Result hire(Player p, Town town, Def d) {
-        if (!plugin.isEnabled(Feature.NPCS)) return Result.fail("module-disabled");
-        boolean cheat = plugin.cheat(p);
-        if (!cheat && !unlocked(town)) return Result.fail("town-upgrades.npcs-locked");
-        if (!cheat && !town.role(p.getUniqueId()).canManage()) return Result.fail("town-npcs.no-permission");
-        if (hired(town, d) != null) return Result.fail("town-npcs.already-hired", "npc", name(d));
-        Result where = standingOnTownLand(p, town);
-        if (where != null) return where;
-        if (!cheat) {
-            Result paid = plugin.townUpgrades().charge(p, town, d.price());
-            if (!paid.success()) return paid;
-        }
-        Location loc = p.getLocation();
-        if (town.upgradeLevel(tierKey(d)) <= 0) town.setUpgradeLevel(tierKey(d), 1);
-        plugin.towns().save(true);
-        plugin.npcs().create(NpcType.TOWN_NPC, loc, name(d), link(town, d));
-        plugin.towns().broadcast(town, "town-npcs.hired-broadcast", "player", p.getName(), "npc", name(d));
-        return Result.ok("town-npcs.hired", "npc", name(d), "price", plugin.economy().format(d.price()));
-    }
-
-    /** Moves a hired NPC to where the manager stands (on the town's land). */
-    public Result move(Player p, Town town, Def d) {
-        if (!town.role(p.getUniqueId()).canManage() && !plugin.cheat(p)) return Result.fail("town-npcs.no-permission");
-        NpcData npc = hired(town, d);
-        if (npc == null) return Result.fail("town-npcs.not-hired", "npc", name(d));
-        Result where = standingOnTownLand(p, town);
-        if (where != null) return where;
-        plugin.npcs().relocate(npc.id(), p.getLocation());
-        return Result.ok("town-npcs.moved", "npc", name(d));
-    }
 
     /** Right-click on a town NPC: its services (GUIs come later). Only residents with land and managers. */
     public void open(Player p, NpcData npc) {

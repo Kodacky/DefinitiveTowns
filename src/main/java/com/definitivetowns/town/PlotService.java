@@ -142,7 +142,7 @@ public final class PlotService {
 
     /** Biggest plot side in chunks: 1, or the "Real Estate" upgrade's max-plot-size. */
     public int maxSize(Town town) {
-        return Math.max(1, (int) plugin.townUpgrades().effect(town, "max-plot-size", 1));
+        return Math.max(1, (int) plugin.tiers().perk(town, "max-plot-size", 1));
     }
 
     // ------------------------------------------------------------------ managers

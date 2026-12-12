@@ -105,7 +105,7 @@ xp:
   min-percent: 10
 
 # Kill rewards: coins per kill, [at level 1, at max-level] rising evenly with the mob's level (whole coins), and a
-# chat line with the mob, XP and coins (messages.yml mobs.kill-reward...). Town Better Bounties adds its bonus.
+# chat line with the mob, XP and coins (messages.yml mobs.kill-reward...). A Town adds its bounty-bonus perk (tiers.yml).
 kill-rewards:
   chat-message: true
   mob-name: "&7Lv.%level% %rank%&f%name%"

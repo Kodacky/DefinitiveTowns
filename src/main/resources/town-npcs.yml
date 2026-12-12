@@ -1,12 +1,12 @@
 # ============================================================================
-#  Town NPCs (piglin head "NPC's" in the Town Management Menu; needs the "Hall of Townsfolk" upgrade).
-#  Each NPC is hired once per town (price paid from the town treasury), appears where the manager stands
-#  (on the town's land) and can be moved from the menu. Names / descriptions: messages.yml town-npcs.<id>.
+#  Town NPCs, bought in the Village NPC menu (piglin head in Village Upgrades).
+#  Each NPC is bought once per settlement and handed over as an egg, placed on the settlement's land (an
+#  ender pearl used on it takes it back). Names / descriptions: messages.yml town-npcs.<id>.
 #  Only residents who own land (and the managers) can use them.
 #
 #  Per NPC:
-#    icon / slot        item and slot in the NPC's menu; status-slot = the red / green pane under it
-#    price              hiring cost (town treasury)
+#    icon               item shown for the NPC (its egg, menus)
+#    price              cost when village-npc-menu (config.yml) sets none
 #    entity             Easy NPC entity: easy_npc:humanoid or easy_npc:humanoid_slim (falls back to a villager
 #                       when Easy NPC is not installed)
 #    variant            Easy NPC built-in look: humanoid STEVE, ALEX, ARI, EFE, KAI, MAKENA, NOOR, SUNNY, ZURI,
@@ -14,7 +14,6 @@
 #                       humanoid_slim also KAWORRU, MAGE_01
 #    skin               optional own skin instead of the variant:
 #                         {type: PLAYER, value: "<Minecraft player name>"}  or  {type: URL, value: "https://...png"}
-#    services           what the NPC will offer (item upgrades, quests, buying items) - reserved, GUIs come later
 #    health             HP per NPC tier (tier 1 first). NPCs start at tier 1; their upgrades raise it (later).
 #                       NPCs can't be hurt yet: the HP is kept for the war system.
 #    max-tier           highest NPC tier per settlement tier, e.g. {1: 5} = a Village's NPC reaches tier 5
@@ -25,19 +24,15 @@
 #                       have completed before each upgrade: tier 2, tier 3, ...
 #    effects            what each tier gives (tier 1 first):
 #                         treasury-limit       town treasury limit (Banker)
-#                         sell-bonus-percent   better price when selling to the NPC (Miner, Lumberjack; trading
-#                                              comes later)
+#                         sell-bonus-percent   better price when selling to the NPC (Miner, Lumberjack)
 #  Villages buy townsfolk in the Village NPC menu (config.yml village-npc-menu: icon, slot and price there).
 # ============================================================================
 npcs:
   banker:
     icon: EMERALD
-    slot: 19
-    status-slot: 28
     price: 50000
     entity: "easy_npc:humanoid"
     variant: PROFESSOR_01
-    services: []
     health: [100000, 125000, 150000, 250000, 500000]
     max-tier: {1: 5}
     upgrade-prices: [10000, 15000, 20000, 30000]
@@ -48,20 +43,14 @@ npcs:
       treasury-limit: [10000, 15000, 20000, 30000, 50000]
   real_estate:
     icon: OAK_FENCE
-    slot: 20
-    status-slot: 29
     price: 50000
     entity: "easy_npc:humanoid"
     variant: STEVE
-    services: []
   miner:
     icon: NETHERITE_PICKAXE
-    slot: 21
-    status-slot: 30
     price: 50000
     entity: "easy_npc:humanoid"
     variant: KAI
-    services: []
     max-tier: {1: 5}
     upgrade-prices: [10000, 15000, 25000, 50000]
     upgrade-quests: [5, 10, 15, 25]
@@ -70,12 +59,9 @@ npcs:
     upgrade-icons: [WOODEN_PICKAXE, STONE_PICKAXE, IRON_PICKAXE, DIAMOND_PICKAXE, NETHERITE_PICKAXE]
   lumberjack:
     icon: NETHERITE_AXE
-    slot: 22
-    status-slot: 31
     price: 50000
     entity: "easy_npc:humanoid"
     variant: FARMER_01
-    services: []
     max-tier: {1: 5}
     upgrade-prices: [10000, 15000, 25000, 50000]
     upgrade-quests: [5, 10, 15, 25]
@@ -84,25 +70,16 @@ npcs:
     upgrade-icons: [WOODEN_AXE, STONE_AXE, IRON_AXE, DIAMOND_AXE, NETHERITE_AXE]
   wizard:
     icon: BREEZE_ROD
-    slot: 23
-    status-slot: 32
     price: 50000
     entity: "easy_npc:humanoid_slim"
     variant: MAGE_01
-    services: []
   general:
     icon: NETHERITE_SWORD
-    slot: 24
-    status-slot: 33
     price: 50000
     entity: "easy_npc:humanoid"
     variant: KNIGHT_01
-    services: []
   armorer:
     icon: NETHERITE_CHESTPLATE
-    slot: 25
-    status-slot: 34
     price: 50000
     entity: "easy_npc:humanoid"
     variant: KNIGHT_02
-    services: []

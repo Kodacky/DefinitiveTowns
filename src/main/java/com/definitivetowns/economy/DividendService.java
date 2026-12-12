@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Daily dividend ("Personal Investment" upgrade, effect {@code savings-dividend-percent}): every real-life day
+ * Daily dividend (tier perk {@code savings-dividend-percent}, tiers.yml): every real-life day
  * each member earns that percent of their own personal account (newly minted). It waits until they click [COLLECT] in chat
  * ({@code /dt bank collect}), which moves it to the wallet once: the pending amount is cleared before
  * paying, so it can't be collected twice. Missed days don't stack beyond config.yml dividend.max-stacked-days.
@@ -57,8 +57,8 @@ public final class DividendService {
             return;
         }
         Town town = plugin.towns().townOf(p.getUniqueId());
-        // "Personal Investment": every member earns a share of their own savings
-        double percent = town == null ? 0 : plugin.townUpgrades().effect(town, "savings-dividend-percent", 0);
+        // every member earns a share of their own savings
+        double percent = town == null ? 0 : plugin.tiers().perk(town, "savings-dividend-percent", 0);
         long now = System.currentTimeMillis();
         boolean added = false;
         if (percent > 0) {

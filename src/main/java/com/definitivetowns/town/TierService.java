@@ -50,22 +50,30 @@ public final class TierService {
                 ConfigurationSection up = s.getConfigurationSection("upgrade");
                 List<MaterialRequirement> mats = up == null ? List.of()
                         : MaterialRequirement.parse(plugin, up.getMapList("materials"), MaterialDelivery.MAX_ROWS, "tiers.yml tier " + key);
+                java.util.Map<String, Double> perks = new java.util.HashMap<>();
+                ConfigurationSection ps = s.getConfigurationSection("perks");
+                if (ps != null) for (String k : ps.getKeys(false)) perks.put(k, ps.getDouble(k));
                 tiers.put(level, new Tier(level, s.getString("name", "Tier " + level),
                         s.getDouble("treasury-limit", 0), s.getDouble("bank-limit", 0),
                         Math.max(0, s.getInt("member-slots", 3)), Math.max(0, s.getInt("claim-radius", 1)),
                         up == null ? 0 : Math.max(0, up.getDouble("money", 0)),
                         up == null ? 0 : Math.max(0, up.getInt("min-members", 0)), mats,
-                        s.getBoolean("available", true)));
+                        s.getBoolean("available", true), java.util.Map.copyOf(perks)));
             }
         }
         if (!tiers.containsKey(1)) {
             plugin.getLogger().warning("tiers.yml has no tier 1; using built-in defaults for it.");
-            tiers.put(1, new Tier(1, "Village", 10000, 50000, 3, 1, 0, 0, List.of(), true));
+            tiers.put(1, new Tier(1, "Village", 10000, 50000, 3, 1, 0, 0, List.of(), true, java.util.Map.of()));
         }
         plugin.getLogger().info("Loaded " + tiers.size() + " town tiers.");
     }
 
     // ------------------------------------------------------------------ lookups
+
+    /** A perk of the town's tier (tiers.yml tiers.<n>.perks), or {@code def} when the tier doesn't have it. */
+    public double perk(Town town, String key, double def) {
+        return of(town).perks().getOrDefault(key, def);
+    }
 
     /** The tier with this level, or the highest one below it. */
     public Tier tier(int level) {
@@ -210,7 +218,6 @@ public final class TierService {
         boolean cheat = plugin.cheat(p); // cheat mode: skip every requirement and pay nothing
         if (!cheat) {
             if (!canUpgrade(p, town)) return Result.fail("tier.no-permission");
-            if (!plugin.townUpgrades().tierComplete(town)) return Result.fail("town-upgrades.founding-locked");
             if (!materialsComplete(town, next)) return Result.fail("tier.materials-missing");
             if (town.members().size() < next.upgradeMinMembers()) {
                 return Result.fail("tier.members-missing", "members", town.members().size(), "required", next.upgradeMinMembers());

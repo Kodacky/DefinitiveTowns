@@ -77,7 +77,7 @@ public final class MobListener implements Listener {
         }
         double money = plugin.mobs().moneyReward(dead, level);
         com.definitivetowns.town.Town town = plugin.towns().townOf(killer.getUniqueId());
-        if (town != null) money *= 1 + plugin.townUpgrades().effect(town, "bounty-bonus", 0) / 100.0; // Better Bounties
+        if (town != null) money *= 1 + plugin.tiers().perk(town, "bounty-bonus", 0) / 100.0;
         if (money <= 0 || !plugin.economy().deposit(killer, money)) money = 0;
         if (!plugin.configs().mobs().getBoolean("kill-rewards.chat-message", true) || (xp <= 0 && money <= 0)) return;
         MobScalingService.Rank rank = plugin.mobs().rank(dead);

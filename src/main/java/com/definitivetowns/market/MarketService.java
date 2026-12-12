@@ -312,7 +312,7 @@ public final class MarketService {
 
     /**
      * Can this viewer see / buy this seller's wares? A resident sees their own settlement's market, plus the
-     * markets of settlements it has a direct truce or trade agreement with (both need the "Politics" upgrade;
+     * markets of settlements it has a direct truce or trade agreement with (both need the politics tier perk;
      * a partner's partners are not included). Players without a settlement only see others without one.
      * market.yml cross-town-requires-politics: false turns this off (everyone sees everything).
      */
@@ -382,7 +382,7 @@ public final class MarketService {
         for (MarketOffer o : offersFor(itemKey)) {
             if (need <= 0) break;
             if (o.seller().equals(buyer.getUniqueId()) && !cfg().getBoolean("allow-self-buy", false)) continue;
-            if (!visible(buyer.getUniqueId(), o.seller())) continue; // other settlements' wares need Politics
+            if (!visible(buyer.getUniqueId(), o.seller())) continue; // other settlements' wares need the politics perk
             refreshSeller(o.seller());
             int q = Math.min(need, stock(o.seller(), itemKey));
             if (q <= 0) continue;

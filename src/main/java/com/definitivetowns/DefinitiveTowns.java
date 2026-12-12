@@ -238,7 +238,6 @@ public final class DefinitiveTowns extends JavaPlugin {
         if (isEnabled(Feature.MAGIC)) staffs.load();
         forge.load();
         tiers.load();
-        townUpgrades.load();
         villageUpgrades.load();
         cropTimer.loadRules();
         townNpcs.load();

@@ -16,13 +16,14 @@ custom gear, distance-scaled mobs, mod auto-detection and a player-run stock mar
 | levels.yml | XP formula, stats, vanilla-XP handling, XP sources |
 | mobs.yml | mob level scaling |
 | items.yml | custom armours / weapons / tools |
-| upgrades.yml | town upgrade tree |
+| tiers.yml | settlement tiers, their limits and perks |
+| village-upgrades.yml | Village Upgrades (Claim Size, Crop Growth) |
 | quests.yml | quests |
 | market.yml | stock market |
 
 ## Commands (`/dt`, `/dtowns`, `/definitivetowns`)
 `menu` · `town <create|invite|join|leave|kick|promote|demote|transfer|deposit|withdraw|info|list|bank|disband>` ·
-`claim [menu|remove|trust|untrust|flag|list]` · `unclaim` · `upgrades` · `stats [add <stat> [n]]` ·
+`claim [menu|remove|trust|untrust|flag|list]` · `unclaim` · `stats [add <stat> [n]]` ·
 `cash <withdraw|deposit|townwithdraw|towndeposit>` · `market [addchest|removechest|price|unprice|offers]` ·
 `quests [group]` · admin: `npc <create|remove|list>`, `item <list|give>`, `admin <setlevel|givexp|addpoints>`, `mods`, `reload`
 
@@ -40,5 +41,5 @@ DefinitiveTownsApi api = DefinitiveTownsApi.get();
 api.townOf(player.getUniqueId()).ifPresent(town -> api.treasuryBalance(town));
 api.consumeMana(player, 20);
 ```
-Events: `TownCreateEvent`, `TownDisbandEvent`, `ClaimCreateEvent`, `UpgradePurchaseEvent`,
+Events: `TownCreateEvent`, `TownDisbandEvent`, `ClaimCreateEvent`,
 `MarketPurchaseEvent` (cancellable where it makes sense), `PlayerLevelUpEvent`, `QuestCompleteEvent`.

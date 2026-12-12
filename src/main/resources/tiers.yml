@@ -8,6 +8,12 @@
 #    bank-limit       most money each member can keep in their personal bank (0 = unlimited)
 #    member-slots     players that can be added besides the leader
 #    claim-radius     town core around the Town Manager, in chunks: 1 = 3x3, 2 = 5x5, 3 = 7x7
+#    perks            what the tier unlocks (missing = not unlocked):
+#                       politics: 1                 agreements with other settlements (/dt town relation)
+#                       buy-chunks: 1               /dt chunkwand: buy single chunks around the town
+#                       max-plot-size: <chunks>     biggest plot side residents can buy
+#                       savings-dividend-percent    daily dividend: percent of each member's personal account
+#                       bounty-bonus: <percent>     more money for killing mobs
 #    upgrade          what it costs to reach this tier from the previous one:
 #      money          paid from the town treasury
 #      min-members    members the town needs (leader included)
@@ -36,6 +42,12 @@ tiers:
     member-slots: 9
     # keeps the 11x11 a Village reaches with all its upgrades
     claim-radius: 5
+    perks:
+      politics: 1
+      buy-chunks: 1
+      max-plot-size: 3
+      savings-dividend-percent: 1
+      bounty-bonus: 25
     upgrade:
       # must be in the TOWN TREASURY; it is paid from there when the Town is founded
       money: 25000
@@ -52,6 +64,12 @@ tiers:
     bank-limit: 1000000
     member-slots: 20
     claim-radius: 3
+    perks:
+      politics: 1
+      buy-chunks: 1
+      max-plot-size: 5
+      savings-dividend-percent: 1
+      bounty-bonus: 25
     upgrade:
       money: 50000
       min-members: 5

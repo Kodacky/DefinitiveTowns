@@ -28,12 +28,7 @@ public final class BankService {
     public double limit(OfflinePlayer player) {
         Town town = plugin.towns().townOf(player.getUniqueId());
         return town == null ? plugin.configs().main().getDouble("bank.limit-without-town", 0)
-                : bankLimit(town);
-    }
-
-    private double bankLimit(Town town) {
-        double tier = plugin.tiers().of(town).bankLimit();
-        return tier <= 0 ? tier : plugin.townUpgrades().effect(town, "bank-limit", tier);
+                : plugin.tiers().of(town).bankLimit();
     }
 
     /** Money that still fits. In a town, a limit of 0 or less means unlimited; without a town it means no deposits. */

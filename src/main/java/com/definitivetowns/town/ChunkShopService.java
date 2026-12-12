@@ -29,7 +29,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Buying single chunks around a town ("Unlimited Chunks" upgrade, effect {@code buy-chunks}).
+ * Buying single chunks around a town (tier perk {@code buy-chunks}, tiers.yml).
  * {@code /dt chunkwand} gives the Surveyor's Rod: clicking the ground adds / removes that chunk from the
  * basket, right-clicking the air shows the total with [BUY] / [CLEAR]. While the rod is held, particle
  * borders show the chunks around the player: selected, available, your town's, other settlements'.
@@ -54,12 +54,12 @@ public final class ChunkShopService {
 
     // ------------------------------------------------------------------ access
 
-    /** A manager of a town that owns the "Unlimited Chunks" upgrade, or a message why not. */
+    /** A manager of a town whose tier has the buy-chunks perk, or a message why not. */
     public Result access(Player p) {
         if (!plugin.isEnabled(Feature.CHUNK_SHOP) || !plugin.isEnabled(Feature.CLAIMS)) return Result.fail("module-disabled");
         Town town = plugin.towns().townOf(p.getUniqueId());
         if (town == null) return Result.fail("town.not-in-town");
-        if (plugin.townUpgrades().effect(town, "buy-chunks", 0) <= 0) return Result.fail("chunk-shop.locked");
+        if (plugin.tiers().perk(town, "buy-chunks", 0) <= 0) return Result.fail("chunk-shop.locked");
         if (!town.role(p.getUniqueId()).canManage()) return Result.fail("chunk-shop.no-permission");
         if (town.centerWorld() == null) return Result.fail("chunk-shop.no-core");
         return null;

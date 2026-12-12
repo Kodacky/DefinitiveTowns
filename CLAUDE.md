@@ -7,6 +7,11 @@ Minecraft 1.21.1 Bukkit plugin (economy / claims / towns / RPG progression). Jav
   balance, small admin / debug tools AND every change or extension of an existing feature (more gems, armour
   support, redesigns, follow-up wishes) - however big. +0.1.0 (bugfix number back to 0) ONLY for a brand-new
   system the user asks for. When in doubt: +0.0.1. Add a CHANGELOG.md entry for every bump.
+- **No dead code**: when something is replaced or removed, delete everything that only served it - Java
+  classes / methods / fields / imports, config.yml sections, messages.yml keys, whole YAML files, API methods,
+  README / docs lines. Never leave a feature "switched off" for later, never keep an unreachable code path,
+  config key or text. If removing one thing strands another (nothing can reach it any more), remove that too or
+  ask the user what it should become.
 - **Everything configurable**: every feature has a `modules.<key>` switch in config.yml and its values in a
   config file. No hard-coded gameplay numbers or player-facing text (text goes in messages.yml).
 - **Bukkit by default, Arclight-compatible**: compile against spigot-api only (no Paper-only API, no NMS).

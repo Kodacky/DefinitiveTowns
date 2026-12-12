@@ -192,84 +192,11 @@ treasury-menu:
   nothing-to-deposit: "%prefix%&cNothing to deposit - your purse is empty or the vault is full."
   nothing-to-withdraw: "%prefix%&cThe vault is empty."
 
-# Settlement upgrades (tier-upgrades.yml): name + description per upgrade id.
+# Paying for settlement upgrades (village upgrades, townsfolk, chunks).
 town-upgrades:
-  hall_of_townsfolk:
-    name: "&d&lHall of Townsfolk"
-    lore:
-      - "&7Raise a guildhall where merchants,"
-      - "&7guards and craftsfolk come to serve."
-      - ""
-      - "&8» &fUnlocks the &dNPC's &fmenu"
-  real_estate:
-    name: "&6&lReal Estate"
-    lore:
-      - "&7Draw up deeds and sell plots of"
-      - "&7town land to newcomers."
-      - ""
-      - "&8» &fSell plots of up to &e3x3 &fchunks"
-  need_more_terrain:
-    name: "&a&lNeed More Terrain"
-    lore:
-      - "&7Your streets are bursting. Push the"
-      - "&7walls outward once more."
-      - ""
-      - "&8» &fYour claim grows to &e15x15 &fchunks"
-  politics:
-    name: "&9&lPolitics"
-    lore:
-      - "&7Send envoys to the other settlements"
-      - "&7of the realm and open your gates to"
-      - "&7their merchants."
-      - ""
-      - "&8» &fOffer other towns &cwar&f, &etruce &for &atrade"
-      - "&8» &fTruce and trade partners see each"
-      - "&8  &fother's market wares"
-  personal_investment:
-    name: "&e&lPersonal Investment"
-    lore:
-      - "&7The town bank pays interest to every"
-      - "&7resident who saves their coin."
-      - ""
-      - "&8» &fDaily dividend of &e1% &fof each"
-      - "&8  &fresident's personal account"
-      - "&8» &7Claimed with &c[COLLECT] &7in chat"
-  better_bounties:
-    name: "&c&lBetter Bounties"
-    lore:
-      - "&7The town pays hunters handsomely for"
-      - "&7every beast that threatens its roads."
-      - ""
-      - "&8» &fResidents earn &e25% &fmore money"
-      - "&8  &ffrom slaying monsters"
-  looks_crowded:
-    name: "&b&lLooks Crowded"
-    lore:
-      - "&7New houses squeeze into every alley."
-      - "&7Room for more townsfolk!"
-      - ""
-      - "&8» &fUp to &e15 &fresidents"
-  unlimited_chunks:
-    name: "&5&lUnlimited Chunks"
-    lore:
-      - "&7Hire surveyors to chart the lands"
-      - "&7beyond your walls, chunk by chunk."
-      - ""
-      - "&8» &fBuy single chunks around the town"
-      - "&8» &7Use &e/dt chunkwand"
-  bought: "%prefix%&aThe deed is done! &e%upgrade% &ais yours for &6%price%&a."
-  bought-broadcast: "%prefix%&e%player% &7has strengthened the village: &e%upgrade%&7!"
-  already-owned: "%prefix%&7Your village already owns &e%upgrade%&7."
   no-permission: "%prefix%&cOnly the leader and assistants may spend the village's coin on upgrades."
-  requires: "%prefix%&cFirst your village must earn &e%upgrade%&c."
-  no-money: "%prefix%&cThe coffers fall short! &e%upgrade% &ccosts &6%price% &7(treasury %treasury% + your wallet %wallet%)."
-  no-money-treasury: "%prefix%&cThe treasury holds too little gold: &6%price% &cneeded, &6%treasury% &cin the vault."
   no-money-stacked: "%prefix%&cYour coffers fall &6%missing% &cshort of &6%price%&c! &7Treasury &6%treasury%&7, your account &6%account%&7, your purse &6%wallet%&7."
-  wrong-tier: "%prefix%&cThat upgrade belongs to another age of your settlement."
-  founding-locked: "%prefix%&cYour settlement must master every upgrade of its age before it can rise further."
-  npcs-locked: "%prefix%&cNo townsfolk answer your call yet. Buy the &dHall of Townsfolk &cupgrade."
 
-# Town NPCs (town-npcs.yml): name, description and the title of their (later) service menu.
 # Village upgrade paths (village-upgrades.yml): Crop Growth and Claim Size.
 village-upgrades:
   village-only: "%prefix%&cCrop Growth was the Village's own blessing - a Town has no use for it."
@@ -394,7 +321,7 @@ town-npcs:
 
 plot:
   no-permission: "%prefix%&cOnly the leader and assistants may sell the settlement's land."
-  size-needs-real-estate: "%prefix%&cWithout the &6Real Estate &cupgrade, plots are a single chunk."
+  size-needs-real-estate: "%prefix%&cOnly a Town can sell plots bigger than a single chunk."
   size-too-big: "%prefix%&cPlots can be at most &e%max%x%max% &cchunks."
   not-town-land: "%prefix%&cChunk &e%x%, %z% &cis not your settlement's land."
   already-owned: "%prefix%&cChunk &e%x%, %z% &calready belongs to a resident."
@@ -421,8 +348,8 @@ diplomacy:
     trade: "&aa trade pact"
     war: "&cwar"
   no-permission: "%prefix%&cOnly the leader and assistants may speak for the settlement."
-  no-politics: "%prefix%&cYour settlement has no envoys yet. Buy the &9Politics &cupgrade."
-  other-no-politics: "%prefix%&e%town% &chas no envoys to receive yours (it lacks the Politics upgrade)."
+  no-politics: "%prefix%&cOnly a Town sends envoys - grow your village into a Town first."
+  other-no-politics: "%prefix%&e%town% &chas no envoys to receive yours - it is not a Town yet."
   self: "%prefix%&cYou can't make an agreement with your own settlement."
   already: "%prefix%&7You already have %relation% &7with &e%town%&7."
   proposed: "%prefix%&7Your envoys ride to &e%town% &7offering %relation%&7."
@@ -453,7 +380,7 @@ chunk-shop:
     - "&a■ &7selected  &e■ &7for sale"
     - "&b■ &7your town  &c■ &7another settlement"
   wand-given: "%prefix%&aThe surveyors hand you their &5Surveyor's Rod&a."
-  locked: "%prefix%&cYour town hasn't hired surveyors yet. Buy the &5Unlimited Chunks &cupgrade."
+  locked: "%prefix%&cOnly a Town hires surveyors to buy single chunks."
   no-permission: "%prefix%&cOnly the leader and assistants may buy land for the town."
   no-core: "%prefix%&cYour settlement has no Town Manager to measure from."
   wrong-world: "%prefix%&cThe surveyors only chart the world your town stands in."
@@ -1346,11 +1273,6 @@ gui:
       - "&7Current rank: %tier%"
       - ""
       - "&eClick to strengthen your village"
-    treasury-name: "&6Town Treasury"
-    treasury-lore:
-      - "&7Stored: &a%balance%&7/&a%treasury_limit%"
-      - ""
-      - "&eClick to visit the treasury"
     anvil-name: "&6Town Founding"
     anvil-lore:
       - "&7Raise your village into a Town."
@@ -1916,12 +1838,6 @@ gui:
       - ""
       - "&eClick to take the banker's egg"
       - "&8Leader and assistants only"
-  upgrades-menu:
-    price: "&7Price: &6%price%"
-    status-owned: "&a✔ Yours"
-    status-buy: "&eClick to commission this upgrade"
-    status-requires: "&cFirst earn: %upgrade%"
-    status-no-permission: "&7Only the leader and assistants may commission upgrades"
   settings-menu:
     title: "&8Laws of %town%"
     sign-name: "&6&lLaws of %town%"
@@ -2032,73 +1948,3 @@ gui:
     nobody: "&7The village stands empty"
     nobody-invite: "&7No homeless travellers are online"
     page: "&7Page %page%/%pages%"
-  town-main-menu:
-    title: "&8%town%"
-    sign-name: "&6&l%town%"
-    sign-lore:
-      - "&7Welcome to the Town Management Menu."
-      - "&7Using the options below, you can oversee"
-      - "&7nearly every aspect of your town, from"
-      - "&7banking and upgrades to its townsfolk."
-    info-name: "&6&l%town%"
-    info-lore:
-      - "&7Name: &f%town%"
-      - "&7Leader: &f%leader%"
-      - "&7Residents: &f%members%/%member_limit%"
-      - "&7Town Treasury: &a%balance%&7/&a%treasury_limit%"
-      - "&7Lands: &f%claims%/%claim_limit% &7chunks"
-      - ""
-      - "&eClick to manage your Town"
-    invite-name: "&aGather Residents"
-    invite-lore:
-      - "&7Residents: &f%members%/%member_limit%"
-      - ""
-      - "&eClick to send invitations"
-    upgrades-name: "&aTown Upgrades"
-    upgrades-lore:
-      - "&7Current rank: %tier%"
-      - "&7Upgrades owned: &f%owned%/%total%"
-      - ""
-      - "&eClick to strengthen your town"
-    treasury-name: "&6Town Treasury"
-    treasury-lore:
-      - "&7Stored: &a%balance%&7/&a%treasury_limit%"
-      - ""
-      - "&eClick to visit the treasury"
-    anvil-name: "&6Kingdom Founding"
-    anvil-lore:
-      - "&7Raise your town into a Kingdom."
-      - ""
-      - "&eClick to begin the Kingdom Founding"
-    npcs-name: "&d&lNPC's"
-    npcs-lore:
-      - "&7The townsfolk who serve your town."
-      - ""
-      - "&eClick to manage your NPC's"
-    npcs-lore-locked:
-      - "&7The townsfolk who serve your town."
-      - ""
-      - "&cLocked: a future upgrade will bring"
-      - "&cthem to your Town."
-  npc-menu:
-    title: "&8NPC's of %town%"
-    sign-name: "&6&lTownsfolk of %town%"
-    sign-lore:
-      - "&7A great town is built by great people."
-      - "&7Hire bankers, craftsfolk and warriors"
-      - "&7to serve your residents. Each one will"
-      - "&7offer their skills, tasks and trade."
-    price: "&7Hire for: &6%price% &8(treasury, then account, then purse)"
-    status-free: "&cNot hired &7(%price%)"
-    status-hired: "&a✔ Serving your town"
-    hint-hire: "&eClick to hire them where you stand"
-    hint-move: "&eClick to move them to where you stand"
-    hint-no-permission: "&7Only the leader and assistants may hire townsfolk"
-  town-upgrades-menu:
-    title: "&8Town Upgrades"
-    sign-name: "&6&lTown Upgrades"
-    sign-lore:
-      - "&7A town is never finished. Invest your"
-      - "&7treasure to draw new townsfolk, chart"
-      - "&7new lands and make your people richer"
-      - "&7than any village could dream of."
