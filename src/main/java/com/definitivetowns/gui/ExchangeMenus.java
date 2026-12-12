@@ -53,6 +53,29 @@ public final class ExchangeMenus {
         return gui;
     }
 
+    /**
+     * The hover lines of an item on the Exchange: asking price (highest buy order), market price (lowest offer),
+     * total stock and the price change over 1H / 1D / 1W / 1M (messages.yml gui.exchange.market-lore).
+     */
+    private static List<String> marketLines(Material m) {
+        var msg = Menus.msg();
+        var ex = ex();
+        double bid = ex.bestBid(m);
+        double price = ex.marketPrice(m);
+        return msg.list(MT + "market-lore", "asking", bid > 0 ? Menus.money(bid) : msg.get(MT + "no-price"),
+                "price", price > 0 ? Menus.money(price) : msg.get(MT + "no-price"), "stock", ex.stock(m),
+                "h", change(m, 3_600_000L), "d", change(m, 86_400_000L), "w", change(m, 7L * 86_400_000L), "m", change(m, 30L * 86_400_000L));
+    }
+
+    private static String change(Material m, long millis) {
+        var msg = Menus.msg();
+        Double c = ex().change(m, millis);
+        if (c == null) return msg.get(MT + "change-none");
+        String v = String.format(java.util.Locale.ROOT, "%.1f", Math.abs(c));
+        if (Math.abs(c) < 0.05) return msg.get(MT + "change-flat");
+        return msg.get(c > 0 ? MT + "change-up" : MT + "change-down", "percent", v);
+    }
+
     private static String name(Material m) {
         return Text.pretty(m.name());
     }
@@ -81,13 +104,8 @@ public final class ExchangeMenus {
             int index = current * per + i;
             if (index >= items.size()) break;
             Material m = items.get(index);
-            double bid = ex().bestBid(m);
-            List<String> lore = new ArrayList<>(ex().stock(m) > 0
-                    ? msg.list(MT + "item-lore", "price", Menus.money(ex().bestPrice(m)),
-                    "at_price", ex().levels(m, 1).isEmpty() ? 0 : ex().levels(m, 1).get(0).amount(),
-                    "stock", ex().stock(m), "sellers", ex().sellers(m),
-                    "bid", bid > 0 ? Menus.money(bid) : msg.get(MT + "no-price"))
-                    : msg.list(MT + "item-lore-wanted", "bid", bid > 0 ? Menus.money(bid) : msg.get(MT + "no-price")));
+            List<String> lore = new ArrayList<>(marketLines(m));
+            lore.addAll(msg.list(MT + "market-lore-click"));
             gui.set(slots.get(i), new ItemBuilder(m).lore(lore).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
                     e -> buy(p, m, current, back));
         }
@@ -171,8 +189,8 @@ public final class ExchangeMenus {
         } else {
             lore.add(msg.get(MT + "book-empty"));
         }
-        double bestBid = ex.bestBid(m);
-        lore.add(msg.get(MT + "book-best-bid", "price", bestBid > 0 ? Menus.money(bestBid) : msg.get(MT + "no-price")));
+        lore.add("");
+        lore.addAll(marketLines(m));
         gui.set(Menus.cfgSlot(base + "item", 4), new ItemBuilder(m).lore(lore).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build());
 
         // instant buying

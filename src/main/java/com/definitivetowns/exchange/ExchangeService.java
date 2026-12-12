@@ -124,6 +124,13 @@ public final class ExchangeService {
     /** sold-out sell orders whose money isn't claimed yet, per seller */
     private final Map<UUID, List<Order>> soldOut = new HashMap<>();
     private final Map<UUID, Stats> stats = new HashMap<>();
+
+    /** A market price at a moment (real time); sim = it came from the test market (never saved). */
+    private record Point(long time, double price, boolean sim) {
+    }
+
+    /** item -> its lowest offer price every time it changed, oldest first (for the 1H / 1D / 1W / 1M change) */
+    private final Map<Material, List<Point>> history = new HashMap<>();
     private YamlFile file;
     private boolean simulation;
 
@@ -142,6 +149,7 @@ public final class ExchangeService {
         bids.clear();
         soldOut.clear();
         stats.clear();
+        history.clear();
         file = plugin.storage().file("exchange-data.yml");
         ConfigurationSection bidSec = file.cfg().getConfigurationSection("bids");
         if (bidSec != null) {
@@ -156,6 +164,23 @@ public final class ExchangeService {
                 } catch (IllegalArgumentException ignored) {
                     // broken buyer id
                 }
+            }
+        }
+        ConfigurationSection hist = file.cfg().getConfigurationSection("history");
+        if (hist != null) {
+            for (String key : hist.getKeys(false)) {
+                Material m = plugin.compat().material(key.replace('|', ':'));
+                if (m == null) continue;
+                List<Point> points = new ArrayList<>();
+                for (String raw : hist.getStringList(key)) {
+                    String[] parts = raw.split("@");
+                    try {
+                        points.add(new Point(Long.parseLong(parts[0]), Double.parseDouble(parts[1]), false));
+                    } catch (RuntimeException ignored) {
+                        // broken entry
+                    }
+                }
+                if (!points.isEmpty()) history.put(m, points);
             }
         }
         ConfigurationSection st = file.cfg().getConfigurationSection("stats");
@@ -193,7 +218,13 @@ public final class ExchangeService {
 
     public void save(boolean async) {
         if (file == null) return;
+        recordPrices();
         YamlConfiguration out = file.clear();
+        for (var e : history.entrySet()) {
+            List<String> raw = new ArrayList<>();
+            for (Point pt : e.getValue()) if (!pt.sim()) raw.add(pt.time() + "@" + pt.price());
+            if (!raw.isEmpty()) out.set("history." + plugin.compat().key(e.getKey()).replace(':', '|'), raw);
+        }
         List<Order> all = new ArrayList<>();
         for (List<Order> list : book.values()) all.addAll(list);
         for (List<Order> list : soldOut.values()) all.addAll(list);
@@ -228,6 +259,45 @@ public final class ExchangeService {
             }
         }
         file.save(async);
+    }
+
+    /** Notes every item whose lowest offer price changed (called on every save, i.e. after every trade). */
+    private void recordPrices() {
+        long now = System.currentTimeMillis();
+        long keep = now - cfg().getLong("price-history-days", 35) * 86_400_000L;
+        for (var e : book.entrySet()) {
+            if (e.getValue().isEmpty()) continue;
+            Order best = e.getValue().get(0);
+            List<Point> points = history.computeIfAbsent(e.getKey(), k -> new ArrayList<>());
+            if (points.isEmpty() || points.get(points.size() - 1).price() != best.price) points.add(new Point(now, best.price, best.simulated));
+        }
+        for (List<Point> points : history.values()) {
+            // older than needed: keep only the last one before the cut (the price back then)
+            while (points.size() > 1 && points.get(1).time() < keep) points.remove(0);
+        }
+    }
+
+    /** Market price now: the lowest offer, or the last known one when nothing is on offer. -1 = never traded. */
+    public double marketPrice(Material m) {
+        double best = bestPrice(m);
+        if (best > 0) return best;
+        List<Point> points = history.get(m);
+        return points == null || points.isEmpty() ? -1 : points.get(points.size() - 1).price();
+    }
+
+    /** Price change in percent against {@code millis} ago, or null when the item has no price that old. */
+    public Double change(Material m, long millis) {
+        List<Point> points = history.get(m);
+        double now = marketPrice(m);
+        if (points == null || points.isEmpty() || now <= 0) return null;
+        long at = System.currentTimeMillis() - millis;
+        Double then = null;
+        for (Point pt : points) {
+            if (pt.time() > at) break;
+            then = pt.price();
+        }
+        if (then == null || then <= 0) return null;
+        return (now - then) / then * 100.0;
     }
 
     private void addBid(Bid b) {
@@ -648,6 +718,7 @@ public final class ExchangeService {
         simulation = !simulation;
         for (List<Order> l : book.values()) l.removeIf(o -> o.simulated);
         book.values().removeIf(List::isEmpty);
+        for (List<Point> l : history.values()) l.removeIf(Point::sim);
         if (simulation) {
             ConfigurationSection items = cfg().getConfigurationSection("test-market.items");
             int levels = Math.max(1, cfg().getInt("test-market.price-levels", 4));
@@ -666,6 +737,20 @@ public final class ExchangeService {
                 }
             }
         }
+        if (simulation) {
+            // a made-up past for the test items, so the 1H / 1D / 1W / 1M change shows something
+            ThreadLocalRandom r = ThreadLocalRandom.current();
+            long now = System.currentTimeMillis();
+            long[] ago = {30L * 86_400_000L, 7L * 86_400_000L, 86_400_000L, 3_600_000L};
+            for (var e : book.entrySet()) {
+                if (e.getValue().isEmpty() || !e.getValue().get(0).simulated) continue;
+                double base = e.getValue().get(0).price;
+                List<Point> points = history.computeIfAbsent(e.getKey(), k -> new ArrayList<>());
+                for (long a : ago) points.add(new Point(now - a - 1000, Math.max(0.01, round(base * r.nextDouble(0.7, 1.3))), true));
+                points.sort(Comparator.comparingLong(Point::time));
+            }
+        }
+        recordPrices();
         return simulation;
     }
 }

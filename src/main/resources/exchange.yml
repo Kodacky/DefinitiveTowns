@@ -13,6 +13,8 @@ tax-percent: 0
 max-orders-per-player: 50
 # false = your own sell orders are skipped when you buy
 allow-self-buy: false
+# days of price history kept for the 1H / 1D / 1W / 1M price change
+price-history-days: 35
 # most items one buy order may ask for (its price x amount goes into escrow from the wallet)
 max-buy-order-amount: 100000
 

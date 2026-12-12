@@ -1596,6 +1596,24 @@ gui:
       - "&7Highest buy order: &6%bid%"
       - ""
       - "&eClick to buy"
+    # hover of an item on the Exchange (and in the purchase menu)
+    market-lore:
+      - "&7Asking price: &6%asking% &8(highest buy order)"
+      - "&7Market price: &6%price% &8(lowest offer)"
+      - "&7In stock: &f%stock%"
+      - ""
+      - "&7Price change:"
+      - "&8» &71H %h%"
+      - "&8» &71D %d%"
+      - "&8» &71W %w%"
+      - "&8» &71M %m%"
+    market-lore-click:
+      - ""
+      - "&eClick to open"
+    change-up: "&a▲ +%percent%%"
+    change-down: "&c▼ -%percent%%"
+    change-flat: "&7= 0%"
+    change-none: "&8—"
     item-lore-wanted:
       - "&7Nobody is selling this right now."
       - "&7Highest buy order: &6%bid%"

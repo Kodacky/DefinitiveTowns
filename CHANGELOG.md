@@ -2,6 +2,12 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.3 — tweak
+- Hovering an item on the Exchange (and the item in the purchase menu) shows the asking price (highest buy order),
+  the market price (lowest offer), the total stock and the price change over 1H / 1D / 1W / 1M real time
+  (green ▲ / red ▼). The lowest offer price is recorded every time it changes (`exchange.yml price-history-days`).
+  `/dt admin markettest` gives its items a made-up past so the changes show right away.
+
 ## 0.28.2 — Exchange: Your Stock and Add Stock menus
 - Your Stock (design 2026-12-12, minecart on the Exchange, `config.yml exchange-stock-gui`): your offers oldest
   first; sold-out offers are enchanted and stay until their money is claimed. Item frame: click an item in your
