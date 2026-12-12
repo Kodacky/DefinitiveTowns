@@ -617,6 +617,21 @@ gems:
 exchange:
   search-prompt: "%prefix%&eType what you are looking for in chat &7(&f%cancel%&7 to stop, %seconds%s)."
   amount-prompt: "%prefix%&eHow many do you want to buy? &7Type a number &8(%max% in stock, &f%cancel%&8 to stop)."
+  bid-price-prompt: "%prefix%&eYour highest price per &f%item%&e? &8(&f%cancel%&8 to stop)"
+  bid-amount-prompt: "%prefix%&eHow many &f%item% &edo you want? &8(&f%cancel%&8 to stop)"
+  listed-sold: "%prefix%&aBuy orders took all &f%amount%x %item% &aat once."
+  sold-to-orders: "%prefix%&aBuy orders bought &f%amount%x %item% &afrom you - &6+%money%&a."
+  bid-exists: "%prefix%&cYou already have a buy order for this item - collect or cancel it first."
+  bad-bid-amount: "%prefix%&cA buy order can ask for 1 to %max% items."
+  not-enough-escrow: "%prefix%&cA buy order holds its money in escrow - you need &6%money% &cin your wallet."
+  bid-placed: "%prefix%&aBuy order placed: &f%amount%x %item% &aat up to &6%price% &7(&6%escrow% &7in escrow, &f%filled% &7filled at once)."
+  bid-filled: "%prefix%&a%seller% filled &f%amount%x %item% &aof your buy order &7(%filled%/%wanted%)."
+  bid-complete: "%prefix%&aYour buy order for &f%amount%x %item% &ais complete - collect it at the Exchange."
+  bid-cancelled: "%prefix%&7Buy order cancelled (&f%filled%/%wanted% &7filled), &6%money% &7refunded."
+  no-bid: "%prefix%&cYou have no active buy order for this."
+  nothing-to-collect: "%prefix%&7Nothing to collect yet."
+  collected: "%prefix%&aCollected &f%amount%x %item%&a. &7Still waiting: %left%"
+  inventory-full: "%prefix%&cYour inventory has no room."
   price-prompt: "%prefix%&eYour price per &f%item%&e? &7Lowest on the market: &6%best% &8(&f%cancel%&8 to stop)"
   sell-amount-prompt: "%prefix%&eHow many &f%item% &eto sell? &7Up to &f%max%&7, or &fall &8(&f%cancel%&8 to stop)"
   not-allowed: "%prefix%&cThe Exchange only trades farmable goods - wood, stone, crops, ores, mob drops... no tools, weapons or armour."
@@ -1576,8 +1591,14 @@ gui:
       - "&7Lowest price: &6%price% &7each"
       - "&7At that price: &f%at_price%"
       - "&7In stock: &f%stock% &8(%sellers% sellers)"
+      - "&7Highest buy order: &6%bid%"
       - ""
       - "&eClick to buy"
+    item-lore-wanted:
+      - "&7Nobody is selling this right now."
+      - "&7Highest buy order: &6%bid%"
+      - ""
+      - "&eClick to open"
     close: "&cClose"
     search-name: "&e&lSearch"
     search-lore:
@@ -1603,17 +1624,81 @@ gui:
     book-foot:
       - ""
       - "&7In stock: &f%stock% &8(%sellers% sellers)"
-    buy-back-name: "&c&lBack to the market"
-    buy-name: "&a&lBuy %item%"
+    book-empty: "&7Nobody is selling this right now."
+    book-best-bid: "&7Highest buy order: &6%price%"
+    buy-one-name: "&a&lBuy 1"
+    buy-stack-name: "&a&lBuy 64"
+    buy-max-name: "&5&lBuy as many as fit"
     buy-lore:
-      - "&7Left click: &f1 &7for &6%cost1%"
-      - "&7Right click: &f%n16% &7for &6%cost16%"
-      - "&7Shift click: &f%n64% &7for &6%cost64%"
+      - "&7Get &f%amount% &7for &6%cost%"
       - ""
-      - "&7Your wallet: &6%wallet%"
+      - "&eClick to buy now"
+    buy-max-lore:
+      - "&7Room in your bags: &f%space%"
+      - "&7Get &f%amount% &7for &6%cost%"
+      - ""
+      - "&eClick to buy now"
     custom-name: "&e&lBuy an amount"
     custom-lore:
-      - "&7Type how many you want in chat."
+      - "&7Write how many you want on a sign."
+      - "&7More than fits? You get what fits."
+      - "&7Room in your bags: &f%space%"
+    sign-amount: ["^^^^^^^^^^^^", "How many?", ""]
+    sign-price: ["^^^^^^^^^^^^", "Price per item", ""]
+    sign-search: ["^^^^^^^^^^^^", "Search item", ""]
+    sign-sell-price: ["^^^^^^^^^^^^", "Your price", "per item"]
+    sign-sell-amount: ["^^^^^^^^^^^^", "How many?", "number or all"]
+    bell-off-name: "&6&lBuy Order"
+    bell-off-lore:
+      - "&7Nothing cheap enough on offer?"
+      - "&7Name your price and wait - your"
+      - "&7order fills when sellers meet it."
+      - ""
+      - "&eClick to set up a buy order"
+    bell-on-name: "&6&lBuy Order &a(setting up)"
+    bell-on-lore:
+      - "&7Set the price with the gold nugget"
+      - "&7and the amount with the hopper,"
+      - "&7then place it with the green block."
+      - ""
+      - "&eClick to stop setting it up"
+    bell-active-name: "&6&lBuy Order &a(active)"
+    bell-active-lore:
+      - "&7Your buy order is waiting for sellers."
+      - ""
+      - "&eClick to cancel it &8(unused money is refunded)"
+    order-price-name: "&e&lPrice per item"
+    order-price-lore:
+      - "&7Your price: &6%price%"
+      - "&7Lowest offer now: &6%best%"
+      - ""
+      - "&eClick to write it on a sign"
+    order-amount-name: "&e&lAmount"
+    order-amount-lore:
+      - "&7You want: &f%amount%"
+      - ""
+      - "&eClick to write it on a sign"
+    not-set: "&cnot set"
+    order-off-name: "&8&lPlace Order"
+    order-off-lore:
+      - "&7Ring the bell to set up a buy order."
+    order-place-name: "&a&lPlace Buy Order"
+    order-place-lore:
+      - "&7Buy &f%amount% &7at up to &6%price% &7each."
+      - "&7Held in escrow: &6%total%"
+      - "&7Your wallet: &6%wallet%"
+      - ""
+      - "&eClick to place the order"
+    order-place-lore-missing:
+      - "&cSet a price and an amount first."
+    order-active-name: "&a&lBuy Order &7(active)"
+    order-done-name: "&a&lBuy Order &7(filled)"
+    order-active-lore:
+      - "&7Filled: &f%filled%&7/&f%wanted% &7at up to &6%price%"
+      - "&7Ready to collect: &f%waiting%"
+      - "&7Left in escrow: &6%escrow%"
+      - ""
+      - "&eClick to collect your items"
     orders-title: "&8Your Offers &7(%page%/%pages%)"
     orders-info-name: "&a&lYour Offers"
     orders-info-lore:

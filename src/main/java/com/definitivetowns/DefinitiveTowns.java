@@ -99,6 +99,7 @@ public final class DefinitiveTowns extends JavaPlugin {
     private BankService bank;
     private AccountActions accounts;
     private ChatPrompts prompts;
+    private com.definitivetowns.gui.SignInput signInput;
     private ClaimManager claims;
     private TreasuryService treasury;
     private CashService cash;
@@ -172,6 +173,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         bank = new BankService(this);
         accounts = new AccountActions(this);
         prompts = new ChatPrompts(this);
+        signInput = new com.definitivetowns.gui.SignInput(this);
         claims = new ClaimManager(this);
         treasury = new TreasuryService(this);
         cash = new CashService(this);
@@ -215,6 +217,7 @@ public final class DefinitiveTowns extends JavaPlugin {
     public void onDisable() {
         stopTasks();
         com.definitivetowns.gui.ForgeMenu.returnAll(); // weapons lying in an open forge go back to their owners
+        if (signInput != null) signInput.clearAll(); // no input sign may stay in the world
         if (nameplates != null) nameplates.stop();
         if (staffs != null) staffs.unload();
         if (journeyMap != null) journeyMap.shutdown();
@@ -271,6 +274,7 @@ public final class DefinitiveTowns extends JavaPlugin {
     private void registerListeners() {
         register(new GuiListener());
         register(prompts);
+        register(signInput);
         register(new MoneyListener(this));
         if (isEnabled(Feature.CHUNK_SHOP)) register(new ChunkWandListener(this));
         register(new ProfileListener(this));
@@ -388,6 +392,7 @@ public final class DefinitiveTowns extends JavaPlugin {
     public BankService bank() { return bank; }
     public AccountActions accounts() { return accounts; }
     public ChatPrompts prompts() { return prompts; }
+    public com.definitivetowns.gui.SignInput signInput() { return signInput; }
     public ClaimManager claims() { return claims; }
     public TreasuryService treasury() { return treasury; }
     public CashService cash() { return cash; }

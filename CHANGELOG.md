@@ -2,6 +2,20 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.1 — Exchange: purchase menu and buy orders
+- New purchase menu (design 2026-12-12, `config.yml exchange-purchase-gui`): the item on top with its offers;
+  chest = buy 1, chest x64 = buy 64, ender chest = as many as fit, sign = type an amount (more than fits gives what
+  fits). Instant buys never give more than fits in the inventory. Barrier = back.
+- Buy orders: bell = set one up (enchanted while on / active), gold nugget = price per item, hopper = amount, green
+  concrete = place it - price x amount goes into escrow from the wallet. It fills from cheaper sell offers right
+  away (paying their price, the difference is refunded) and from new sell offers at or below the price (paying the
+  order's price). While an order exists the green concrete is enchanted, shows filled x/y, what is ready and the
+  escrow left, and gives the bought items (as many as fit). Bell on an active order cancels it and refunds the
+  escrow left; a fully filled order turns the bell back to normal. Buyers and sellers get chat messages.
+- Items with buy orders show on the Exchange even when nobody sells them ("Highest buy order" in the lore).
+- Typed input (search, prices, amounts) uses a sign editor: a sign appears for a moment at your feet and is removed
+  when you press Done (`config.yml sign-input`; falls back to chat without free air).
+
 ## 0.28.0 — the Exchange (stock market)
 - New Banker menu (design 2026-12-12): chest minecart = the Exchange, hopper = Gold Exchange (the banker's gold
   buying). The ender pearl button is gone from the banker's menu (`banker-menu.move-button`); an ender pearl used

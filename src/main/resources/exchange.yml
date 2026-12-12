@@ -13,6 +13,8 @@ tax-percent: 0
 max-orders-per-player: 50
 # false = your own sell orders are skipped when you buy
 allow-self-buy: false
+# most items one buy order may ask for (its price x amount goes into escrow from the wallet)
+max-buy-order-amount: 100000
 
 # What may be sold: plain items only (no names, enchantments, custom items), and only goods that stack to at least
 # min-stack-size (wood, stone, crops, ores, mob drops... - not tools, weapons, armour, potions or other single items).

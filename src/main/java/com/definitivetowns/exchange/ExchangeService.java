@@ -52,6 +52,42 @@ public final class ExchangeService {
         }
     }
 
+    /**
+     * A buy order: the buyer wants {@code wanted} items at up to {@code price} each. The money for all of it waits
+     * in escrow; it is filled from sell orders at or below the price (cheapest first, paying the seller's price) and
+     * by new sell orders at or below it (paying the buy order's price). Bought items wait in the order until the
+     * buyer collects them.
+     */
+    public static final class Bid {
+        public final String id;
+        public final UUID buyer;
+        public final Material item;
+        public final double price;
+        public final int wanted;
+        public int filled;
+        public int waiting;
+        public double escrow;
+        public boolean active;
+        public final long created;
+
+        Bid(String id, UUID buyer, Material item, double price, int wanted, int filled, int waiting, double escrow, boolean active, long created) {
+            this.id = id;
+            this.buyer = buyer;
+            this.item = item;
+            this.price = price;
+            this.wanted = wanted;
+            this.filled = filled;
+            this.waiting = waiting;
+            this.escrow = escrow;
+            this.active = active;
+            this.created = created;
+        }
+
+        public int remaining() {
+            return Math.max(0, wanted - filled);
+        }
+    }
+
     /** Cost of buying up to {@code amount}: how many can be bought and what it costs. */
     public record Quote(int amount, double cost) {
     }
@@ -64,6 +100,8 @@ public final class ExchangeService {
 
     private final DefinitiveTowns plugin;
     private final Map<Material, List<Order>> book = new LinkedHashMap<>();
+    /** buy orders per item, highest price first, older first at the same price */
+    private final Map<Material, List<Bid>> bids = new LinkedHashMap<>();
     private YamlFile file;
     private boolean simulation;
 
@@ -79,7 +117,23 @@ public final class ExchangeService {
 
     public void load() {
         book.clear();
+        bids.clear();
         file = plugin.storage().file("exchange-data.yml");
+        ConfigurationSection bidSec = file.cfg().getConfigurationSection("bids");
+        if (bidSec != null) {
+            for (String id : bidSec.getKeys(false)) {
+                ConfigurationSection b = bidSec.getConfigurationSection(id);
+                if (b == null) continue;
+                Material m = plugin.compat().material(b.getString("item"));
+                if (m == null) continue;
+                try {
+                    addBid(new Bid(id, UUID.fromString(b.getString("buyer", "")), m, b.getDouble("price"), b.getInt("wanted"),
+                            b.getInt("filled"), b.getInt("waiting"), b.getDouble("escrow"), b.getBoolean("active"), b.getLong("created")));
+                } catch (IllegalArgumentException ignored) {
+                    // broken buyer id
+                }
+            }
+        }
         ConfigurationSection orders = file.cfg().getConfigurationSection("orders");
         if (orders == null) return;
         for (String id : orders.getKeys(false)) {
@@ -110,7 +164,27 @@ public final class ExchangeService {
                 out.set(p + "created", o.created);
             }
         }
+        for (List<Bid> list : bids.values()) {
+            for (Bid b : list) {
+                String p = "bids." + b.id + ".";
+                out.set(p + "buyer", b.buyer.toString());
+                out.set(p + "item", plugin.compat().key(b.item));
+                out.set(p + "price", b.price);
+                out.set(p + "wanted", b.wanted);
+                out.set(p + "filled", b.filled);
+                out.set(p + "waiting", b.waiting);
+                out.set(p + "escrow", b.escrow);
+                out.set(p + "active", b.active);
+                out.set(p + "created", b.created);
+            }
+        }
         file.save(async);
+    }
+
+    private void addBid(Bid b) {
+        List<Bid> list = bids.computeIfAbsent(b.item, k -> new ArrayList<>());
+        list.add(b);
+        list.sort(Comparator.comparingDouble((Bid x) -> -x.price).thenComparingLong(x -> x.created));
     }
 
     private void add(Order o) {
@@ -146,15 +220,18 @@ public final class ExchangeService {
      * {@code filter} (may be null) keeps items whose name or id contains it.
      */
     public List<Material> listed(String filter) {
+        // items with sell offers, and items with buy orders (so buyers can always reach theirs)
+        java.util.Set<Material> all = new java.util.LinkedHashSet<>();
+        for (var e : book.entrySet()) if (!e.getValue().isEmpty()) all.add(e.getKey());
+        for (var e : bids.entrySet()) if (!e.getValue().isEmpty()) all.add(e.getKey());
         List<Material> out = new ArrayList<>();
-        for (var e : book.entrySet()) {
-            if (e.getValue().isEmpty()) continue;
+        for (Material m : all) {
             if (filter != null && !filter.isBlank()) {
                 String f = filter.toLowerCase(Locale.ROOT).replace(' ', '_');
-                String name = Text.pretty(e.getKey().name()).toLowerCase(Locale.ROOT).replace(' ', '_');
-                if (!name.contains(f) && !plugin.compat().key(e.getKey()).contains(f)) continue;
+                String name = Text.pretty(m.name()).toLowerCase(Locale.ROOT).replace(' ', '_');
+                if (!name.contains(f) && !plugin.compat().key(m).contains(f)) continue;
             }
-            out.add(e.getKey());
+            out.add(m);
         }
         out.sort(Comparator.comparing((Material m) -> !plugin.compat().key(m).startsWith("minecraft:"))
                 .thenComparing(m -> plugin.compat().key(m).split(":")[0])
@@ -225,6 +302,8 @@ public final class ExchangeService {
         if (amount <= 0) return Result.fail("invalid-amount");
         var eco = plugin.economy();
         if (!eco.available()) return Result.fail("economy-unavailable");
+        amount = Math.min(amount, space(p, m)); // never more than fits in the inventory
+        if (amount <= 0) return Result.fail("exchange.inventory-full");
         Quote q = quote(p, m, amount);
         if (q.amount() <= 0) return Result.fail("exchange.sold-out", "item", Text.pretty(m.name()));
         if (!eco.has(p, q.cost())) return Result.fail("exchange.not-enough-money", "money", eco.format(q.cost()), "amount", q.amount(),
@@ -248,13 +327,7 @@ public final class ExchangeService {
             }
             if (o.amount <= 0) it.remove();
         }
-        for (var e : paid.entrySet()) {
-            OfflinePlayer seller = Bukkit.getOfflinePlayer(e.getKey());
-            eco.deposit(seller, e.getValue()[1]);
-            Player online = seller.getPlayer();
-            if (online != null) plugin.messages().send(online, "exchange.sold", "amount", (int) e.getValue()[0],
-                    "item", Text.pretty(m.name()), "money", eco.format(e.getValue()[1]), "buyer", p.getName());
-        }
+        payout(paid, m, p.getName());
         give(p, m, q.amount());
         save(true);
         return Result.ok("exchange.bought", "amount", q.amount(), "item", Text.pretty(m.name()), "money", eco.format(q.cost()));
@@ -271,9 +344,12 @@ public final class ExchangeService {
         int have = count(p, m);
         if (amount <= 0 || amount > have) return Result.fail("exchange.bad-amount", "max", have);
         take(p, m, amount);
-        String id = Long.toString(System.currentTimeMillis(), 36) + Integer.toString(ThreadLocalRandom.current().nextInt(1296), 36);
-        add(new Order(id, p.getUniqueId(), m, round(price), amount, System.currentTimeMillis(), false));
+        Order order = new Order(newId(), p.getUniqueId(), m, round(price), amount, System.currentTimeMillis(), false);
+        // buy orders at or above the price are filled first, at their price
+        int sold = matchAsk(order, p.getName());
+        if (order.amount > 0) add(order);
         save(true);
+        if (sold > 0 && order.amount <= 0) return Result.ok("exchange.listed-sold", "amount", sold, "item", Text.pretty(m.name()));
         return Result.ok("exchange.listed", "amount", amount, "item", Text.pretty(m.name()), "price", plugin.economy().format(round(price)));
     }
 
@@ -290,6 +366,163 @@ public final class ExchangeService {
             }
         }
         return Result.fail("exchange.no-order");
+    }
+
+    private static String newId() {
+        return Long.toString(System.currentTimeMillis(), 36) + Integer.toString(ThreadLocalRandom.current().nextInt(1296), 36);
+    }
+
+    // ------------------------------------------------------------------ buy orders
+
+    /** The player's buy order for an item (active, or filled with items still to collect), or null. */
+    public Bid bid(UUID buyer, Material m) {
+        for (Bid b : bids.getOrDefault(m, List.of())) if (b.buyer.equals(buyer)) return b;
+        return null;
+    }
+
+    /** Highest active buy order price for an item, -1 when none. */
+    public double bestBid(Material m) {
+        for (Bid b : bids.getOrDefault(m, List.of())) if (b.active && b.remaining() > 0) return b.price;
+        return -1;
+    }
+
+    /** Opens a buy order: price x amount goes into escrow from the wallet, then it fills from cheaper sell orders. */
+    public Result placeBid(Player p, Material m, double price, int amount) {
+        var c = cfg();
+        var eco = plugin.economy();
+        if (!eco.available()) return Result.fail("economy-unavailable");
+        if (bid(p.getUniqueId(), m) != null) return Result.fail("exchange.bid-exists");
+        double min = c.getDouble("min-price", 0.01), max = c.getDouble("max-price", 1_000_000);
+        if (price < min || price > max) return Result.fail("exchange.bad-price", "min", eco.format(min), "max", eco.format(max));
+        int maxAmount = c.getInt("max-buy-order-amount", 100000);
+        if (amount <= 0 || amount > maxAmount) return Result.fail("exchange.bad-bid-amount", "max", maxAmount);
+        double escrow = round(price * amount);
+        if (!eco.has(p, escrow)) return Result.fail("exchange.not-enough-escrow", "money", eco.format(escrow));
+        if (!eco.withdraw(p, escrow)) return Result.fail("economy-error");
+        Bid b = new Bid(newId(), p.getUniqueId(), m, round(price), amount, 0, 0, escrow, true, System.currentTimeMillis());
+        addBid(b);
+        matchBid(b, p);
+        save(true);
+        return Result.ok("exchange.bid-placed", "amount", amount, "item", Text.pretty(m.name()), "price", eco.format(b.price),
+                "escrow", eco.format(escrow), "filled", b.filled);
+    }
+
+    /** A new buy order takes cheaper sell orders right away, paying the sellers' prices. */
+    private void matchBid(Bid b, Player buyer) {
+        List<Order> asks = book.get(b.item);
+        if (asks == null) return;
+        double tax = cfg().getDouble("tax-percent", 0) / 100.0;
+        Map<UUID, double[]> paid = new HashMap<>();
+        for (var it = asks.iterator(); it.hasNext() && b.remaining() > 0; ) {
+            Order o = it.next();
+            if (o.price > b.price) break;
+            if (!selfBuy() && o.seller.equals(b.buyer)) continue;
+            int take = Math.min(b.remaining(), o.amount);
+            double cost = take * o.price;
+            o.amount -= take;
+            b.filled += take;
+            b.waiting += take;
+            b.escrow = Math.max(0, round(b.escrow - cost));
+            if (!o.simulated) {
+                double[] sum = paid.computeIfAbsent(o.seller, k -> new double[2]);
+                sum[0] += take;
+                sum[1] += round(cost * (1 - tax));
+            }
+            if (o.amount <= 0) it.remove();
+        }
+        payout(paid, b.item, buyer == null ? "?" : buyer.getName());
+        if (b.remaining() <= 0) finish(b);
+    }
+
+    /** A new sell order first fills buy orders at or above its price (highest first), at their prices. */
+    private int matchAsk(Order o, String sellerName) {
+        List<Bid> list = bids.get(o.item);
+        if (list == null) return 0;
+        double tax = cfg().getDouble("tax-percent", 0) / 100.0;
+        int sold = 0;
+        double earned = 0;
+        for (Bid b : list) {
+            if (o.amount <= 0) break;
+            if (!b.active || b.remaining() <= 0) continue;
+            if (b.price < o.price) break;
+            if (!selfBuy() && b.buyer.equals(o.seller)) continue;
+            int take = Math.min(o.amount, b.remaining());
+            double money = take * b.price;
+            o.amount -= take;
+            b.filled += take;
+            b.waiting += take;
+            b.escrow = Math.max(0, round(b.escrow - money));
+            sold += take;
+            earned += money * (1 - tax);
+            Player buyer = Bukkit.getPlayer(b.buyer);
+            if (buyer != null) plugin.messages().send(buyer, "exchange.bid-filled", "amount", take, "item", Text.pretty(o.item.name()),
+                    "seller", sellerName, "filled", b.filled, "wanted", b.wanted);
+            if (b.remaining() <= 0) finish(b);
+        }
+        if (sold > 0) {
+            plugin.economy().deposit(Bukkit.getOfflinePlayer(o.seller), round(earned));
+            Player seller = Bukkit.getPlayer(o.seller);
+            if (seller != null) plugin.messages().send(seller, "exchange.sold-to-orders", "amount", sold, "item", Text.pretty(o.item.name()),
+                    "money", plugin.economy().format(round(earned)));
+        }
+        return sold;
+    }
+
+    /** Completely filled: what is left in escrow (bought cheaper than the limit) goes back to the buyer. */
+    private void finish(Bid b) {
+        b.active = false;
+        if (b.escrow > 0) plugin.economy().deposit(Bukkit.getOfflinePlayer(b.buyer), round(b.escrow));
+        b.escrow = 0;
+        Player buyer = Bukkit.getPlayer(b.buyer);
+        if (buyer != null) plugin.messages().send(buyer, "exchange.bid-complete", "amount", b.wanted, "item", Text.pretty(b.item.name()));
+    }
+
+    /** Stops a buy order: the money still in escrow goes back; bought items stay to be collected. */
+    public Result cancelBid(Player p, Material m) {
+        Bid b = bid(p.getUniqueId(), m);
+        if (b == null || !b.active) return Result.fail("exchange.no-bid");
+        b.active = false;
+        double refund = round(b.escrow);
+        if (refund > 0) plugin.economy().deposit(p, refund);
+        b.escrow = 0;
+        if (b.waiting <= 0) bids.get(m).remove(b);
+        save(true);
+        return Result.ok("exchange.bid-cancelled", "money", plugin.economy().format(refund), "filled", b.filled, "wanted", b.wanted);
+    }
+
+    /** Gives the bought items of a buy order (as many as fit in the inventory). */
+    public Result collect(Player p, Material m) {
+        Bid b = bid(p.getUniqueId(), m);
+        if (b == null || b.waiting <= 0) return Result.fail("exchange.nothing-to-collect");
+        int give = Math.min(b.waiting, space(p, m));
+        if (give <= 0) return Result.fail("exchange.inventory-full");
+        give(p, m, give);
+        b.waiting -= give;
+        if (!b.active && b.waiting <= 0) bids.get(m).remove(b);
+        save(true);
+        return Result.ok("exchange.collected", "amount", give, "item", Text.pretty(m.name()), "left", b.waiting);
+    }
+
+    /** How many of an item still fit into the player's inventory. */
+    public int space(Player p, Material m) {
+        int free = 0;
+        ItemStack plain = new ItemStack(m);
+        for (ItemStack it : p.getInventory().getStorageContents()) {
+            if (it == null || it.getType().isAir()) free += m.getMaxStackSize();
+            else if (it.isSimilar(plain)) free += Math.max(0, m.getMaxStackSize() - it.getAmount());
+        }
+        return free;
+    }
+
+    private void payout(Map<UUID, double[]> paid, Material m, String buyerName) {
+        var eco = plugin.economy();
+        for (var e : paid.entrySet()) {
+            OfflinePlayer seller = Bukkit.getOfflinePlayer(e.getKey());
+            eco.deposit(seller, e.getValue()[1]);
+            Player online = seller.getPlayer();
+            if (online != null) plugin.messages().send(online, "exchange.sold", "amount", (int) e.getValue()[0],
+                    "item", Text.pretty(m.name()), "money", eco.format(e.getValue()[1]), "buyer", buyerName);
+        }
     }
 
     public int count(Player p, Material m) {

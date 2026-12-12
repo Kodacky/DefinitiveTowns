@@ -24,7 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>{@link #orders} - your sell orders (click to take one off the market); click an item in your inventory to
  *   sell it: price and amount are typed in chat, then {@link #confirm}.</li>
  * </ul>
- * Layouts: config.yml exchange-gui, exchange-buy-gui, exchange-confirm-gui; texts: messages.yml gui.exchange.
+ * Layouts: config.yml exchange-gui, exchange-purchase-gui, exchange-confirm-gui; texts: messages.yml gui.exchange.
  */
 public final class ExchangeMenus {
     private static final String MT = "gui.exchange.";
@@ -82,9 +82,13 @@ public final class ExchangeMenus {
             int index = current * per + i;
             if (index >= items.size()) break;
             Material m = items.get(index);
-            List<String> lore = new ArrayList<>(msg.list(MT + "item-lore", "price", Menus.money(ex().bestPrice(m)),
+            double bid = ex().bestBid(m);
+            List<String> lore = new ArrayList<>(ex().stock(m) > 0
+                    ? msg.list(MT + "item-lore", "price", Menus.money(ex().bestPrice(m)),
                     "at_price", ex().levels(m, 1).isEmpty() ? 0 : ex().levels(m, 1).get(0).amount(),
-                    "stock", ex().stock(m), "sellers", ex().sellers(m)));
+                    "stock", ex().stock(m), "sellers", ex().sellers(m),
+                    "bid", bid > 0 ? Menus.money(bid) : msg.get(MT + "no-price"))
+                    : msg.list(MT + "item-lore-wanted", "bid", bid > 0 ? Menus.money(bid) : msg.get(MT + "no-price")));
             gui.set(slots.get(i), new ItemBuilder(m).lore(lore).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
                     e -> buy(p, m, current, back));
         }
@@ -112,7 +116,7 @@ public final class ExchangeMenus {
                 market(p, 0, back);
                 return;
             }
-            Menus.plugin().prompts().ask(p, "exchange.search-prompt", text -> {
+            Menus.plugin().signInput().ask(p, MT + "sign-search", "exchange.search-prompt", text -> {
                 SEARCH.put(p.getUniqueId(), text);
                 market(p, 0, back);
             });
@@ -125,47 +129,145 @@ public final class ExchangeMenus {
 
     // ------------------------------------------------------------------ buying
 
+    /** A buy order being set up in the purchase menu (bell on, price and amount typed) */
+    private static final class Draft {
+        boolean on;
+        double price = -1;
+        int amount = -1;
+    }
+
+    private static final Map<String, Draft> DRAFTS = new ConcurrentHashMap<>();
+
+    private static Draft draft(Player p, Material m) {
+        return DRAFTS.computeIfAbsent(p.getUniqueId() + ":" + m.name(), k -> new Draft());
+    }
+
+    /**
+     * Purchase menu (design 2026-12-12), layout in config.yml {@code exchange-purchase-gui}: the item on top; chest
+     * = buy 1, chest x64 = buy 64, ender chest = as many as fit, sign = type an amount (more than fits gives what
+     * fits) - all instantly, cheapest offers first. Bell = buy order on / off (enchanted when on or active); gold
+     * nugget = price per item; hopper = amount; green concrete = place the order (the money goes into escrow), when
+     * an order exists it is enchanted, shows how much is filled and gives the bought items. Barrier = back.
+     */
     public static void buy(Player p, Material m, int marketPage, Runnable back) {
-        String base = "exchange-buy-gui.";
+        String base = "exchange-purchase-gui.";
         var msg = Menus.msg();
-        if (ex().stock(m) <= 0) {
-            market(p, marketPage, back);
-            return;
-        }
-        Gui gui = new Gui(Math.max(1, cfg().getInt(base + "rows", 3)), msg.get(MT + "buy-title", "item", name(m)));
+        var ex = ex();
+        var eco = Menus.plugin().economy();
+        Gui gui = new Gui(msg.get(MT + "buy-title", "item", name(m)));
         ItemStack corner = Menus.cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
         for (int s : cfg().getIntegerList(base + "corner.slots")) gui.set(s, corner);
         ItemStack accent = Menus.cfgIcon(base + "accent", Material.BLUE_STAINED_GLASS_PANE).name(" ").build();
         for (int s : cfg().getIntegerList(base + "accent.slots")) gui.set(s, accent);
+        Runnable reopen = () -> buy(p, m, marketPage, back);
 
-        List<String> lore = new ArrayList<>(msg.list(MT + "book-head"));
-        for (var level : ex().levels(m, Math.max(1, cfg().getInt(base + "price-levels-shown", 5)))) {
-            lore.add(msg.get(MT + "book-level", "price", Menus.money(level.price()), "amount", level.amount()));
+        // the item: its order book
+        List<String> lore = new ArrayList<>();
+        if (ex.stock(m) > 0) {
+            lore.addAll(msg.list(MT + "book-head"));
+            for (var level : ex.levels(m, Math.max(1, cfg().getInt(base + "price-levels-shown", 5)))) {
+                lore.add(msg.get(MT + "book-level", "price", Menus.money(level.price()), "amount", level.amount()));
+            }
+            lore.addAll(msg.list(MT + "book-foot", "stock", ex.stock(m), "sellers", ex.sellers(m)));
+        } else {
+            lore.add(msg.get(MT + "book-empty"));
         }
-        lore.addAll(msg.list(MT + "book-foot", "stock", ex().stock(m), "sellers", ex().sellers(m)));
-        gui.set(Menus.cfgSlot(base + "item", 13), new ItemBuilder(m).lore(lore).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build());
+        double bestBid = ex.bestBid(m);
+        lore.add(msg.get(MT + "book-best-bid", "price", bestBid > 0 ? Menus.money(bestBid) : msg.get(MT + "no-price")));
+        gui.set(Menus.cfgSlot(base + "item", 4), new ItemBuilder(m).lore(lore).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build());
 
-        gui.set(Menus.cfgSlot(base + "back", 11), Menus.cfgIcon(base + "back", Material.RED_CONCRETE)
-                .name(msg.get(MT + "buy-back-name")).build(), e -> market(p, marketPage, back));
-        var q1 = ex().quote(p, m, 1);
-        var q16 = ex().quote(p, m, 16);
-        var q64 = ex().quote(p, m, 64);
-        gui.set(Menus.cfgSlot(base + "buy", 15), Menus.cfgIcon(base + "buy", Material.GREEN_CONCRETE)
-                .name(msg.get(MT + "buy-name", "item", name(m)))
-                .lore(msg.list(MT + "buy-lore", "cost1", Menus.money(q1.cost()), "n16", q16.amount(), "cost16", Menus.money(q16.cost()),
-                        "n64", q64.amount(), "cost64", Menus.money(q64.cost()), "wallet", Menus.money(Menus.plugin().economy().balance(p)))).build(), e -> {
-            int amount = e.isShiftClick() ? 64 : e.isRightClick() ? 16 : 1;
-            Menus.plugin().exchange().buy(p, m, amount).send(p);
-            buy(p, m, marketPage, back);
-        });
-        gui.set(Menus.cfgSlot(base + "custom", 22), Menus.cfgIcon(base + "custom", Material.OAK_SIGN)
-                .name(msg.get(MT + "custom-name")).lore(msg.list(MT + "custom-lore")).build(), e ->
-                Menus.plugin().prompts().ask(p, "exchange.amount-prompt", text -> {
+        // instant buying
+        int fits = ex.space(p, m);
+        var q1 = ex.quote(p, m, Math.min(1, fits));
+        var q64 = ex.quote(p, m, Math.min(64, fits));
+        var qMax = ex.quote(p, m, fits);
+        gui.set(Menus.cfgSlot(base + "buy-one", 11), Menus.cfgIcon(base + "buy-one", Material.CHEST)
+                .name(msg.get(MT + "buy-one-name")).lore(msg.list(MT + "buy-lore", "amount", q1.amount(), "cost", Menus.money(q1.cost()))).build(),
+                e -> { ex().buy(p, m, 1).send(p); reopen.run(); });
+        gui.set(Menus.cfgSlot(base + "buy-stack", 13), Menus.cfgIcon(base + "buy-stack", Material.CHEST).amount(64)
+                .name(msg.get(MT + "buy-stack-name")).lore(msg.list(MT + "buy-lore", "amount", q64.amount(), "cost", Menus.money(q64.cost()))).build(),
+                e -> { ex().buy(p, m, 64).send(p); reopen.run(); });
+        gui.set(Menus.cfgSlot(base + "buy-max", 15), Menus.cfgIcon(base + "buy-max", Material.ENDER_CHEST)
+                .name(msg.get(MT + "buy-max-name")).lore(msg.list(MT + "buy-max-lore", "amount", qMax.amount(), "cost", Menus.money(qMax.cost()),
+                        "space", fits)).build(),
+                e -> { ex().buy(p, m, ex().space(p, m)).send(p); reopen.run(); });
+        gui.set(Menus.cfgSlot(base + "buy-custom", 22), Menus.cfgIcon(base + "buy-custom", Material.OAK_SIGN)
+                .name(msg.get(MT + "custom-name")).lore(msg.list(MT + "custom-lore", "space", fits)).build(),
+                e -> Menus.plugin().signInput().ask(p, MT + "sign-amount", "exchange.amount-prompt", text -> {
                     int amount = parseAmount(text, Integer.MAX_VALUE);
                     if (amount <= 0) Menus.msg().send(p, "invalid-amount");
-                    else Menus.plugin().exchange().buy(p, m, amount).send(p);
-                    buy(p, m, marketPage, back);
+                    else ex().buy(p, m, amount).send(p); // more than fits gives what fits
+                    reopen.run();
                 }, "max", ex().stock(m)));
+
+        // buy order
+        var bid = ex.bid(p.getUniqueId(), m);
+        boolean active = bid != null && bid.active;
+        Draft d = draft(p, m);
+        boolean on = active || d.on;
+        gui.set(Menus.cfgSlot(base + "order-toggle", 29), Menus.cfgIcon(base + "order-toggle", Material.BELL).glow(on)
+                .name(msg.get(active ? MT + "bell-active-name" : on ? MT + "bell-on-name" : MT + "bell-off-name"))
+                .lore(msg.list(active ? MT + "bell-active-lore" : on ? MT + "bell-on-lore" : MT + "bell-off-lore")).build(), e -> {
+            if (active) ex().cancelBid(p, m).send(p);
+            else d.on = !d.on;
+            reopen.run();
+        });
+        double shownPrice = active ? bid.price : d.price;
+        int shownAmount = active ? bid.wanted : d.amount;
+        gui.set(Menus.cfgSlot(base + "order-price", 33), Menus.cfgIcon(base + "order-price", Material.GOLD_NUGGET)
+                .name(msg.get(MT + "order-price-name"))
+                .lore(msg.list(MT + "order-price-lore", "price", shownPrice > 0 ? Menus.money(shownPrice) : msg.get(MT + "not-set"),
+                        "best", ex.bestPrice(m) > 0 ? Menus.money(ex.bestPrice(m)) : msg.get(MT + "no-price"))).build(), e -> {
+            if (active || !d.on) return;
+            Menus.plugin().signInput().ask(p, MT + "sign-price", "exchange.bid-price-prompt", text -> {
+                double price = ChatPrompts.parseMoney(text);
+                if (price <= 0) Menus.msg().send(p, "invalid-amount");
+                else d.price = price;
+                reopen.run();
+            }, "item", name(m));
+        });
+        gui.set(Menus.cfgSlot(base + "order-amount", 40), Menus.cfgIcon(base + "order-amount", Material.HOPPER)
+                .name(msg.get(MT + "order-amount-name"))
+                .lore(msg.list(MT + "order-amount-lore", "amount", shownAmount > 0 ? String.valueOf(shownAmount) : msg.get(MT + "not-set"))).build(), e -> {
+            if (active || !d.on) return;
+            Menus.plugin().signInput().ask(p, MT + "sign-amount", "exchange.bid-amount-prompt", text -> {
+                int amount = parseAmount(text, -1);
+                if (amount <= 0) Menus.msg().send(p, "invalid-amount");
+                else d.amount = amount;
+                reopen.run();
+            }, "item", name(m), "max", "?");
+        });
+
+        // green concrete: place the order / the order's progress and the bought items
+        int accept = Menus.cfgSlot(base + "order-accept", 51);
+        if (bid != null) {
+            gui.set(accept, Menus.cfgIcon(base + "order-accept", Material.GREEN_CONCRETE).glow(true)
+                    .name(msg.get(active ? MT + "order-active-name" : MT + "order-done-name"))
+                    .lore(msg.list(MT + "order-active-lore", "filled", bid.filled, "wanted", bid.wanted, "price", Menus.money(bid.price),
+                            "waiting", bid.waiting, "escrow", Menus.money(bid.escrow))).build(), e -> {
+                ex().collect(p, m).send(p);
+                reopen.run();
+            });
+        } else if (d.on) {
+            boolean ready = d.price > 0 && d.amount > 0;
+            double total = ready ? Math.round(d.price * d.amount * 100) / 100.0 : 0;
+            gui.set(accept, Menus.cfgIcon(base + "order-accept", Material.GREEN_CONCRETE)
+                    .name(msg.get(MT + "order-place-name"))
+                    .lore(msg.list(ready ? MT + "order-place-lore" : MT + "order-place-lore-missing", "price", Menus.money(d.price),
+                            "amount", d.amount, "total", Menus.money(total), "wallet", Menus.money(eco.balance(p)))).build(), e -> {
+                if (!ready) return;
+                var r = ex().placeBid(p, m, d.price, d.amount);
+                r.send(p);
+                if (r.success()) DRAFTS.remove(p.getUniqueId() + ":" + m.name());
+                reopen.run();
+            });
+        } else {
+            gui.set(accept, Menus.cfgIcon(base + "order-accept", Material.GREEN_CONCRETE)
+                    .name(msg.get(MT + "order-off-name")).lore(msg.list(MT + "order-off-lore")).build());
+        }
+
+        gui.set(Menus.cfgSlot(base + "back", 47), Menus.cfgIcon(base + "back", Material.BARRIER).name(msg.get("gui.back")).build(),
+                e -> market(p, marketPage, back));
         gui.fill(Menus.cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }
 
@@ -235,7 +337,7 @@ public final class ExchangeMenus {
     /** Price, then amount, both typed in chat, then the confirmation. */
     private static void startListing(Player p, Material m, Runnable back) {
         double best = ex().bestPrice(m);
-        Menus.plugin().prompts().ask(p, "exchange.price-prompt", priceText -> {
+        Menus.plugin().signInput().ask(p, MT + "sign-sell-price", "exchange.price-prompt", priceText -> {
             double price = ChatPrompts.parseMoney(priceText);
             if (price <= 0) {
                 Menus.msg().send(p, "invalid-amount");
@@ -243,7 +345,7 @@ public final class ExchangeMenus {
                 return;
             }
             int have = ex().count(p, m);
-            Menus.plugin().prompts().ask(p, "exchange.sell-amount-prompt", amountText -> {
+            Menus.plugin().signInput().ask(p, MT + "sign-sell-amount", "exchange.sell-amount-prompt", amountText -> {
                 int amount = parseAmount(amountText, ex().count(p, m));
                 if (amount <= 0 || amount > ex().count(p, m)) {
                     Menus.msg().send(p, "exchange.bad-amount", "max", ex().count(p, m));
