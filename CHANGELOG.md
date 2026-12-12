@@ -2,6 +2,19 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.9 — the Flea Market
+- The Exchange is now the **Flea Market**, so it no longer sounds like the Banker's Gold Exchange: menus, texts,
+  `flea-market.yml` (was exchange.yml), `modules.flea-market`, config.yml `flea-market-gui` / `-purchase-gui` /
+  `-stock-gui` / `-add-gui`, messages `flea-market.*` / `gui.flea-market.*`, code package `market/`.
+  Old market data (`data/exchange-data.yml`) is renamed to `data/flea-market-data.yml` automatically.
+- Buy orders for goods nobody sells: the Add Stock menu has two modes - **right-click anywhere** switches between
+  Sell Offer (the default) and Buy Order (price per item, any amount up to max-buy-order-amount, money into escrow).
+- Your Stock: the empty item frame can be clicked to write an item's name (for goods you don't carry);
+  right-click the chosen item to pick another one. Your buy orders are listed with your offers (click = collect,
+  shift-click = cancel and refund the escrow; filled orders glow).
+- Removed leftovers: the unused exchange-confirm-gui, a duplicate sign-input block and the banker's old sell
+  button in config.yml, two unused market texts.
+
 ## 0.28.8 — cleanup (code audit)
 - The old chest market is removed (MarketService, `/dt market addchest|removechest|price|unprice|offers`,
   market.yml, its data file, menus, messages, `definitivetowns.market.sell`, `MarketPurchaseEvent`, the

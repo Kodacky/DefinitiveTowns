@@ -30,7 +30,7 @@ help:
   - "&e/%label% upgrades &7- the old upgrade tree"
   - "&e/%label% stats [add <stat> [points]] &7- your level and powers"
   - "&e/%label% cash <withdraw|deposit|townwithdraw|towndeposit> &7- coin bills"
-  - "&e/%label% market &7- the Exchange"
+  - "&e/%label% market &7- the Flea Market"
   - "&e/%label% quests [group] &7- tasks from the quest board"
   - "&7Keepers of the realm: &e/%label% npc, item, admin, mods, reload"
 
@@ -531,7 +531,7 @@ gems:
     lore:
       - "&7Not a single flaw - pure, raging fire."
 
-exchange:
+flea-market:
   search-prompt: "%prefix%&eType what you are looking for in chat &7(&f%cancel%&7 to stop, %seconds%s)."
   amount-prompt: "%prefix%&eHow many do you want to buy? &7Type a number &8(%max% in stock, &f%cancel%&8 to stop)."
   bid-price-prompt: "%prefix%&eYour highest price per &f%item%&e? &8(&f%cancel%&8 to stop)"
@@ -542,7 +542,7 @@ exchange:
   not-enough-escrow: "%prefix%&cA buy order holds its money in escrow - you need &6%money% &cin your wallet."
   bid-placed: "%prefix%&aBuy order placed: &f%amount%x %item% &aat up to &6%price% &7(&6%escrow% &7in escrow, &f%filled% &7filled at once)."
   bid-filled: "%prefix%&a%seller% filled &f%amount%x %item% &aof your buy order &7(%filled%/%wanted%)."
-  bid-complete: "%prefix%&aYour buy order for &f%amount%x %item% &ais complete - collect it at the Exchange."
+  bid-complete: "%prefix%&aYour buy order for &f%amount%x %item% &ais complete - collect it at the Flea Market."
   bid-cancelled: "%prefix%&7Buy order cancelled (&f%filled%/%wanted% &7filled), &6%money% &7refunded."
   no-bid: "%prefix%&cYou have no active buy order for this."
   nothing-to-collect: "%prefix%&7Nothing to collect yet."
@@ -550,7 +550,7 @@ exchange:
   inventory-full: "%prefix%&cYour inventory has no room."
   price-prompt: "%prefix%&eYour price per &f%item%&e? &7Lowest on the market: &6%best% &8(&f%cancel%&8 to stop)"
   sell-amount-prompt: "%prefix%&eHow many &f%item% &eto sell? &7Up to &f%max%&7, or &fall &8(&f%cancel%&8 to stop)"
-  not-allowed: "%prefix%&cThe Exchange only trades farmable goods - wood, stone, crops, ores, mob drops... no tools, weapons or armour."
+  not-allowed: "%prefix%&cThe Flea Market only trades farmable goods - wood, stone, crops, ores, mob drops... no tools, weapons or armour."
   bad-price: "%prefix%&cPrices go from &6%min% &cto &6%max% &cper item."
   bad-amount: "%prefix%&cYou can sell between 1 and %max%."
   too-many-orders: "%prefix%&cYou already have %limit% offers on the market."
@@ -560,9 +560,11 @@ exchange:
   sold-out: "%prefix%&cNo %item% left on the market."
   not-enough-money: "%prefix%&cYou need &6%money% &cfor %amount%x %item%."
   bought: "%prefix%&aYou bought &f%amount%x %item% &afor &6%money%&a."
-  sold: "%prefix%&a%buyer% bought &f%amount%x %item% &afrom you - &6+%money% &ato claim at the Exchange."
+  sold: "%prefix%&a%buyer% bought &f%amount%x %item% &afrom you - &6+%money% &ato claim at the Flea Market."
   claimed: "%prefix%&aYou claimed &6%money% &afrom your sales."
   nothing-to-claim: "%prefix%&7Nothing to claim yet."
+  item-prompt: "%prefix%&eWhich item are you after? &7Type its name &8(&f%cancel%&8 to stop)"
+  unknown-item: "%prefix%&cThe merchants know no tradeable goods called &f%text%&c."
 
 npc-shop:
   sold: "%prefix%&aYou sold &f%amount%x %item% &ato %npc% &afor &6%money%&a."
@@ -618,7 +620,7 @@ admin:
     wallet: "wallet"
     account: "personal account"
     changed: "%prefix%&aSet &e%player%&a's %where%: &6%before% &7-> &6%after%"
-  market-test-on: "%prefix%&dTest market ON &7- simulated offers are on the Exchange (never saved; buying them gives real items)."
+  market-test-on: "%prefix%&dTest market ON &7- simulated offers are on the Flea Market (never saved; buying them gives real items)."
   market-test-off: "%prefix%&7Test market OFF - simulated offers removed."
   gem-given: "%prefix%&aGave %amount%x %gem% &ato &e%player%&a."
   gem-list: "%prefix%&7Usage: /dt admin gem <id> [amount] [player]. Gems: &f%gems%"
@@ -1270,9 +1272,9 @@ gui:
     ascend-stars-missing: "&cYou have %have%/%need% Ascension Stars"
     ascend-can: "&a&lYou can upgrade this item."
     ascend-cannot: "&c&lYou cannot upgrade this item."
-  exchange:
-    title: "&8The Exchange &7(%page%/%pages%)"
-    info-name: "&6&lThe Exchange"
+  flea-market:
+    title: "&8The Flea Market &7(%page%/%pages%)"
+    info-name: "&6&lThe Flea Market"
     info-lore:
       - "&7\"Every seller names a price, and buyers"
       - "&7always get the cheapest goods first."
@@ -1283,14 +1285,7 @@ gui:
       - ""
       - "&eClick an item to buy it"
     test-market: "&d&lTEST MARKET &7(simulated offers)"
-    item-lore:
-      - "&7Lowest price: &6%price% &7each"
-      - "&7At that price: &f%at_price%"
-      - "&7In stock: &f%stock% &8(%sellers% sellers)"
-      - "&7Highest buy order: &6%bid%"
-      - ""
-      - "&eClick to buy"
-    # hover of an item on the Exchange (and in the purchase menu)
+    # hover of an item on the Flea Market (and in the purchase menu)
     market-lore:
       - "&7Asking price: &6%asking% &8(highest buy order)"
       - "&7Market price: &6%price% &8(lowest offer)"
@@ -1308,11 +1303,6 @@ gui:
     change-down: "&c▼ -%percent%%"
     change-flat: "&7= 0%"
     change-none: "&8—"
-    item-lore-wanted:
-      - "&7Nobody is selling this right now."
-      - "&7Highest buy order: &6%bid%"
-      - ""
-      - "&eClick to open"
     close: "&cClose"
     search-name: "&e&lSearch"
     search-lore:
@@ -1359,6 +1349,7 @@ gui:
     sign-amount: ["^^^^^^^^^^^^", "How many?", ""]
     sign-price: ["^^^^^^^^^^^^", "Price per item", ""]
     sign-search: ["^^^^^^^^^^^^", "Search item", ""]
+    sign-item: ["^^^^^^^^^^^^", "Item name", ""]
     sign-sell-price: ["^^^^^^^^^^^^", "Your price", "per item"]
     sign-sell-amount: ["^^^^^^^^^^^^", "How many?", "number or all"]
     bell-off-name: "&6&lBuy Order"
@@ -1417,6 +1408,7 @@ gui:
     stock-info-lore:
       - "&7Your goods on the market, oldest first."
       - "&7Offers: &f%orders% &8(up to %limit% on the market)"
+      - "&7Buy orders: &f%bids%"
       - ""
       - "&7Sold-out offers glow until you claim"
       - "&7their money with the hopper."
@@ -1433,20 +1425,37 @@ gui:
       - "&7Money to claim: &6%unclaimed%"
       - ""
       - "&eClaim it with the hopper"
+    stock-bid-name: "&6&lBuy Order: &f%item%"
+    stock-bid-lore:
+      - "&7Filled: &f%filled%&7/&f%wanted% &7at up to &6%price%"
+      - "&7Ready to collect: &f%waiting%"
+      - "&7Left in escrow: &6%escrow%"
+      - ""
+      - "&eClick to collect your items"
+      - "&eShift-click to cancel &8(escrow is refunded)"
+    stock-bid-done-name: "&a&lBuy Order filled: &f%item%"
+    stock-bid-done-lore:
+      - "&a&lFilled! &7%filled%/%wanted% at up to &6%price%"
+      - "&7Ready to collect: &f%waiting%"
+      - ""
+      - "&eClick to collect your items"
     order-cheapest: "&aYours is the cheapest offer"
     order-waiting: "&7Cheaper offers sell first"
     to-market: "&7Back to the market"
     frame-name: "&e&lNew Offer"
     frame-lore:
       - "&7Click an item in your inventory"
-      - "&7to choose what to sell."
+      - "&7to choose what to trade."
+      - "&7Looking for goods you don't have?"
+      - "&eClick here and write their name."
       - "&8Only farmable goods: wood, stone, crops,"
       - "&8ores, mob drops... no tools or gear."
-    frame-item-name: "&a&lSell %item%"
+    frame-item-name: "&a&lTrade %item%"
     frame-item-lore:
       - "&7You carry: &f%have%"
       - ""
       - "&eClick to set the price and amount"
+      - "&eRight-click to choose another item"
     stats-name: "&e&lYour Trade"
     stats-lore:
       - "&7On the market now: &f%on_market%"
@@ -1468,6 +1477,9 @@ gui:
       - ""
       - "&7Your price: &6%price%"
       - "&7Amount: &f%amount%"
+      - ""
+      - "&7Mode: &a&lSell Offer"
+      - "&8Right-click anywhere: switch to Buy Order"
       - ""
       - "&eClick to go back"
     add-price-name: "&e&lPrice per item"
@@ -1491,6 +1503,42 @@ gui:
       - "&eClick to confirm"
     add-accept-name-missing: "&7&lPut it on the market"
     add-accept-lore-missing:
+      - "&cSet a price and an amount first."
+    add-buy-title: "&8Buy Order: %item%"
+    add-buy-item-lore:
+      - "&7You carry: &f%have%"
+      - "&7Lowest offer: &6%best%"
+      - "&7Highest buy order: &6%bid%"
+      - ""
+      - "&7Your price: &6%price%"
+      - "&7Amount: &f%amount%"
+      - ""
+      - "&7Mode: &6&lBuy Order"
+      - "&8Right-click anywhere: switch to Sell Offer"
+      - ""
+      - "&eClick to go back"
+    add-buy-price-name: "&e&lHighest price per item"
+    add-buy-price-lore:
+      - "&7Your price: &6%price%"
+      - "&7Lowest offer now: &6%best%"
+      - "&7Highest buy order: &6%bid%"
+      - ""
+      - "&eClick to write it on a sign"
+    add-buy-amount-lore:
+      - "&7To buy: &f%amount% &8(up to %max%)"
+      - ""
+      - "&eClick to write it on a sign"
+    add-buy-accept-name: "&6&lPlace the Buy Order"
+    add-buy-accept-lore:
+      - "&7Buy &f%amount%x %item% &7at up to &6%price% &7each."
+      - "&7Held in escrow: &6%total%"
+      - "&7Your wallet: &6%wallet%"
+      - "&7Cheaper offers are taken at once;"
+      - "&7the rest waits for sellers."
+      - ""
+      - "&eClick to confirm"
+    add-buy-accept-name-missing: "&7&lPlace the Buy Order"
+    add-buy-accept-lore-missing:
       - "&cSet a price and an amount first."
     no-price: "&7none yet"
   npc-sell-menu:
@@ -1569,7 +1617,7 @@ gui:
       - ""
       - "&7Tier: &e%tier%&7/&e%max%"
       - "&7Health: &c%health% ❤"
-    market-name: "&6&lThe Exchange"
+    market-name: "&6&lThe Flea Market"
     market-lore:
       - "&7Buy and sell goods with other"
       - "&7players - the cheapest offers"

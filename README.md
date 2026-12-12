@@ -19,12 +19,12 @@ custom gear, distance-scaled mobs, mod auto-detection and a player-run stock mar
 | tiers.yml | settlement tiers, their limits and perks |
 | village-upgrades.yml | Village Upgrades (Claim Size, Crop Growth) |
 | quests.yml | quests |
-| exchange.yml | the Exchange (stock market, buy orders) |
+| flea-market.yml | the Flea Market (stock market, buy orders) |
 
 ## Commands (`/dt`, `/dtowns`, `/definitivetowns`)
 `menu` · `town <create|invite|join|leave|kick|promote|demote|transfer|deposit|withdraw|info|list|bank|disband>` ·
 `claim [menu|remove|trust|untrust|flag|list]` · `unclaim` · `stats [add <stat> [n]]` ·
-`cash <withdraw|deposit|townwithdraw|towndeposit>` · `market` (the Exchange) ·
+`cash <withdraw|deposit|townwithdraw|towndeposit>` · `market` (the Flea Market) ·
 `quests [group]` · admin: `npc <create|remove|list>`, `item <list|give>`, `admin <setlevel|givexp|addpoints>`, `mods`, `reload`
 
 ## Placeholders (PlaceholderAPI, `%dtowns_<id>%`)

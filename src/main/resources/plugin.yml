@@ -2,7 +2,7 @@ name: DefinitiveTowns
 version: '${version}'
 main: com.definitivetowns.DefinitiveTowns
 api-version: '1.21'
-description: Economy / claim plugin with towns, player stats, scaled mobs, quests and a player stock market (the Exchange).
+description: Economy / claim plugin with towns, player stats, scaled mobs, quests and a player stock market (the Flea Market).
 softdepend: [Vault, PlaceholderAPI]
 
 commands:

@@ -24,7 +24,7 @@ Minecraft 1.21.1 Bukkit plugin (economy / claims / towns / RPG progression). Jav
 ## Layout (`src/main/java/com/definitivetowns`)
 `DefinitiveTowns` (bootstrap, accessors) · `Feature` (module switches) · `api/` public API + events ·
 `town/` · `claim/` · `upgrade/` · `economy/` (Vault, treasury, cash) · `player/` (levels, stats, mana) · `combat/` (custom health) ·
-`item/` · `mob/` · `mods/` · `exchange/` (the Exchange) · `forge/` · `magic/` · `npc/` · `quest/` · `gui/Menus` (all GUIs) · `hook/` (PAPI,
+`item/` · `mob/` · `mods/` · `market/` (the Flea Market) · `forge/` · `magic/` · `npc/` · `quest/` · `gui/Menus` (all GUIs) · `hook/` (PAPI,
 JourneyMap) · `command/DtCommand` · `storage/` (YAML, ordered async writes) · `compat/` · `platform/`.
 
 ## Build

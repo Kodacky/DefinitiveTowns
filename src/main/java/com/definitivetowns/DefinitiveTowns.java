@@ -105,7 +105,7 @@ public final class DefinitiveTowns extends JavaPlugin {
     private LevelService levels;
     private StatService stats;
     private MobScalingService mobs;
-    private com.definitivetowns.exchange.ExchangeService exchange;
+    private com.definitivetowns.market.FleaMarketService fleaMarket;
     private NpcManager npcs;
     private QuestManager quests;
     private PlaceholderService placeholders;
@@ -178,7 +178,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         levels = new LevelService(this);
         stats = new StatService(this);
         mobs = new MobScalingService(this);
-        exchange = new com.definitivetowns.exchange.ExchangeService(this);
+        fleaMarket = new com.definitivetowns.market.FleaMarketService(this);
         npcs = new NpcManager(this);
         placeholders = new PlaceholderService(this);
         journeyMap = new JourneyMapBridge(this);
@@ -187,7 +187,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         towns.load();
         claims.load();
         cash.load();
-        exchange.load();
+        fleaMarket.load();
         npcs.load();
         cropTimer.load();
         founding.load();
@@ -251,7 +251,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         towns.save(async);
         claims.save(async);
         cash.save(async);
-        if (exchange != null) exchange.save(async);
+        if (fleaMarket != null) fleaMarket.save(async);
         npcs.save(async);
         founding.save(async);
         plots.save(async);
@@ -392,7 +392,7 @@ public final class DefinitiveTowns extends JavaPlugin {
     public LevelService levels() { return levels; }
     public StatService stats() { return stats; }
     public MobScalingService mobs() { return mobs; }
-    public com.definitivetowns.exchange.ExchangeService exchange() { return exchange; }
+    public com.definitivetowns.market.FleaMarketService fleaMarket() { return fleaMarket; }
     public NpcManager npcs() { return npcs; }
     public QuestManager quests() { return quests; }
     public PlaceholderService placeholders() { return placeholders; }

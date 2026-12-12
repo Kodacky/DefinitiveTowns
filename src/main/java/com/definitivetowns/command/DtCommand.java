@@ -323,7 +323,7 @@ public final class DtCommand implements TabExecutor {
 
     private void market(Player p, String[] a) {
         if (!perm(p, "definitivetowns.market")) return;
-        com.definitivetowns.gui.ExchangeMenus.market(p, 0, null);
+        com.definitivetowns.gui.FleaMarketMenus.market(p, 0, null);
     }
 
     // ------------------------------------------------------------------ admin
@@ -448,7 +448,7 @@ public final class DtCommand implements TabExecutor {
         }
         if (a.length > 0 && a[0].equalsIgnoreCase("markettest")) {
             if (!perm(s, "definitivetowns.admin.economy")) return;
-            boolean on = plugin.exchange().toggleSimulation();
+            boolean on = plugin.fleaMarket().toggleSimulation();
             plugin.messages().send(s, on ? "admin.market-test-on" : "admin.market-test-off");
             return;
         }

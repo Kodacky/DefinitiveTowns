@@ -1,4 +1,4 @@
-package com.definitivetowns.exchange;
+package com.definitivetowns.market;
 
 import com.definitivetowns.DefinitiveTowns;
 import com.definitivetowns.storage.YamlFile;
@@ -23,14 +23,14 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * The Exchange (exchange.yml, modules.exchange): a stock-market style order book for farmable goods. Sellers put
+ * The Flea Market (flea-market.yml, modules.flea-market): a stock-market style order book for farmable goods. Sellers put
  * items on the market at a price per item (the items leave their inventory and wait in the market). Buyers always
  * get the cheapest items first: when every item at $0.25 is bought, the price moves up to the next lowest sell
  * order. Sellers are paid straight into their wallet, online or not. Only plain, stackable goods (wood, stone,
- * crops, mob drops...) - no tools, weapons, armour or other single items (exchange.yml allowed-items).
- * Saved in exchange-data.yml. /dt admin markettest adds simulated sell orders for testing (never saved).
+ * crops, mob drops...) - no tools, weapons, armour or other single items (flea-market.yml allowed-items).
+ * Saved in flea-market-data.yml. /dt admin markettest adds simulated sell orders for testing (never saved).
  */
-public final class ExchangeService {
+public final class FleaMarketService {
     /** One sell order: {@code amount} items still for sale at {@code price} each. */
     public static final class Order {
         public final String id;
@@ -134,12 +134,12 @@ public final class ExchangeService {
     private YamlFile file;
     private boolean simulation;
 
-    public ExchangeService(DefinitiveTowns plugin) {
+    public FleaMarketService(DefinitiveTowns plugin) {
         this.plugin = plugin;
     }
 
     private YamlConfiguration cfg() {
-        return plugin.configs().get("exchange.yml");
+        return plugin.configs().get("flea-market.yml");
     }
 
     // ------------------------------------------------------------------ storage
@@ -150,7 +150,12 @@ public final class ExchangeService {
         soldOut.clear();
         stats.clear();
         history.clear();
-        file = plugin.storage().file("exchange-data.yml");
+        // the market was called the Exchange before 0.28.9: keep its data
+        java.io.File dir = new java.io.File(plugin.getDataFolder(), "data");
+        java.io.File old = new java.io.File(dir, "exchange-data.yml");
+        java.io.File now = new java.io.File(dir, "flea-market-data.yml");
+        if (old.exists() && !now.exists() && !old.renameTo(now)) plugin.getLogger().warning("Could not rename " + old + " to " + now.getName());
+        file = plugin.storage().file("flea-market-data.yml");
         ConfigurationSection bidSec = file.cfg().getConfigurationSection("bids");
         if (bidSec != null) {
             for (String id : bidSec.getKeys(false)) {
@@ -315,7 +320,7 @@ public final class ExchangeService {
 
     // ------------------------------------------------------------------ what may be sold
 
-    /** Plain, stackable goods only (exchange.yml allowed-items). */
+    /** Plain, stackable goods only (flea-market.yml allowed-items). */
     public boolean allowed(ItemStack it) {
         if (it == null || it.getType().isAir() || !it.getType().isItem()) return false;
         if (!it.isSimilar(new ItemStack(it.getType()))) return false; // renamed, enchanted, custom...
@@ -444,12 +449,12 @@ public final class ExchangeService {
     /** The hopper: every unclaimed sale goes into the wallet; sold-out offers disappear. */
     public Result claim(Player p) {
         double sum = unclaimed(p.getUniqueId());
-        if (sum <= 0) return Result.fail("exchange.nothing-to-claim");
+        if (sum <= 0) return Result.fail("flea-market.nothing-to-claim");
         if (!plugin.economy().deposit(p, sum)) return Result.fail("economy-error");
         for (Order o : ordersOf(p.getUniqueId())) o.unclaimed = 0;
         soldOut.remove(p.getUniqueId());
         save(true);
-        return Result.ok("exchange.claimed", "money", plugin.economy().format(sum));
+        return Result.ok("flea-market.claimed", "money", plugin.economy().format(sum));
     }
 
     /**
@@ -466,7 +471,7 @@ public final class ExchangeService {
             s.sold += take;
             s.earned = round(s.earned + money);
             Player online = Bukkit.getPlayer(o.seller);
-            if (online != null) plugin.messages().send(online, "exchange.sold", "amount", take, "item", Text.pretty(o.item.name()),
+            if (online != null) plugin.messages().send(online, "flea-market.sold", "amount", take, "item", Text.pretty(o.item.name()),
                     "money", plugin.economy().format(money), "buyer", buyerName);
         }
         if (o.amount > 0) return false;
@@ -482,10 +487,10 @@ public final class ExchangeService {
         var eco = plugin.economy();
         if (!eco.available()) return Result.fail("economy-unavailable");
         amount = Math.min(amount, space(p, m)); // never more than fits in the inventory
-        if (amount <= 0) return Result.fail("exchange.inventory-full");
+        if (amount <= 0) return Result.fail("flea-market.inventory-full");
         Quote q = quote(p, m, amount);
-        if (q.amount() <= 0) return Result.fail("exchange.sold-out", "item", Text.pretty(m.name()));
-        if (!eco.has(p, q.cost())) return Result.fail("exchange.not-enough-money", "money", eco.format(q.cost()), "amount", q.amount(),
+        if (q.amount() <= 0) return Result.fail("flea-market.sold-out", "item", Text.pretty(m.name()));
+        if (!eco.has(p, q.cost())) return Result.fail("flea-market.not-enough-money", "money", eco.format(q.cost()), "amount", q.amount(),
                 "item", Text.pretty(m.name()));
         if (!eco.withdraw(p, q.cost())) return Result.fail("economy-error");
         int left = q.amount();
@@ -499,27 +504,27 @@ public final class ExchangeService {
         }
         give(p, m, q.amount());
         save(true);
-        return Result.ok("exchange.bought", "amount", q.amount(), "item", Text.pretty(m.name()), "money", eco.format(q.cost()));
+        return Result.ok("flea-market.bought", "amount", q.amount(), "item", Text.pretty(m.name()), "money", eco.format(q.cost()));
     }
 
     /** Puts {@code amount} plain items from the player's inventory on the market at {@code price} each. */
     public Result list(Player p, Material m, int amount, double price) {
         var c = cfg();
-        if (!allowed(new ItemStack(m))) return Result.fail("exchange.not-allowed");
+        if (!allowed(new ItemStack(m))) return Result.fail("flea-market.not-allowed");
         double min = c.getDouble("min-price", 0.01), max = c.getDouble("max-price", 1_000_000);
-        if (price < min || price > max) return Result.fail("exchange.bad-price", "min", plugin.economy().format(min), "max", plugin.economy().format(max));
+        if (price < min || price > max) return Result.fail("flea-market.bad-price", "min", plugin.economy().format(min), "max", plugin.economy().format(max));
         int limit = c.getInt("max-orders-per-player", 50);
-        if (activeOrders(p.getUniqueId()) >= limit) return Result.fail("exchange.too-many-orders", "limit", limit);
+        if (activeOrders(p.getUniqueId()) >= limit) return Result.fail("flea-market.too-many-orders", "limit", limit);
         int have = count(p, m);
-        if (amount <= 0 || amount > have) return Result.fail("exchange.bad-amount", "max", have);
+        if (amount <= 0 || amount > have) return Result.fail("flea-market.bad-amount", "max", have);
         take(p, m, amount);
         Order order = new Order(newId(), p.getUniqueId(), m, round(price), amount, amount, 0, 0, System.currentTimeMillis(), false);
         // buy orders at or above the price are filled first, at their price
         int sold = matchAsk(order, p.getName()); // a sold-out offer already waits in soldOut for its money
         if (order.amount > 0) add(order);
         save(true);
-        if (sold > 0 && order.amount <= 0) return Result.ok("exchange.listed-sold", "amount", sold, "item", Text.pretty(m.name()));
-        return Result.ok("exchange.listed", "amount", amount, "item", Text.pretty(m.name()), "price", plugin.economy().format(round(price)));
+        if (sold > 0 && order.amount <= 0) return Result.ok("flea-market.listed-sold", "amount", sold, "item", Text.pretty(m.name()));
+        return Result.ok("flea-market.listed", "amount", amount, "item", Text.pretty(m.name()), "price", plugin.economy().format(round(price)));
     }
 
     /** Takes a sell order off the market; the items that are left go back to the seller. */
@@ -535,10 +540,10 @@ public final class ExchangeService {
                 // money already earned stays to be claimed
                 if (o.unclaimed > 0) soldOut.computeIfAbsent(o.seller, k -> new ArrayList<>()).add(o);
                 save(true);
-                return Result.ok("exchange.cancelled", "amount", back, "item", Text.pretty(o.item.name()));
+                return Result.ok("flea-market.cancelled", "amount", back, "item", Text.pretty(o.item.name()));
             }
         }
-        return Result.fail("exchange.no-order");
+        return Result.fail("flea-market.no-order");
     }
 
     private static String newId() {
@@ -553,6 +558,33 @@ public final class ExchangeService {
         return null;
     }
 
+    /** A player's buy orders (active, or filled with items still to collect), oldest first. */
+    public List<Bid> bidsOf(UUID buyer) {
+        List<Bid> out = new ArrayList<>();
+        for (List<Bid> l : bids.values()) for (Bid b : l) if (b.buyer.equals(buyer)) out.add(b);
+        out.sort(Comparator.comparingLong(b -> b.created));
+        return out;
+    }
+
+    /**
+     * An item typed on a sign (for a buy order of something nobody sells): its id or name, or else the shortest
+     * allowed item whose name contains the text ("coal ore" -> Coal Ore). Null when nothing allowed matches.
+     */
+    public Material find(String text) {
+        if (text == null || text.isBlank()) return null;
+        Material exact = plugin.compat().material(text);
+        if (exact != null) return allowed(new ItemStack(exact)) ? exact : null;
+        String t = text.trim().toLowerCase(Locale.ROOT).replace(' ', '_');
+        Material best = null;
+        for (Material m : Material.values()) {
+            if (m.isLegacy() || !m.isItem() || m.isAir()) continue;
+            if (!m.name().toLowerCase(Locale.ROOT).contains(t) && !plugin.compat().key(m).contains(t)) continue;
+            if (!allowed(new ItemStack(m))) continue;
+            if (best == null || m.name().length() < best.name().length()) best = m;
+        }
+        return best;
+    }
+
     /** Highest active buy order price for an item, -1 when none. */
     public double bestBid(Material m) {
         for (Bid b : bids.getOrDefault(m, List.of())) if (b.active && b.remaining() > 0) return b.price;
@@ -564,19 +596,19 @@ public final class ExchangeService {
         var c = cfg();
         var eco = plugin.economy();
         if (!eco.available()) return Result.fail("economy-unavailable");
-        if (bid(p.getUniqueId(), m) != null) return Result.fail("exchange.bid-exists");
+        if (bid(p.getUniqueId(), m) != null) return Result.fail("flea-market.bid-exists");
         double min = c.getDouble("min-price", 0.01), max = c.getDouble("max-price", 1_000_000);
-        if (price < min || price > max) return Result.fail("exchange.bad-price", "min", eco.format(min), "max", eco.format(max));
+        if (price < min || price > max) return Result.fail("flea-market.bad-price", "min", eco.format(min), "max", eco.format(max));
         int maxAmount = c.getInt("max-buy-order-amount", 100000);
-        if (amount <= 0 || amount > maxAmount) return Result.fail("exchange.bad-bid-amount", "max", maxAmount);
+        if (amount <= 0 || amount > maxAmount) return Result.fail("flea-market.bad-bid-amount", "max", maxAmount);
         double escrow = round(price * amount);
-        if (!eco.has(p, escrow)) return Result.fail("exchange.not-enough-escrow", "money", eco.format(escrow));
+        if (!eco.has(p, escrow)) return Result.fail("flea-market.not-enough-escrow", "money", eco.format(escrow));
         if (!eco.withdraw(p, escrow)) return Result.fail("economy-error");
         Bid b = new Bid(newId(), p.getUniqueId(), m, round(price), amount, 0, 0, escrow, true, System.currentTimeMillis());
         addBid(b);
         matchBid(b, p);
         save(true);
-        return Result.ok("exchange.bid-placed", "amount", amount, "item", Text.pretty(m.name()), "price", eco.format(b.price),
+        return Result.ok("flea-market.bid-placed", "amount", amount, "item", Text.pretty(m.name()), "price", eco.format(b.price),
                 "escrow", eco.format(escrow), "filled", b.filled);
     }
 
@@ -616,7 +648,7 @@ public final class ExchangeService {
             OfflinePlayer buyerOff = Bukkit.getOfflinePlayer(b.buyer);
             sell(o, take, b.price, buyerOff.getName() == null ? "?" : buyerOff.getName());
             Player buyer = buyerOff.getPlayer();
-            if (buyer != null) plugin.messages().send(buyer, "exchange.bid-filled", "amount", take, "item", Text.pretty(o.item.name()),
+            if (buyer != null) plugin.messages().send(buyer, "flea-market.bid-filled", "amount", take, "item", Text.pretty(o.item.name()),
                     "seller", sellerName, "filled", b.filled, "wanted", b.wanted);
             if (b.remaining() <= 0) finish(b);
         }
@@ -629,33 +661,33 @@ public final class ExchangeService {
         if (b.escrow > 0) plugin.economy().deposit(Bukkit.getOfflinePlayer(b.buyer), round(b.escrow));
         b.escrow = 0;
         Player buyer = Bukkit.getPlayer(b.buyer);
-        if (buyer != null) plugin.messages().send(buyer, "exchange.bid-complete", "amount", b.wanted, "item", Text.pretty(b.item.name()));
+        if (buyer != null) plugin.messages().send(buyer, "flea-market.bid-complete", "amount", b.wanted, "item", Text.pretty(b.item.name()));
     }
 
     /** Stops a buy order: the money still in escrow goes back; bought items stay to be collected. */
     public Result cancelBid(Player p, Material m) {
         Bid b = bid(p.getUniqueId(), m);
-        if (b == null || !b.active) return Result.fail("exchange.no-bid");
+        if (b == null || !b.active) return Result.fail("flea-market.no-bid");
         b.active = false;
         double refund = round(b.escrow);
         if (refund > 0) plugin.economy().deposit(p, refund);
         b.escrow = 0;
         if (b.waiting <= 0) bids.get(m).remove(b);
         save(true);
-        return Result.ok("exchange.bid-cancelled", "money", plugin.economy().format(refund), "filled", b.filled, "wanted", b.wanted);
+        return Result.ok("flea-market.bid-cancelled", "money", plugin.economy().format(refund), "filled", b.filled, "wanted", b.wanted);
     }
 
     /** Gives the bought items of a buy order (as many as fit in the inventory). */
     public Result collect(Player p, Material m) {
         Bid b = bid(p.getUniqueId(), m);
-        if (b == null || b.waiting <= 0) return Result.fail("exchange.nothing-to-collect");
+        if (b == null || b.waiting <= 0) return Result.fail("flea-market.nothing-to-collect");
         int give = Math.min(b.waiting, space(p, m));
-        if (give <= 0) return Result.fail("exchange.inventory-full");
+        if (give <= 0) return Result.fail("flea-market.inventory-full");
         give(p, m, give);
         b.waiting -= give;
         if (!b.active && b.waiting <= 0) bids.get(m).remove(b);
         save(true);
-        return Result.ok("exchange.collected", "amount", give, "item", Text.pretty(m.name()), "left", b.waiting);
+        return Result.ok("flea-market.collected", "amount", give, "item", Text.pretty(m.name()), "left", b.waiting);
     }
 
     /** How many of an item still fit into the player's inventory. */
@@ -710,7 +742,7 @@ public final class ExchangeService {
     }
 
     /**
-     * /dt admin markettest: turns simulated sell orders on or off (exchange.yml test-market). Each test item gets a
+     * /dt admin markettest: turns simulated sell orders on or off (flea-market.yml test-market). Each test item gets a
      * few price levels around its base price, so buying shows the price climbing. Never saved; buying from them
      * gives real items and the money goes nowhere.
      */

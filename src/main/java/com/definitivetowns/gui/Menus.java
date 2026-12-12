@@ -561,11 +561,11 @@ public final class Menus {
         gui.set(cfgSlot(base + "quests", 31), cfgIcon(base + "quests", Material.BOOK)
                         .name(msg().get(mt + "quests-name")).lore(msg().list(mt + "quests-lore")).build(),
                 e -> npcQuests(p, npc, 0));
-        // design 2026-12-12: chest minecart = the Exchange, hopper = gold exchange (the banker's sell menu)
-        if (plugin().isEnabled(Feature.EXCHANGE)) {
+        // design 2026-12-12: chest minecart = the Flea Market, hopper = gold exchange (the banker's sell menu)
+        if (plugin().isEnabled(Feature.FLEA_MARKET)) {
             gui.set(cfgSlot(base + "market", 42), cfgIcon(base + "market", Material.CHEST_MINECART)
                     .name(msg().get(mt + "market-name")).lore(msg().list(mt + "market-lore")).build(),
-                    e -> ExchangeMenus.market(p, 0, () -> banker(p, npc)));
+                    e -> FleaMarketMenus.market(p, 0, () -> banker(p, npc)));
         }
         sellButton(gui, p, npc, d, base + "gold-exchange", base);
         if (cfg.getBoolean(base + "move-button", false)) {

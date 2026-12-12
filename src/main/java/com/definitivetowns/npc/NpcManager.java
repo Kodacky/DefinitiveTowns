@@ -346,7 +346,7 @@ public final class NpcManager {
         switch (npc.type()) {
             case TOWN -> Menus.town(player);
             case BANKER -> Menus.treasury(player);
-            case MARKET -> com.definitivetowns.gui.ExchangeMenus.market(player, 0, null);
+            case MARKET -> com.definitivetowns.gui.FleaMarketMenus.market(player, 0, null);
             case QUEST -> Menus.quests(player, npc.questGroup());
             case STATS -> Menus.stats(player);
             case CLAIM -> Menus.claim(player);

@@ -1,9 +1,9 @@
 # ============================================================================
-#  The Exchange (modules.exchange): a stock market for farmable goods. Chest minecart in the Banker's menu or
+#  The Flea Market (modules.flea-market): a stock market for farmable goods. Chest minecart in the Banker's menu or
 #  /dt market. Sellers put items on the market at a price per item; the items leave their inventory and wait in
 #  the market. Buyers always buy the cheapest items first - when everything at $0.25 is sold, the price moves to
 #  the next lowest sell order. Sellers are paid into their wallet straight away (online or offline).
-#  Taking a sell order off the market gives the unsold items back. Data: plugins/DefinitiveTowns/exchange-data.yml.
+#  Taking a sell order off the market gives the unsold items back. Data: plugins/DefinitiveTowns/data/flea-market-data.yml.
 # ============================================================================
 min-price: 0.01
 max-price: 1000000

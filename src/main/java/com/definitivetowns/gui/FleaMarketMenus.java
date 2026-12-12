@@ -1,6 +1,6 @@
 package com.definitivetowns.gui;
 
-import com.definitivetowns.exchange.ExchangeService;
+import com.definitivetowns.market.FleaMarketService;
 import com.definitivetowns.util.ItemBuilder;
 import com.definitivetowns.util.Text;
 import org.bukkit.Material;
@@ -15,7 +15,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The Exchange menus (design 2026-12-12; chest minecart in the Banker's menu, or /dt market):
+ * The Flea Market menus (design 2026-12-12; chest minecart in the Banker's menu, or /dt market):
  * <ul>
  *   <li>{@link #market} - every item on the market (sorted like NEI), cheapest price and stock. Arrow = previous
  *   page (a barrier on page one: back to the banker), spectral arrow = next page, sign = search (typed in chat),
@@ -23,18 +23,18 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>{@link #buy} - one item: its price levels, buy 1 / 16 / 64 or a typed amount.</li>
  *   <li>{@link #stock} - your offers, stats and money to claim; {@link #addStock} puts an item on the market.</li>
  * </ul>
- * Layouts: config.yml exchange-gui, exchange-purchase-gui, exchange-stock-gui, exchange-add-gui; texts: messages.yml gui.exchange.
+ * Layouts: config.yml flea-market-gui, flea-market-purchase-gui, flea-market-stock-gui, flea-market-add-gui; texts: messages.yml gui.flea-market.
  */
-public final class ExchangeMenus {
-    private static final String MT = "gui.exchange.";
+public final class FleaMarketMenus {
+    private static final String MT = "gui.flea-market.";
     /** player -> search text of the market list */
     private static final Map<UUID, String> SEARCH = new ConcurrentHashMap<>();
 
-    private ExchangeMenus() {
+    private FleaMarketMenus() {
     }
 
-    private static ExchangeService ex() {
-        return Menus.plugin().exchange();
+    private static FleaMarketService ex() {
+        return Menus.plugin().fleaMarket();
     }
 
     private static org.bukkit.configuration.file.YamlConfiguration cfg() {
@@ -54,8 +54,8 @@ public final class ExchangeMenus {
     }
 
     /**
-     * The hover lines of an item on the Exchange: asking price (highest buy order), market price (lowest offer),
-     * total stock and the price change over 1H / 1D / 1W / 1M (messages.yml gui.exchange.market-lore).
+     * The hover lines of an item on the Flea Market: asking price (highest buy order), market price (lowest offer),
+     * total stock and the price change over 1H / 1D / 1W / 1M (messages.yml gui.flea-market.market-lore).
      */
     private static List<String> marketLines(Material m) {
         var msg = Menus.msg();
@@ -84,8 +84,8 @@ public final class ExchangeMenus {
 
     /** @param back where the arrow on page one leads (null = close) */
     public static void market(Player p, int page, Runnable back) {
-        if (!Menus.guard(p, com.definitivetowns.Feature.EXCHANGE)) return;
-        String base = "exchange-gui.";
+        if (!Menus.guard(p, com.definitivetowns.Feature.FLEA_MARKET)) return;
+        String base = "flea-market-gui.";
         var msg = Menus.msg();
         String search = SEARCH.get(p.getUniqueId());
         List<Material> items = ex().listed(search);
@@ -133,7 +133,7 @@ public final class ExchangeMenus {
                 market(p, 0, back);
                 return;
             }
-            Menus.plugin().signInput().ask(p, MT + "sign-search", "exchange.search-prompt", text -> {
+            Menus.plugin().signInput().ask(p, MT + "sign-search", "flea-market.search-prompt", text -> {
                 SEARCH.put(p.getUniqueId(), text);
                 market(p, 0, back);
             });
@@ -160,14 +160,14 @@ public final class ExchangeMenus {
     }
 
     /**
-     * Purchase menu (design 2026-12-12), layout in config.yml {@code exchange-purchase-gui}: the item on top; chest
+     * Purchase menu (design 2026-12-12), layout in config.yml {@code flea-market-purchase-gui}: the item on top; chest
      * = buy 1, chest x64 = buy 64, ender chest = as many as fit, sign = type an amount (more than fits gives what
      * fits) - all instantly, cheapest offers first. Bell = buy order on / off (enchanted when on or active); gold
      * nugget = price per item; hopper = amount; green concrete = place the order (the money goes into escrow), when
      * an order exists it is enchanted, shows how much is filled and gives the bought items. Barrier = back.
      */
     public static void buy(Player p, Material m, int marketPage, Runnable back) {
-        String base = "exchange-purchase-gui.";
+        String base = "flea-market-purchase-gui.";
         var msg = Menus.msg();
         var ex = ex();
         var eco = Menus.plugin().economy();
@@ -210,7 +210,7 @@ public final class ExchangeMenus {
                 e -> { ex().buy(p, m, ex().space(p, m)).send(p); reopen.run(); });
         gui.set(Menus.cfgSlot(base + "buy-custom", 22), Menus.cfgIcon(base + "buy-custom", Material.OAK_SIGN)
                 .name(msg.get(MT + "custom-name")).lore(msg.list(MT + "custom-lore", "space", fits)).build(),
-                e -> Menus.plugin().signInput().ask(p, MT + "sign-amount", "exchange.amount-prompt", text -> {
+                e -> Menus.plugin().signInput().ask(p, MT + "sign-amount", "flea-market.amount-prompt", text -> {
                     int amount = parseAmount(text, Integer.MAX_VALUE);
                     if (amount <= 0) Menus.msg().send(p, "invalid-amount");
                     else ex().buy(p, m, amount).send(p); // more than fits gives what fits
@@ -236,7 +236,7 @@ public final class ExchangeMenus {
                 .lore(msg.list(MT + "order-price-lore", "price", shownPrice > 0 ? Menus.money(shownPrice) : msg.get(MT + "not-set"),
                         "best", ex.bestPrice(m) > 0 ? Menus.money(ex.bestPrice(m)) : msg.get(MT + "no-price"))).build(), e -> {
             if (active || !d.on) return;
-            Menus.plugin().signInput().ask(p, MT + "sign-price", "exchange.bid-price-prompt", text -> {
+            Menus.plugin().signInput().ask(p, MT + "sign-price", "flea-market.bid-price-prompt", text -> {
                 double price = ChatPrompts.parseMoney(text);
                 if (price <= 0) Menus.msg().send(p, "invalid-amount");
                 else d.price = price;
@@ -247,7 +247,7 @@ public final class ExchangeMenus {
                 .name(msg.get(MT + "order-amount-name"))
                 .lore(msg.list(MT + "order-amount-lore", "amount", shownAmount > 0 ? String.valueOf(shownAmount) : msg.get(MT + "not-set"))).build(), e -> {
             if (active || !d.on) return;
-            Menus.plugin().signInput().ask(p, MT + "sign-amount", "exchange.bid-amount-prompt", text -> {
+            Menus.plugin().signInput().ask(p, MT + "sign-amount", "flea-market.bid-amount-prompt", text -> {
                 int amount = parseAmount(text, -1);
                 if (amount <= 0) Menus.msg().send(p, "invalid-amount");
                 else d.amount = amount;
@@ -303,8 +303,14 @@ public final class ExchangeMenus {
     /** The item chosen for the item frame in "Your Stock", and the add-stock draft. */
     private static final class Listing {
         Material item;
+        /** false = sell offer (the default), true = buy order (right click in the add menu switches) */
+        boolean buy;
         double price = -1;
         int amount = -1;
+    }
+
+    /** One line of "Your Stock": a sell offer or a buy order. */
+    private record Entry(long created, FleaMarketService.Order order, FleaMarketService.Bid bid) {
     }
 
     private static final Map<UUID, Listing> LISTINGS = new ConcurrentHashMap<>();
@@ -314,16 +320,21 @@ public final class ExchangeMenus {
     }
 
     /**
-     * Your Stock (design 2026-12-12), layout in config.yml {@code exchange-stock-gui}: your offers in the middle,
+     * Your Stock (design 2026-12-12), layout in config.yml {@code flea-market-stock-gui}: your offers in the middle,
      * oldest first (sold-out ones enchanted until their money is claimed). Item frame: click an item in your
      * inventory and it shows here - click it to put it on the market ({@link #addStock}). Sign = your numbers,
      * hopper = claim the money from sold items. Arrow = previous page (page one: the market), spectral = next.
      */
     public static void stock(Player p, int page, Runnable back) {
-        String base = "exchange-stock-gui.";
+        String base = "flea-market-stock-gui.";
         var msg = Menus.msg();
         var ex = ex();
-        List<ExchangeService.Order> mine = ex.ordersOf(p.getUniqueId());
+        List<FleaMarketService.Order> orders = ex.ordersOf(p.getUniqueId());
+        List<FleaMarketService.Bid> myBids = ex.bidsOf(p.getUniqueId());
+        List<Entry> mine = new ArrayList<>();
+        for (var o : orders) mine.add(new Entry(o.created, o, null));
+        for (var b : myBids) mine.add(new Entry(b.created, null, b));
+        mine.sort(java.util.Comparator.comparingLong(Entry::created));
         List<Integer> slots = cfg().getIntegerList(base + "item-slots");
         int per = Math.max(1, slots.size());
         int pages = Math.max(1, (mine.size() + per - 1) / per);
@@ -331,12 +342,25 @@ public final class ExchangeMenus {
         Gui gui = frame(base, msg.get(MT + "stock-title", "page", current + 1, "pages", pages));
         gui.set(Menus.cfgSlot(base + "info", 4), Menus.cfgIcon(base + "info", Material.MINECART)
                 .name(msg.get(MT + "stock-info-name")).lore(msg.list(MT + "stock-info-lore",
-                        "orders", mine.size(), "limit", Menus.plugin().configs().get("exchange.yml").getInt("max-orders-per-player", 50))).build());
+                        "orders", orders.size(), "bids", myBids.size(), "limit", Menus.plugin().configs().get("flea-market.yml").getInt("max-orders-per-player", 50))).build());
 
         for (int i = 0; i < per; i++) {
             int index = current * per + i;
             if (index >= mine.size()) break;
-            ExchangeService.Order o = mine.get(index);
+            if (mine.get(index).bid() != null) {
+                FleaMarketService.Bid b = mine.get(index).bid();
+                gui.set(slots.get(i), new ItemBuilder(b.item).glow(!b.active)
+                        .name(msg.get(b.active ? MT + "stock-bid-name" : MT + "stock-bid-done-name", "item", name(b.item)))
+                        .lore(msg.list(b.active ? MT + "stock-bid-lore" : MT + "stock-bid-done-lore", "filled", b.filled, "wanted", b.wanted,
+                                "price", Menus.money(b.price), "waiting", b.waiting, "escrow", Menus.money(b.escrow)))
+                        .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(), e -> {
+                    if (e.isShiftClick()) ex().cancelBid(p, b.item).send(p);
+                    else ex().collect(p, b.item).send(p);
+                    stock(p, current, back);
+                });
+                continue;
+            }
+            FleaMarketService.Order o = mine.get(index).order();
             double best = ex.bestPrice(o.item);
             if (o.soldOut()) {
                 gui.set(slots.get(i), new ItemBuilder(o.item).glow(true)
@@ -359,14 +383,34 @@ public final class ExchangeMenus {
         // item frame: the item chosen in the inventory, click it to put it on the market
         Listing l = listing(p);
         int frameSlot = Menus.cfgSlot(base + "frame", 40);
-        if (l.item != null && ex.count(p, l.item) > 0) {
+        if (l.item != null) {
             gui.set(frameSlot, new ItemBuilder(l.item).name(msg.get(MT + "frame-item-name", "item", name(l.item)))
                     .lore(msg.list(MT + "frame-item-lore", "have", ex.count(p, l.item))).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
-                    e -> addStock(p, back));
+                    e -> {
+                        if (e.isRightClick()) {
+                            LISTINGS.remove(p.getUniqueId());
+                            stock(p, current, back);
+                        } else {
+                            addStock(p, back);
+                        }
+                    });
         } else {
-            l.item = null;
+            // empty frame: click an item in the inventory, or type the name of one you don't have (for a buy order)
             gui.set(frameSlot, Menus.cfgIcon(base + "frame", Material.ITEM_FRAME)
-                    .name(msg.get(MT + "frame-name")).lore(msg.list(MT + "frame-lore")).build());
+                    .name(msg.get(MT + "frame-name")).lore(msg.list(MT + "frame-lore")).build(), e ->
+                    Menus.plugin().signInput().ask(p, MT + "sign-item", "flea-market.item-prompt", text -> {
+                        Material m = ex().find(text);
+                        if (m == null) {
+                            Menus.msg().send(p, "flea-market.unknown-item", "text", text);
+                        } else {
+                            Listing chosen = listing(p);
+                            chosen.item = m;
+                            chosen.price = -1;
+                            chosen.buy = false;
+                            chosen.amount = -1;
+                        }
+                        stock(p, current, back);
+                    }));
         }
 
         var st = ex.stats(p.getUniqueId());
@@ -395,13 +439,14 @@ public final class ExchangeMenus {
             ItemStack it = p.getInventory().getItem(e.getSlot());
             if (it == null || it.getType().isAir()) return;
             if (!ex().allowed(it)) {
-                Menus.msg().send(p, "exchange.not-allowed");
+                Menus.msg().send(p, "flea-market.not-allowed");
                 return;
             }
             Listing chosen = listing(p);
             if (chosen.item != it.getType()) {
                 chosen.item = it.getType();
                 chosen.price = -1;
+                chosen.buy = false;
                 chosen.amount = -1;
             }
             stock(p, current, back);
@@ -410,11 +455,13 @@ public final class ExchangeMenus {
     }
 
     /**
-     * Add Stock (design 2026-12-12), layout in config.yml {@code exchange-add-gui}: the item on top, gold nugget =
-     * price per item, sign = how many (up to what you carry), the item block = put it on the market.
+     * Add Stock (design 2026-12-12), layout in config.yml {@code flea-market-add-gui}: the item on top, gold nugget =
+     * price per item, sign = how many, the item block = confirm. Right click anywhere switches between a sell offer
+     * (the default: up to what you carry, the items go on the market) and a buy order (any amount up to
+     * max-buy-order-amount, the money goes into escrow) - so you can ask for goods nobody sells yet.
      */
     public static void addStock(Player p, Runnable back) {
-        String base = "exchange-add-gui.";
+        String base = "flea-market-add-gui.";
         var msg = Menus.msg();
         var ex = ex();
         Listing l = listing(p);
@@ -423,9 +470,13 @@ public final class ExchangeMenus {
             return;
         }
         Material m = l.item;
+        boolean buy = l.buy;
+        String mode = buy ? "buy-" : "";
         int have = ex.count(p, m);
-        if (l.amount > have) l.amount = have;
-        Gui gui = new Gui(Math.max(1, cfg().getInt(base + "rows", 3)), msg.get(MT + "add-title", "item", name(m)));
+        int maxBid = Menus.plugin().configs().get("flea-market.yml").getInt("max-buy-order-amount", 100000);
+        int max = buy ? maxBid : have;
+        if (l.amount > max) l.amount = max;
+        Gui gui = new Gui(Math.max(1, cfg().getInt(base + "rows", 3)), msg.get(MT + "add-" + mode + "title", "item", name(m)));
         ItemStack corner = Menus.cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
         for (int s : cfg().getIntegerList(base + "corner.slots")) gui.set(s, corner);
         ItemStack accent = Menus.cfgIcon(base + "accent", Material.BLUE_STAINED_GLASS_PANE).name(" ").build();
@@ -433,42 +484,56 @@ public final class ExchangeMenus {
         Runnable reopen = () -> addStock(p, back);
         double best = ex.bestPrice(m);
         double bid = ex.bestBid(m);
+        String bestText = best > 0 ? Menus.money(best) : msg.get(MT + "no-price");
+        String bidText = bid > 0 ? Menus.money(bid) : msg.get(MT + "no-price");
         String price = l.price > 0 ? Menus.money(l.price) : msg.get(MT + "not-set");
         String amount = l.amount > 0 ? String.valueOf(l.amount) : msg.get(MT + "not-set");
 
-        gui.set(Menus.cfgSlot(base + "item", 4), new ItemBuilder(m).lore(msg.list(MT + "add-item-lore", "have", have,
-                "best", best > 0 ? Menus.money(best) : msg.get(MT + "no-price"), "bid", bid > 0 ? Menus.money(bid) : msg.get(MT + "no-price"),
-                "price", price, "amount", amount)).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
-                e -> stock(p, 0, back));
+        gui.set(Menus.cfgSlot(base + "item", 4), new ItemBuilder(m).lore(msg.list(MT + "add-" + mode + "item-lore", "have", have,
+                "best", bestText, "bid", bidText, "price", price, "amount", amount))
+                .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(), e -> stock(p, 0, back));
         gui.set(Menus.cfgSlot(base + "price", 11), Menus.cfgIcon(base + "price", Material.GOLD_NUGGET)
-                .name(msg.get(MT + "add-price-name")).lore(msg.list(MT + "add-price-lore", "price", price,
-                        "best", best > 0 ? Menus.money(best) : msg.get(MT + "no-price"))).build(), e ->
-                Menus.plugin().signInput().ask(p, MT + "sign-sell-price", "exchange.price-prompt", text -> {
+                .name(msg.get(MT + "add-" + mode + "price-name")).lore(msg.list(MT + "add-" + mode + "price-lore", "price", price,
+                        "best", bestText, "bid", bidText)).build(), e ->
+                Menus.plugin().signInput().ask(p, MT + "sign-" + (buy ? "price" : "sell-price"),
+                        buy ? "flea-market.bid-price-prompt" : "flea-market.price-prompt", text -> {
                     double v = ChatPrompts.parseMoney(text);
                     if (v <= 0) Menus.msg().send(p, "invalid-amount");
                     else l.price = v;
                     reopen.run();
-                }, "item", name(m), "best", best > 0 ? Menus.money(best) : msg.get(MT + "no-price")));
+                }, "item", name(m), "best", bestText));
         gui.set(Menus.cfgSlot(base + "amount", 13), Menus.cfgIcon(base + "amount", Material.OAK_SIGN)
-                .name(msg.get(MT + "add-amount-name")).lore(msg.list(MT + "add-amount-lore", "amount", amount, "have", have)).build(), e ->
-                Menus.plugin().signInput().ask(p, MT + "sign-sell-amount", "exchange.sell-amount-prompt", text -> {
-                    int n = parseAmount(text, ex().count(p, m));
+                .name(msg.get(MT + "add-amount-name")).lore(msg.list(MT + "add-" + mode + "amount-lore", "amount", amount, "have", have,
+                        "max", maxBid)).build(), e ->
+                Menus.plugin().signInput().ask(p, MT + (buy ? "sign-amount" : "sign-sell-amount"),
+                        buy ? "flea-market.bid-amount-prompt" : "flea-market.sell-amount-prompt", text -> {
+                    int cap = l.buy ? maxBid : ex().count(p, m);
+                    int n = parseAmount(text, cap);
                     if (n <= 0) Menus.msg().send(p, "invalid-amount");
-                    else l.amount = Math.min(n, ex().count(p, m)); // never more than you carry
+                    else l.amount = Math.min(n, cap); // never more than you carry / than a buy order may ask for
                     reopen.run();
-                }, "item", name(m), "max", have));
+                }, "item", name(m), "max", buy ? maxBid : have));
         boolean ready = l.price > 0 && l.amount > 0;
         gui.set(Menus.cfgSlot(base + "accept", 15), new ItemBuilder(m)
-                .name(msg.get(ready ? MT + "add-accept-name" : MT + "add-accept-name-missing"))
-                .lore(msg.list(ready ? MT + "add-accept-lore" : MT + "add-accept-lore-missing", "amount", amount, "item", name(m), "price", price,
-                        "total", ready ? Menus.money(Math.round(l.price * l.amount * 100) / 100.0) : "-"))
+                .name(msg.get(MT + "add-" + mode + "accept-name" + (ready ? "" : "-missing")))
+                .lore(msg.list(MT + "add-" + mode + "accept-lore" + (ready ? "" : "-missing"), "amount", amount, "item", name(m), "price", price,
+                        "total", ready ? Menus.money(Math.round(l.price * l.amount * 100) / 100.0) : "-",
+                        "wallet", Menus.money(Menus.plugin().economy().balance(p))))
                 .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(), e -> {
             if (!ready) return;
-            var r = ex().list(p, m, l.amount, l.price);
+            var r = buy ? ex().placeBid(p, m, l.price, l.amount) : ex().list(p, m, l.amount, l.price);
             r.send(p);
-            if (r.success()) LISTINGS.remove(p.getUniqueId());
-            if (r.success()) stock(p, 0, back);
-            else reopen.run();
+            if (r.success()) {
+                LISTINGS.remove(p.getUniqueId());
+                stock(p, 0, back);
+            } else {
+                reopen.run();
+            }
+        });
+        gui.onRightClick(() -> {
+            l.buy = !l.buy;
+            l.amount = -1; // a sell amount is capped by what you carry, a buy amount isn't
+            reopen.run();
         });
         gui.fill(Menus.cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }

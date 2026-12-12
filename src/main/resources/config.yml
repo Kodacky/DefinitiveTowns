@@ -1,6 +1,6 @@
 # ============================================================================
 #  Definitive Towns - main configuration
-#  Other files: messages.yml, levels.yml, mobs.yml, combat.yml, items.yml, quests.yml, tiers.yml, exchange.yml...
+#  Other files: messages.yml, levels.yml, mobs.yml, combat.yml, items.yml, quests.yml, tiers.yml, flea-market.yml...
 #  /dt reload reloads all files. Changing "modules" needs a server restart.
 # ============================================================================
 
@@ -46,8 +46,8 @@ modules:
   mob-scaling: true
   # Custom mob drops (drops.yml).
   mob-drops: true
-  # The Exchange: stock-market style trading of farmable goods (exchange.yml; Banker / /dt market).
-  exchange: true
+  # The Flea Market: stock-market style trading of farmable goods (flea-market.yml; Banker / /dt market).
+  flea-market: true
   mod-support: true
   placeholderapi: true
   journeymap: true
@@ -402,9 +402,7 @@ banker-menu:
   upgrades: {slot: 24, material: NETHERITE_UPGRADE_SMITHING_TEMPLATE, custom-model-data: 0}
   # quests (Quests menu)
   quests: {slot: 31, material: BOOK, custom-model-data: 0}
-  # (older layout, replaced by gold-exchange below)
-  sell: {slot: 40, material: HOPPER, custom-model-data: 0}
-  # design 2026-12-12: the Exchange (stock market, exchange.yml) and the gold exchange (npc-shop.yml)
+  # design 2026-12-12: the Flea Market (stock market, flea-market.yml) and the gold exchange (npc-shop.yml)
   market: {slot: 42, material: CHEST_MINECART, custom-model-data: 0}
   gold-exchange: {slot: 43, material: HOPPER, custom-model-data: 0}
   # the ender pearl button (take the banker back as its egg) - the design has none; an ender pearl used on the
@@ -443,10 +441,10 @@ forge-gui:
       epic: {material: MAGENTA_STAINED_GLASS_PANE, custom-model-data: 0}
       legendary: {material: ORANGE_STAINED_GLASS_PANE, custom-model-data: 0}
 
-# The Exchange (design 2026-12-12; chest minecart in the Banker's menu, /dt market). Double chest: slots 0-53.
+# The Flea Market (design 2026-12-12; chest minecart in the Banker's menu, /dt market). Double chest: slots 0-53.
 # item-slots = the empty middle (items on the market, or your sell orders). previous = arrow (page one: barrier,
 # back to the banker), next = spectral arrow, search = sign (typed in chat), sell = minecart (your sell orders).
-exchange-gui:
+flea-market-gui:
   corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
   accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 17, 28, 34, 36, 38, 42, 44, 46, 52]}
   border: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0, slots: [2, 3, 5, 6, 18, 26, 27, 35, 39, 40, 41, 47, 49, 51]}
@@ -458,11 +456,11 @@ exchange-gui:
   search: {slot: 48, material: OAK_SIGN, custom-model-data: 0}
   sell: {slot: 50, material: MINECART, custom-model-data: 0}
 
-# Purchase menu (design 2026-12-12; an item clicked on the Exchange). Double chest: slots 0-53.
+# Purchase menu (design 2026-12-12; an item clicked on the Flea Market). Double chest: slots 0-53.
 #   item = the item and its offers; buy-one / buy-stack / buy-max (as many as fit) / buy-custom (typed on a sign)
 #   buy instantly. Buy order: order-toggle (bell, on / off - enchanted when on), order-price (gold nugget),
 #   order-amount (hopper), order-accept (green concrete: place it, later its progress and the bought items).
-exchange-purchase-gui:
+flea-market-purchase-gui:
   corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
   accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 17, 19, 21, 23, 25, 31, 36, 38, 42, 44, 46, 48, 50, 52]}
   filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
@@ -486,10 +484,10 @@ sign-input:
   sign: OAK_SIGN
   timeout-seconds: 60
 
-# Your Stock (design 2026-12-12; minecart on the Exchange). Double chest: slots 0-53. item-slots = your offers,
+# Your Stock (design 2026-12-12; minecart on the Flea Market). Double chest: slots 0-53. item-slots = your offers,
 # oldest first (sold out = enchanted until the money is claimed). frame = click an item in your inventory, then the
 # frame to put it on the market; stats = sign; claim = hopper (money from sold items).
-exchange-stock-gui:
+flea-market-stock-gui:
   corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
   accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 2, 6, 7, 9, 17, 18, 26, 28, 29, 31, 33, 34, 36, 39, 41, 44, 46, 47, 49, 51, 52]}
   border: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0, slots: [3, 5, 27, 30, 32, 35, 38, 42]}
@@ -503,7 +501,7 @@ exchange-stock-gui:
 
 # Add Stock (design 2026-12-12). Single chest: slots 0-26. item = the item (top), price = gold nugget, amount =
 # sign (up to what you carry), accept = the item block (puts it on the market).
-exchange-add-gui:
+flea-market-add-gui:
   rows: 3
   corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 18, 26]}
   accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 17, 19, 25]}
@@ -512,23 +510,6 @@ exchange-add-gui:
   price: {slot: 11, material: GOLD_NUGGET, custom-model-data: 0}
   amount: {slot: 13, material: OAK_SIGN, custom-model-data: 0}
   accept: {slot: 15}
-
-# Typing into a sign (search, prices, amounts): a sign appears for a moment at your feet and is removed when you
-# press Done. false = type in chat instead.
-sign-input:
-  enabled: true
-  sign: OAK_SIGN
-  timeout-seconds: 60
-
-# Confirming a sell order. Single chest: slots 0-26.
-exchange-confirm-gui:
-  rows: 3
-  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 18, 26]}
-  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 4, 7, 9, 17, 19, 25]}
-  filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
-  cancel: {slot: 11, material: RED_CONCRETE, custom-model-data: 0}
-  item: {slot: 13}
-  confirm: {slot: 15, material: GREEN_CONCRETE, custom-model-data: 0}
 
 # Sell menu (hopper in an NPC's menu). Double chest: slots 0-53. Every item in the player's bags the NPC buys
 # (npc-shop.yml) goes into item-slots (the empty middle); clicking one opens the confirm menu.

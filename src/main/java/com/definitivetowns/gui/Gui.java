@@ -21,6 +21,7 @@ public class Gui implements InventoryHolder {
     private final Map<Integer, Consumer<InventoryClickEvent>> handlers = new HashMap<>();
     private Consumer<InventoryClickEvent> bottomHandler;
     private Runnable closeHandler;
+    private Runnable rightClickHandler;
 
     /** Every NPC / plugin GUI is a double chest. */
     public static final int ROWS = 6;
@@ -73,6 +74,12 @@ public class Gui implements InventoryHolder {
         return this;
     }
 
+    /** Called for a right click anywhere in this GUI, instead of the clicked slot's handler. */
+    public Gui onRightClick(Runnable handler) {
+        this.rightClickHandler = handler;
+        return this;
+    }
+
     void handleClose() {
         Runnable h = closeHandler;
         closeHandler = null;
@@ -84,6 +91,10 @@ public class Gui implements InventoryHolder {
     }
 
     void handle(InventoryClickEvent event) {
+        if (rightClickHandler != null && event.isRightClick()) {
+            rightClickHandler.run();
+            return;
+        }
         Consumer<InventoryClickEvent> h = handlers.get(event.getRawSlot());
         if (h != null) h.accept(event);
     }
