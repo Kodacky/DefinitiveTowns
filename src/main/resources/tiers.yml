@@ -9,7 +9,7 @@
 #    member-slots     players that can be added besides the leader
 #    claim-radius     town core around the Town Manager, in chunks: 1 = 3x3, 2 = 5x5, 3 = 7x7
 #    perks            what the tier unlocks (missing = not unlocked):
-#                       politics: 1                 agreements with other settlements (/dt town relation)
+#                       politics: 1                 diplomacy: peace, trade treaties, war (/dt town relation)
 #                       buy-chunks: 1               /dt chunkwand: buy single chunks around the town
 #                       max-plot-size: <chunks>     biggest plot side residents can buy
 #                       savings-dividend-percent    daily dividend: percent of each member's personal account

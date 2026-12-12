@@ -54,12 +54,12 @@ public final class Menus {
         return false;
     }
 
-    private static void after(Player p, Result r, Runnable reopen) {
+    static void after(Player p, Result r, Runnable reopen) {
         r.send(p);
         Bukkit.getScheduler().runTask(plugin(), reopen);
     }
 
-    private static String name(UUID uuid) {
+    static String name(UUID uuid) {
         OfflinePlayer op = Bukkit.getOfflinePlayer(uuid);
         return op.getName() == null ? uuid.toString().substring(0, 8) : op.getName();
     }
@@ -92,7 +92,7 @@ public final class Menus {
         return item;
     }
 
-    private static Town requireTown(Player p) {
+    static Town requireTown(Player p) {
         Town town = plugin().towns().townOf(p.getUniqueId());
         if (town == null) {
             msg().send(p, "town.not-in-town");
@@ -107,7 +107,7 @@ public final class Menus {
      * every other empty slot, the welcome sign (4), the lectern = information + settings (22), player head =
      * members (29), smithing template = tier up (33), hopper minecart = village upgrades (40).
      * Towns (tier 2+) get the Town Management Menu (design 2026-12-12, config.yml {@code town-main-menu}, texts
-     * gui.town-menu): the same plus a piglin head = townsfolk (30) and a banner = diplomacy (32, locked for now).
+     * gui.town-menu): the same plus a piglin head = townsfolk (30) and a banner = diplomacy (32, {@link DiplomacyMenus}).
      */
     public static void town(Player p) {
         if (!guard(p, Feature.TOWNS)) return;
@@ -182,11 +182,12 @@ public final class Menus {
                 gui.set(cfgSlot(base + "npcs", 30), cfgIcon(base + "npcs", Material.PIGLIN_HEAD)
                         .name(msg().get(mt + "npcs-name")).lore(msg().list(mt + "npcs-lore")).build(), e -> villageNpcMenu(p));
             }
-            // banner: diplomacy - locked until its upgrade exists
+            // banner: diplomacy (needs the tier perk politics)
+            boolean politics = plugin().diplomacy().hasPolitics(town);
             gui.set(cfgSlot(base + "diplomacy", 32), cfgIcon(base + "diplomacy", Material.RED_BANNER)
-                    .name(msg().get(mt + "diplomacy-name")).lore(msg().list(mt + "diplomacy-lore"))
+                    .name(msg().get(mt + "diplomacy-name")).lore(msg().list(politics ? mt + "diplomacy-lore" : mt + "diplomacy-locked-lore"))
                     .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
-                    e -> msg().send(p, "gui.town-menu.diplomacy-locked"));
+                    e -> DiplomacyMenus.list(p, 0));
         }
 
         // every other empty slot: black panes

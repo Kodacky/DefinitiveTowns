@@ -186,7 +186,7 @@ public final class DtCommand implements TabExecutor {
                 r = plugin.towns().join(p, a[1]);
             }
             case "relation", "relations" -> {
-                String use = "town relation <town> <truce|trade|war|neutral> | accept <town> | decline <town> | list";
+                String use = "town relation <town> <peace|trade|war|ceasefire> | accept <town> | decline <town> | list";
                 if (a.length < 2 || a[1].equalsIgnoreCase("list")) {
                     Town own = plugin.towns().townOf(p.getUniqueId());
                     if (own == null) { plugin.messages().send(p, "town.not-in-town"); return; }
@@ -201,9 +201,11 @@ public final class DtCommand implements TabExecutor {
                 } else {
                     if (a.length < 3) { usage(p, use); return; }
                     com.definitivetowns.town.DiplomacyService.Relation rel;
-                    try {
+                    if (a[2].equalsIgnoreCase("ceasefire")) rel = com.definitivetowns.town.DiplomacyService.Relation.NEUTRAL;
+                    else try {
                         rel = com.definitivetowns.town.DiplomacyService.Relation.valueOf(a[2].toUpperCase(Locale.ROOT));
                     } catch (IllegalArgumentException ex) { usage(p, use); return; }
+                    if (rel == com.definitivetowns.town.DiplomacyService.Relation.NEUTRAL && !a[2].equalsIgnoreCase("ceasefire")) { usage(p, use); return; }
                     r = plugin.diplomacy().propose(p, a[1], rel);
                 }
             }

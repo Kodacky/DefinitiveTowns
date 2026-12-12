@@ -2,6 +2,18 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.12 — Diplomacy menu
+- The banner in the Town Management Menu opens **Diplomacy** (needs the tier perk `politics`): laid out like the
+  residents menu, a banner per other Town - grey neutral, green peace, blue trade treaty, red war - with leader,
+  residents, rank, time left and pending offers. Click = that town's menu (Ask for Peace, Ask for a Trade Treaty,
+  Declare War); right-click a red banner = ask for a ceasefire.
+- Relations reworked: Truce is now **Peace** (players of the two towns can't hurt each other). Peace and Trade
+  Treaty must be accepted and last 30 days (`diplomacy.peace-days` / `trade-days`), no cooldown. War is declared
+  at once, ends after 7 days or when the other side accepts a ceasefire; the declarer waits 3 days before
+  declaring war on the same town again (`diplomacy.war`). **War is switched off for now** (`war.enabled: false`).
+  Ending an agreement early ("neutral") is gone; `/dt town relation <town> <peace|trade|war|ceasefire>`.
+- Agreements and wars end on time (checked every minute) and both towns are told.
+
 ## 0.28.11 — tweak
 - Towns have their own Town Management Menu again (design 2026-12-12, config.yml `town-main-menu`, messages
   `gui.town-menu`): the village layout plus a piglin head (slot 30) that opens the townsfolk menu and a banner

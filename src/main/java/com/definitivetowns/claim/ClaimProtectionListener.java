@@ -123,6 +123,16 @@ public final class ClaimProtectionListener implements Listener {
         Player attacker = attacker(e.getDamager());
         if (attacker == null) return;
         Entity victim = e.getEntity();
+        if (victim instanceof Player hurt && !hurt.equals(attacker)) {
+            // towns at peace can't hurt each other's people (diplomacy)
+            var a = plugin.towns().townOf(attacker.getUniqueId());
+            var b = plugin.towns().townOf(hurt.getUniqueId());
+            if (a != null && b != null && plugin.diplomacy().relation(a, b) == com.definitivetowns.town.DiplomacyService.Relation.PEACE) {
+                e.setCancelled(true);
+                plugin.messages().send(attacker, "diplomacy.peace-no-pvp", "town", b.name());
+                return;
+            }
+        }
         Claim claim = claims().at(victim.getLocation());
         if (claim == null) return;
         if (victim instanceof Player) {
