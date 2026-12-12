@@ -31,7 +31,7 @@ public final class ForgeService {
     private final NamespacedKey socketsKey;
 
     /** A gem (gems.yml): socketed into weapons at the forge. */
-    public record Gem(String id, String category, Material material, int modelData, double damagePercent, double defensePercent) {
+    public record Gem(String id, String category, Material material, int modelData, boolean glow, double damagePercent, double defensePercent) {
     }
 
     private final java.util.Map<String, Gem> gems = new java.util.LinkedHashMap<>();
@@ -53,8 +53,9 @@ public final class ForgeService {
             ConfigurationSection g = root.getConfigurationSection(id);
             if (g == null) continue;
             gems.put(id, new Gem(id, g.getString("category", "damage").toLowerCase(Locale.ROOT),
-                    plugin.compat().material(g.getString("material"), Material.AMETHYST_SHARD),
-                    g.getInt("custom-model-data", 0), g.getDouble("damage-percent", 0), g.getDouble("defense-percent", 0)));
+                    // "icon" replaced "material" (0.27.4), so changed looks reach servers that already have gems.yml
+                    plugin.compat().material(g.getString("icon", g.getString("material")), Material.AMETHYST_SHARD),
+                    g.getInt("custom-model-data", 0), g.getBoolean("glow", false), g.getDouble("damage-percent", 0), g.getDouble("defense-percent", 0)));
         }
     }
 
@@ -77,7 +78,7 @@ public final class ForgeService {
         lore.add(msg.get("gems.fits", "items", fitsText(g)));
         lore.addAll(msg.list("gems.use"));
         ItemStack it = new ItemBuilder(g.material()).name(msg.get("gems." + g.id() + ".name")).lore(lore)
-                .modelData(g.modelData()).flags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP, ItemFlag.HIDE_ATTRIBUTES).build();
+                .modelData(g.modelData()).glow(g.glow()).flags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP, ItemFlag.HIDE_ATTRIBUTES).build();
         ItemMeta meta = it.getItemMeta();
         if (meta != null) {
             meta.getPersistentDataContainer().set(gemKey, PersistentDataType.STRING, g.id());

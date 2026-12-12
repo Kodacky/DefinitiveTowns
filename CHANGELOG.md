@@ -2,6 +2,10 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.27.4 — tweak
+- Ruby gems look like tier 1 redstone, tier 2 enchanted redstone, tier 3 enchanted redstone block. Gems have
+  `icon` (replaces `material`, so the new looks reach existing gems.yml files) and `glow` for the enchanted look.
+
 ## 0.27.3 — admin tool
 - `/dt admin balance <player>` shows a player's wallet and personal account; `add`, `remove` and `set <amount>`
   change the wallet, or the personal account with `account` at the end
