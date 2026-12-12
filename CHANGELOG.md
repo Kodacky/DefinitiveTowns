@@ -2,6 +2,12 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.10 — tweak
+- Each townsfolk's forge only works items of their trade (town-npcs.yml `forge`, a new key per NPC):
+  Miner - pickaxes and shovels; Lumberjack - axes; Wizard - staffs; General - swords, bows, crossbows, tridents,
+  maces; Armorer - armour. Others forge nothing. The forge's info sign says what the NPC works
+  (messages.yml `town-npcs.<id>.forge-items`); other items get a "not my trade" message.
+
 ## 0.28.9 — the Flea Market
 - The Exchange is now the **Flea Market**, so it no longer sounds like the Banker's Gold Exchange: menus, texts,
   `flea-market.yml` (was exchange.yml), `modules.flea-market`, config.yml `flea-market-gui` / `-purchase-gui` /

@@ -256,12 +256,14 @@ town-npcs:
   real_estate:
     name: "&6&lSteve &7the Real Estate Manager"
     title: "&8Steve the Real Estate Manager"
+    forge-items: "&8nothing"
     lore:
       - "&7Knows the worth of every plot from"
       - "&7the river bank to the town walls."
   miner:
     name: "&8&lJerry &7the Miner"
     title: "&8Jerry the Miner"
+    forge-items: "&fpickaxes and shovels"
     upgrade-lore:
       - "&7Train the miner in deeper veins and"
       - "&7sharper bargains."
@@ -277,6 +279,7 @@ town-npcs:
   lumberjack:
     name: "&2&lJohn &7the Lumberjack"
     title: "&8John the Lumberjack"
+    forge-items: "&faxes"
     upgrade-lore:
       - "&7Train the lumberjack to fell the"
       - "&7finest timber."
@@ -292,18 +295,21 @@ town-npcs:
   wizard:
     name: "&5&lXardas &7the Wizard"
     title: "&8Xardas the Wizard"
+    forge-items: "&fstaffs"
     lore:
       - "&7Speaks with the winds and reads the"
       - "&7stars. Rarely leaves his tower."
   general:
     name: "&c&lGeneral Gerard"
     title: "&8General Gerard"
+    forge-items: "&fswords, bows, crossbows, tridents and maces"
     lore:
       - "&7Veteran of a hundred battles. His"
       - "&7soldiers would follow him anywhere."
   armorer:
     name: "&b&lSara &7the Armorer"
     title: "&8Sara the Armorer"
+    forge-items: "&farmour"
     lore:
       - "&7Forges plate that turns the sharpest"
       - "&7blade. Her hammer never rests."
@@ -474,6 +480,7 @@ forge:
   upgraded: "%prefix%&aThe hammer rings: %item% &ais now %rarity% &7(+%percent%% damage)&a!"
   upgraded-armor: "%prefix%&aThe hammer rings: %item% &ais now %rarity% &7(+%percent%% armour)&a!"
   not-upgradeable: "%prefix%&cThe forge only works weapons, tools, staffs and armour."
+  wrong-profession: "%prefix%&c%npc% &cshakes their head: \"Not my trade. I only work %items%&c.\""
   max-rarity: "%prefix%&6This weapon is already Legendary."
   not-enough-stars: "%prefix%&cYou need &d%stars%x Ascension Star &c(you have %have%)."
   not-enough-money: "%prefix%&cThe forge's price is &6%money%&c."
@@ -1227,6 +1234,8 @@ gui:
       - "&6✦ Ascension &7(right): Ascension Stars"
       - "&7and coin raise the weapon's rarity"
       - "&7and its damage."
+      - ""
+      - "&7%npc% &7works: %items%"
       - ""
       - "&eClick a weapon in your inventory"
     frame-empty-name: "&7&lEmpty anvil"

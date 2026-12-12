@@ -318,6 +318,25 @@ public final class ForgeService {
         return multiplier(rarity(it)) / multiplier(base);
     }
 
+    /**
+     * Whether this townsfolk works this item at their forge (town-npcs.yml {@code forge}: materials, modded keys,
+     * #tags, patterns like "*_PICKAXE", or "staffs"). An NPC without a forge list forges nothing.
+     */
+    public boolean forges(com.definitivetowns.town.TownNpcService.Def d, ItemStack it) {
+        if (d == null || it == null) return false;
+        Material m = it.getType();
+        for (String spec : d.forge()) {
+            if (spec.equalsIgnoreCase("staffs")) {
+                if (plugin.staffs() != null && plugin.staffs().of(it) != null) return true;
+            } else if (spec.contains("*")) {
+                if (m.name().matches(spec.toUpperCase(Locale.ROOT).replace("*", ".*"))) return true;
+            } else if (plugin.compat().materials(spec).contains(m)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Weapons with our damage numbers (combat.yml weapons / ranged, staffs), not custom items or forge.yml exclude. */
     public boolean upgradeable(ItemStack it) {
         if (it == null || it.getType().isAir() || it.getAmount() != 1) return false;

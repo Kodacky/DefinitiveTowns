@@ -63,7 +63,7 @@ public final class ForgeMenu {
         ItemStack accent = Menus.accentPane(BASE);
         for (int s : cfg().getIntegerList(BASE + "accent.slots")) gui.set(s, accent);
         gui.set(Menus.cfgSlot(BASE + "info", 4), Menus.cfgIcon(BASE + "info", Material.ANVIL)
-                .name(Menus.msg().get(MT + "info-name", "npc", tn.name(d))).lore(Menus.msg().list(MT + "info-lore", "npc", tn.name(d))).build());
+                .name(Menus.msg().get(MT + "info-name", "npc", tn.name(d))).lore(Menus.msg().list(MT + "info-lore", "npc", tn.name(d), "items", Menus.msg().get("town-npcs." + d.id() + ".forge-items"))).build());
         gui.set(Menus.cfgSlot(BASE + "back", 49), Menus.cfgIcon(BASE + "back", Material.ARROW).name(Menus.msg().get("gui.back")).build(),
                 e -> tn.open(p, npc)); // the close handler gives the weapon back
         render();
@@ -222,6 +222,12 @@ public final class ForgeMenu {
         }
         if (!forge.upgradeable(clicked)) {
             Menus.msg().send(p, "forge.not-upgradeable");
+            return;
+        }
+        var def = Menus.plugin().townNpcs().defOfNpc(npc);
+        if (!forge.forges(def, clicked)) {
+            Menus.msg().send(p, "forge.wrong-profession", "npc", Menus.plugin().townNpcs().name(def),
+                    "items", Menus.msg().get("town-npcs." + def.id() + ".forge-items"));
             return;
         }
         if (weapon != null) giveBackQuietly();

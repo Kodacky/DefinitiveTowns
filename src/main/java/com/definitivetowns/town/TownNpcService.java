@@ -43,7 +43,8 @@ public final class TownNpcService {
     public record Def(String id, Material icon, double price, String entity,
                       String variant, String skinType, String skinValue,
                       List<Double> health, Map<Integer, Integer> maxTier, List<Double> upgradePrices,
-                      List<String> upgradeIcons, List<Integer> upgradeQuests, Map<String, List<Double>> effects) {
+                      List<String> upgradeIcons, List<Integer> upgradeQuests, Map<String, List<Double>> effects,
+                      List<String> forge) {
     }
 
     private final DefinitiveTowns plugin;
@@ -79,7 +80,7 @@ public final class TownNpcService {
                     s.getString("variant", ""), s.getString("skin.type", ""), s.getString("skin.value", ""),
                     s.getDoubleList("health"), maxTier,
                     s.getDoubleList("upgrade-prices"), s.getStringList("upgrade-icons"), s.getIntegerList("upgrade-quests"),
-                    effects));
+                    effects, s.getStringList("forge")));
         }
         plugin.getLogger().info("Loaded " + defs.size() + " town NPCs.");
         for (Def d : defs.values()) {

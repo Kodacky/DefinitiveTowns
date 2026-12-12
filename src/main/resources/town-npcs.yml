@@ -25,6 +25,9 @@
 #    effects            what each tier gives (tier 1 first):
 #                         treasury-limit       town treasury limit (Banker)
 #                         sell-bonus-percent   better price when selling to the NPC (Miner, Lumberjack)
+#    forge              what the NPC works at their forge (anvil in their menu): materials, modded keys, #tags,
+#                       patterns like "*_PICKAXE", or "staffs". No list = they forge nothing.
+#                       What it says in their forge: messages.yml town-npcs.<id>.forge-items
 #  Villages buy townsfolk in the Village NPC menu (config.yml village-npc-menu: icon, slot and price there).
 # ============================================================================
 npcs:
@@ -48,6 +51,7 @@ npcs:
     variant: STEVE
   miner:
     icon: NETHERITE_PICKAXE
+    forge: ["*_PICKAXE", "*_SHOVEL"]
     price: 50000
     entity: "easy_npc:humanoid"
     variant: KAI
@@ -59,6 +63,7 @@ npcs:
     upgrade-icons: [WOODEN_PICKAXE, STONE_PICKAXE, IRON_PICKAXE, DIAMOND_PICKAXE, NETHERITE_PICKAXE]
   lumberjack:
     icon: NETHERITE_AXE
+    forge: ["*_AXE"]
     price: 50000
     entity: "easy_npc:humanoid"
     variant: FARMER_01
@@ -70,16 +75,19 @@ npcs:
     upgrade-icons: [WOODEN_AXE, STONE_AXE, IRON_AXE, DIAMOND_AXE, NETHERITE_AXE]
   wizard:
     icon: BREEZE_ROD
+    forge: [staffs]
     price: 50000
     entity: "easy_npc:humanoid_slim"
     variant: MAGE_01
   general:
     icon: NETHERITE_SWORD
+    forge: ["*_SWORD", BOW, CROSSBOW, TRIDENT, MACE]
     price: 50000
     entity: "easy_npc:humanoid"
     variant: KNIGHT_01
   armorer:
     icon: NETHERITE_CHESTPLATE
+    forge: ["*_HELMET", "*_CHESTPLATE", "*_LEGGINGS", "*_BOOTS"]
     price: 50000
     entity: "easy_npc:humanoid"
     variant: KNIGHT_02
