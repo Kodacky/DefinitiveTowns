@@ -84,8 +84,9 @@ public final class ConfigManager {
      * Values a server owner changed themselves are never touched.
      */
     private static final Object[][] MIGRATIONS = {
-            // 0.28.4: the village menu's bottom-left pane next to the lectern is black, not blue
+            // 0.28.4 / 0.28.5: village menu - black pane bottom-left of the lectern (30), blue pane left of the minecart (39)
             {MAIN, "village-main-menu.accent.slots", List.of(1, 7, 9, 10, 13, 16, 17, 21, 23, 28, 30, 31, 34, 36, 41, 44, 46, 47, 51, 52)},
+            {MAIN, "village-main-menu.accent.slots", List.of(1, 7, 9, 10, 13, 16, 17, 21, 23, 28, 31, 34, 36, 41, 44, 46, 47, 51, 52)},
     };
 
     private void migrate(String name, YamlConfiguration cfg, YamlConfiguration defaults) {

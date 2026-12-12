@@ -2,6 +2,9 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.5 — bugfix
+- Village menu: the pane left of the minecart (slot 39) is blue.
+
 ## 0.28.4 — bugfix
 - Village menu: the pane at the bottom left of the lectern (slot 30) is black, not blue. Changed bundled values now
   reach existing config files too, as long as the server still has the old value (ConfigManager migrations).
