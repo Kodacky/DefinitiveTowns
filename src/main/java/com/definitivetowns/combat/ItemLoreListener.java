@@ -144,7 +144,7 @@ public final class ItemLoreListener implements Listener {
         List<Integer> ranged = combat.getIntegerList("ranged." + name);
         if (ranged.size() >= 2) stats.add(forge.damageLine("item-tooltip.ranged", ranged.get(0), ranged.get(1), item));
         double armor = combat.getDouble("armor." + name, 0);
-        if (armor > 0) stats.add(msg.get("item-tooltip.armor", "armor", Text.num(armor)));
+        if (armor > 0) stats.add(forge.armorLine(armor, item));
         if (stats.isEmpty()) return List.of();
 
         String kind = kind(name);
@@ -153,8 +153,11 @@ public final class ItemLoreListener implements Listener {
         out.add(msg.get("item-tooltip.kind", "kind", msg.get("item-tooltip.kinds." + kind.toLowerCase(java.util.Locale.ROOT))));
         out.add("");
         out.addAll(stats);
-        String sockets = forge.socketLine(item);
-        if (sockets != null) out.add(sockets);
+        List<String> sockets = forge.socketLines(item);
+        if (!sockets.isEmpty()) {
+            out.add("");
+            out.addAll(sockets);
+        }
         List<String> flavor = msg.list("item-tooltip.flavor." + name.toLowerCase(java.util.Locale.ROOT));
         if (flavor.isEmpty() && tier != null) flavor = msg.list("item-tooltip.flavor." + tier.toLowerCase(java.util.Locale.ROOT) + "-" + (armor > 0 ? "armor" : "weapon"));
         if (!flavor.isEmpty()) {

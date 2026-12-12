@@ -220,7 +220,7 @@ public final class DamageService {
         if (eq == null) return 0;
         double d = 0;
         for (ItemStack it : eq.getArmorContents()) {
-            if (it != null && !it.getType().isAir()) d += cfg().getDouble("armor." + it.getType().name(), 0);
+            if (it != null && !it.getType().isAir()) d += cfg().getDouble("armor." + it.getType().name(), 0) * plugin.forge().armorMultiplier(it);
         }
         if (e instanceof Player p) d *= 1 + plugin.stats().armorBonus(p);
         return d;

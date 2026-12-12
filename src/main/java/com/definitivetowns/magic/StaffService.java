@@ -144,8 +144,11 @@ public final class StaffService {
         lore.add(plugin.forge().damageLine("staffs.damage", s.min(), s.max(), it));
         lore.add(msg.get("staffs.speed", "speed", Text.num(s.attacksPerSecond())));
         lore.add(msg.get("staffs.range", "range", Text.num(s.range())));
-        String sockets = plugin.forge().socketLine(it);
-        if (sockets != null) lore.add(sockets);
+        List<String> sockets = plugin.forge().socketLines(it);
+        if (!sockets.isEmpty()) {
+            lore.add("");
+            lore.addAll(sockets);
+        }
         List<String> flavor = msg.list("staffs." + s.id() + ".flavor");
         if (!flavor.isEmpty()) {
             lore.add("");

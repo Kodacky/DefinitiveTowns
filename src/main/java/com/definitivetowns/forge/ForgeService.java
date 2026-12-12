@@ -31,7 +31,7 @@ public final class ForgeService {
     private final NamespacedKey socketsKey;
 
     /** A gem (gems.yml): socketed into weapons at the forge. */
-    public record Gem(String id, String category, Material material, int modelData, double damagePercent) {
+    public record Gem(String id, String category, Material material, int modelData, double damagePercent, double defensePercent) {
     }
 
     private final java.util.Map<String, Gem> gems = new java.util.LinkedHashMap<>();
@@ -54,7 +54,7 @@ public final class ForgeService {
             if (g == null) continue;
             gems.put(id, new Gem(id, g.getString("category", "damage").toLowerCase(Locale.ROOT),
                     plugin.compat().material(g.getString("material"), Material.AMETHYST_SHARD),
-                    g.getInt("custom-model-data", 0), g.getDouble("damage-percent", 0)));
+                    g.getInt("custom-model-data", 0), g.getDouble("damage-percent", 0), g.getDouble("defense-percent", 0)));
         }
     }
 
@@ -73,6 +73,8 @@ public final class ForgeService {
         List<String> lore = new java.util.ArrayList<>(msg.list("gems." + g.id() + ".lore"));
         lore.add("");
         if (g.damagePercent() != 0) lore.add(msg.get("gems.stat-damage", "percent", com.definitivetowns.util.Text.num(g.damagePercent())));
+        if (g.defensePercent() != 0) lore.add(msg.get("gems.stat-defense", "percent", com.definitivetowns.util.Text.num(g.defensePercent())));
+        lore.add(msg.get("gems.fits", "items", fitsText(g)));
         lore.addAll(msg.list("gems.use"));
         ItemStack it = new ItemBuilder(g.material()).name(msg.get("gems." + g.id() + ".name")).lore(lore)
                 .modelData(g.modelData()).flags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP, ItemFlag.HIDE_ATTRIBUTES).build();
@@ -143,20 +145,60 @@ public final class ForgeService {
                 "gem_max", com.definitivetowns.combat.ItemLoreListener.dmg(max * rarity * gem));
     }
 
-    /** "Gems: ◆ ◇ ◇" - one symbol per socket (messages.yml gems), null when the item has no sockets. */
-    public String socketLine(ItemStack it) {
-        if (it == null || !plugin.isEnabled(com.definitivetowns.Feature.FORGE)) return null;
+    /**
+     * One tooltip line per socket (as many as the rarity opens): "◇ - Empty Socket" or "❖ - Ruby" with the ❖ in the
+     * gem's category colour (messages.yml gems.socket-empty / socket-gem). Empty when the item has no sockets.
+     */
+    public List<String> socketLines(ItemStack it) {
+        if (it == null || !plugin.isEnabled(com.definitivetowns.Feature.FORGE)) return List.of();
         int sockets = sockets(it);
         List<String> in = socketed(it);
-        if (sockets <= 0 && in.isEmpty()) return null;
         var msg = plugin.messages();
-        StringBuilder sb = new StringBuilder();
+        List<String> out = new java.util.ArrayList<>();
         for (int i = 0; i < Math.max(sockets, in.size()); i++) {
-            if (i > 0) sb.append(' ');
             Gem g = i < in.size() ? gems.get(in.get(i)) : null;
-            sb.append(g != null ? symbol(g) : msg.raw("gems.empty-symbol"));
+            out.add(g == null ? msg.get("gems.socket-empty", "symbol", msg.raw("gems.empty-symbol"))
+                    : msg.get("gems.socket-gem", "symbol", symbol(g), "gem", msg.get("gems." + g.id() + ".name")));
         }
-        return msg.get("gems.sockets-line", "sockets", sb.toString());
+        return out;
+    }
+
+    // ------------------------------------------------------------------ what fits where
+
+    /** Kinds of an item for gems.yml categories: weapon, tool, armor, staff. */
+    public java.util.Set<String> kinds(ItemStack it) {
+        java.util.Set<String> k = new java.util.HashSet<>();
+        if (it == null) return k;
+        if (plugin.staffs() != null && plugin.staffs().of(it) != null) {
+            k.add("staff");
+            k.add("weapon");
+            return k;
+        }
+        String n = it.getType().name();
+        if (n.endsWith("_SWORD") || n.endsWith("_AXE") || n.equals("BOW") || n.equals("CROSSBOW") || n.equals("TRIDENT") || n.equals("MACE")) k.add("weapon");
+        if (n.endsWith("_PICKAXE") || n.endsWith("_SHOVEL") || n.endsWith("_HOE") || n.endsWith("_AXE")) k.add("tool");
+        if (plugin.configs().get("combat.yml").getDouble("armor." + n, 0) > 0) k.add("armor");
+        if (k.isEmpty() && (plugin.configs().get("combat.yml").isList("weapons." + n) || plugin.configs().get("combat.yml").isList("ranged." + n))) k.add("weapon");
+        return k;
+    }
+
+    private List<String> allowedKinds(Gem g) {
+        return plugin.configs().get("gems.yml").getStringList("categories." + g.category() + ".items");
+    }
+
+    /** Whether a gem may be set into an item (gems.yml categories.<category>.items). */
+    public boolean fits(Gem g, ItemStack it) {
+        java.util.Set<String> kinds = kinds(it);
+        for (String a : allowedKinds(g)) if (kinds.contains(a.toLowerCase(Locale.ROOT))) return true;
+        return false;
+    }
+
+    /** "weapons", "armour and shields"... for messages. */
+    public String fitsText(Gem g) {
+        var msg = plugin.messages();
+        List<String> names = new java.util.ArrayList<>();
+        for (String a : allowedKinds(g)) names.add(msg.raw("gems.kinds." + a.toLowerCase(Locale.ROOT)));
+        return String.join(msg.raw("gems.kinds-separator"), names);
     }
 
     /** A gem's tooltip symbol: the ❖ in its category's colour (messages.yml gems.category-symbols). */
@@ -207,6 +249,49 @@ public final class ForgeService {
         return s == null ? 0 : s.getDouble("money", 0);
     }
 
+    /** Armour gained by a step (forge.yml upgrades.<rarity>.armor-percent; armour pieces). */
+    public double stepArmorPercent(int toRarity) {
+        ConfigurationSection s = step(toRarity);
+        return s == null ? 0 : s.getDouble("armor-percent", s.getDouble("damage-percent", 0));
+    }
+
+    public boolean isArmor(ItemStack it) {
+        return it != null && plugin.configs().get("combat.yml").getDouble("armor." + it.getType().name(), 0) > 0;
+    }
+
+    /** What a step raises on this item in percent: armour for armour pieces, damage for the rest. */
+    public double stepPercent(ItemStack it, int toRarity) {
+        return isArmor(it) ? stepArmorPercent(toRarity) : stepPercent(toRarity);
+    }
+
+    /** Armour multiplier of an armour piece: rarity steps (compounding), then defence gems on top. */
+    public double armorMultiplier(ItemStack it) {
+        if (!plugin.isEnabled(com.definitivetowns.Feature.FORGE) || it == null || it.getType().isAir()) return 1;
+        double m = 1;
+        for (int i = 1; i <= rarity(it) && i < RARITIES.size(); i++) m *= 1 + stepArmorPercent(i) / 100.0;
+        return m * (1 + gemDefensePercent(it) / 100.0);
+    }
+
+    public double gemDefensePercent(ItemStack it) {
+        double sum = 0;
+        for (String id : socketed(it)) {
+            Gem g = gems.get(id);
+            if (g != null) sum += g.defensePercent();
+        }
+        return sum;
+    }
+
+    /** The armour line of a tooltip, green with the gems' share when defence gems add some. */
+    public String armorLine(double armor, ItemStack it) {
+        var msg = plugin.messages();
+        double rarity = 1;
+        for (int i = 1; i <= rarity(it) && i < RARITIES.size(); i++) rarity *= 1 + stepArmorPercent(i) / 100.0;
+        double gem = gemDefensePercent(it) / 100.0;
+        String total = com.definitivetowns.combat.ItemLoreListener.dmg(armor * rarity * (1 + gem));
+        if (gem == 0) return msg.get("item-tooltip.armor", "armor", total);
+        return msg.get("item-tooltip.armor-gems", "armor", total, "gem", com.definitivetowns.combat.ItemLoreListener.dmg(armor * rarity * gem));
+    }
+
     public int stepStars(int toRarity) {
         ConfigurationSection s = step(toRarity);
         return s == null ? 0 : s.getInt("stars", 0);
@@ -237,7 +322,7 @@ public final class ForgeService {
         for (String ex : cfg().getStringList("exclude")) if (plugin.compat().matches(ex, it.getType())) return false;
         var combat = plugin.configs().get("combat.yml");
         String name = it.getType().name();
-        return combat.isList("weapons." + name) || combat.isList("ranged." + name);
+        return combat.isList("weapons." + name) || combat.isList("ranged." + name) || combat.getDouble("armor." + name, 0) > 0;
     }
 
     // ------------------------------------------------------------------ Ascension Stars
@@ -298,8 +383,9 @@ public final class ForgeService {
         it.setItemMeta(meta);
         refresh(it);
         p.playSound(p.getLocation(), org.bukkit.Sound.BLOCK_ANVIL_USE, 0.8f, 1.1f);
-        return Result.ok("forge.upgraded", "item", name(it), "rarity", plugin.messages().get("forge.rarity-names." + RARITIES.get(to)),
-                "percent", com.definitivetowns.util.Text.num(stepPercent(to)));
+        return Result.ok(isArmor(it) ? "forge.upgraded-armor" : "forge.upgraded", "item", name(it),
+                "rarity", plugin.messages().get("forge.rarity-names." + RARITIES.get(to)),
+                "percent", com.definitivetowns.util.Text.num(stepPercent(it, to)));
     }
 
     /** Rebuilds an item's tooltip after its rarity or gems changed. */

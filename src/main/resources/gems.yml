@@ -6,8 +6,16 @@
 #
 #  Per gem:  category (damage / defense / utility / magic - the colour of its ❖ in tooltips: red, orange, grey,
 #            purple; messages.yml gems.category-symbols), material + custom-model-data (the item),
-#            damage-percent (more weapon damage)
+#            damage-percent (more weapon damage), defense-percent (more armour)
 # ============================================================================
+# Which items each gem category fits. Kinds: weapon (swords, axes, bows, crossbows, tridents, maces, staffs),
+# tool (pickaxes, shovels, hoes, axes), armor (helmets, chestplates, leggings, boots), staff.
+categories:
+  damage: {items: [weapon]}
+  defense: {items: [armor]}
+  utility: {items: [tool]}
+  magic: {items: [staff]}
+
 # true = clicking a set gem in the forge takes it out again (back to the inventory)
 removable: true
 
@@ -27,3 +35,18 @@ gems:
     material: RED_CANDLE
     custom-model-data: 0
     damage-percent: 15
+  chipped_amber:
+    category: defense
+    material: ORANGE_DYE
+    custom-model-data: 0
+    defense-percent: 5
+  amber:
+    category: defense
+    material: HONEYCOMB
+    custom-model-data: 0
+    defense-percent: 10
+  flawless_amber:
+    category: defense
+    material: ORANGE_CANDLE
+    custom-model-data: 0
+    defense-percent: 15

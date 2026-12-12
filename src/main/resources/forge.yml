@@ -3,14 +3,15 @@
 #  Common -> Uncommon -> Rare -> Epic -> Legendary. Every step adds its damage-percent of the damage so far, so the
 #  steps compound:  wooden sword 15-25 -> Uncommon 16.5-27.5 -> Rare 19-31.6 -> Epic 22.8-37.9 -> Legendary 28.5-47.4
 #  (x1.10, x1.265, x1.518, x1.898). Strength and class bonuses then apply on top as before.
-#  Weapons: everything with damage in combat.yml (weapons, ranged) and staffs; not custom items, not `exclude`.
+#  Items: everything with damage or armour in combat.yml (weapons, ranged, armor) and staffs; not custom items, not
+#  `exclude`. Armour pieces gain armor-percent instead of damage-percent.
 #  Texts: messages.yml forge.
 # ============================================================================
 upgrades:
-  uncommon:  {damage-percent: 10, money: 250,  stars: 1}
-  rare:      {damage-percent: 15, money: 500,  stars: 3}
-  epic:      {damage-percent: 20, money: 1500, stars: 5}
-  legendary: {damage-percent: 25, money: 5000, stars: 10}
+  uncommon:  {damage-percent: 10, armor-percent: 10, money: 250,  stars: 1}
+  rare:      {damage-percent: 15, armor-percent: 15, money: 500,  stars: 3}
+  epic:      {damage-percent: 20, armor-percent: 20, money: 1500, stars: 5}
+  legendary: {damage-percent: 25, armor-percent: 25, money: 5000, stars: 10}
 
 # Gem sockets per rarity (gems.yml). They open from the bottom of the forge menu up.
 gem-sockets:

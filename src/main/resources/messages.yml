@@ -555,14 +555,16 @@ forge:
     epic: "&5Epic"
     legendary: "&6Legendary"
   upgraded: "%prefix%&aThe hammer rings: %item% &ais now %rarity% &7(+%percent%% damage)&a!"
-  not-upgradeable: "%prefix%&cThe forge can only raise weapons (swords, axes, tools, bows, staffs...)."
+  upgraded-armor: "%prefix%&aThe hammer rings: %item% &ais now %rarity% &7(+%percent%% armour)&a!"
+  not-upgradeable: "%prefix%&cThe forge only works weapons, tools, staffs and armour."
   max-rarity: "%prefix%&6This weapon is already Legendary."
   not-enough-stars: "%prefix%&cYou need &d%stars%x Ascension Star &c(you have %have%)."
   not-enough-money: "%prefix%&cThe forge's price is &6%money%&c."
 
 gems:
-  # one symbol per socket in a weapon's tooltip: an empty socket, or a ❖ in the colour of the gem's category
-  sockets-line: "&7Gems: %sockets%"
+  # one tooltip line per socket (as many as the rarity opens); the ❖ takes the colour of the gem's category
+  socket-empty: "%symbol% &8- &7Empty Socket"
+  socket-gem: "%symbol% &8- %gem%"
   empty-symbol: "&8◇"
   category-symbols:
     damage: "&c❖"
@@ -570,6 +572,15 @@ gems:
     utility: "&7❖"
     magic: "&5❖"
   stat-damage: "&c⚔ &7Weapon damage: &a+%percent%%"
+  stat-defense: "&9⛨ &7Armour: &a+%percent%%"
+  fits: "&7Fits: &f%items%"
+  kinds:
+    weapon: "weapons"
+    tool: "tools"
+    armor: "armour"
+    staff: "staffs"
+  kinds-separator: "&7, &f"
+  wrong-item: "%prefix%&c%gem% &cdoesn't fit this item - it only fits %items%&c."
   use:
     - ""
     - "&8Set it into a weapon at a townsfolk's forge"
@@ -585,6 +596,19 @@ gems:
     name: "&c&lRuby"
     lore:
       - "&7Blood-red and burning within."
+  chipped_amber:
+    name: "&6Chipped Amber"
+    lore:
+      - "&7A cloudy stone that hardens"
+      - "&7whatever it is set into."
+  amber:
+    name: "&6&lAmber"
+    lore:
+      - "&7Golden resin, hard as a shield."
+  flawless_amber:
+    name: "&6&lFlawless Amber"
+    lore:
+      - "&7Clear as honey, tough as iron."
   flawless_ruby:
     name: "&4&lFlawless Ruby"
     lore:
@@ -801,6 +825,7 @@ item-tooltip:
   ranged-gems: "&a➶ &7Ranged: &a%min% &7- &a%max% &a+(%gem_min%-%gem_max%) &8(full draw)"
   ranged: "&a➶ &7Ranged: &f%min% &7- &f%max% &8(full draw)"
   armor: "&9⛨ &7Armour: &f%armor%"
+  armor-gems: "&9⛨ &7Armour: &a%armor% &a+(%gem%)"
   speed: "&e⚡ &7Speed: %speed%"
   speeds:
     quick: "&aQuick"
@@ -1490,6 +1515,7 @@ gui:
       - "&7No weapon on the anvil."
     gem-sign-sockets: "&7Sockets used: &f%used%&7/&f%open%"
     gem-sign-damage: "&c⚔ &7Damage: &a+%percent%%"
+    gem-sign-defense: "&9⛨ &7Armour: &a+%percent%%"
     gem-sign-none: "&8No gems set yet."
     ascend-name-no-item: "&8&lAscension"
     ascend-lore-no-item:
@@ -1501,6 +1527,7 @@ gui:
     ascend-name: "&6&lAscend to %rarity%"
     ascend-preview: "&7After the forge (%rarity%&7):"
     ascend-gain: "&7+&f%percent%% &7damage, &f%sockets% &7gem sockets"
+    ascend-gain-armor: "&7+&f%percent%% &7armour, &f%sockets% &7gem sockets"
     ascend-cost: "&7Cost: &6%money%"
     ascend-stars-ok: "&aYou have %have%/%need% Ascension Stars"
     ascend-stars-missing: "&cYou have %have%/%need% Ascension Stars"

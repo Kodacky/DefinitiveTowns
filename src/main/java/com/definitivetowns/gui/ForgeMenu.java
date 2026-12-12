@@ -130,9 +130,11 @@ public final class ForgeMenu {
         if (!has) sign.addAll(msg.list(MT + "gem-sign-no-item"));
         else {
             double dmg = forge.gemDamagePercent(weapon);
+            double def = forge.gemDefensePercent(weapon);
             sign.add(msg.get(MT + "gem-sign-sockets", "used", set.size(), "open", open));
             if (dmg != 0) sign.add(msg.get(MT + "gem-sign-damage", "percent", Text.num(dmg)));
-            else sign.add(msg.get(MT + "gem-sign-none"));
+            if (def != 0) sign.add(msg.get(MT + "gem-sign-defense", "percent", Text.num(def)));
+            if (dmg == 0 && def == 0) sign.add(msg.get(MT + "gem-sign-none"));
         }
         gui.set(Menus.cfgSlot(BASE + "gem-sign", 28), Menus.cfgIcon(BASE + "gem-sign", Material.OAK_HANGING_SIGN)
                 .name(msg.get(MT + "gem-sign-name")).lore(sign).build(), null);
@@ -162,7 +164,8 @@ public final class ForgeMenu {
                 lore.addAll(preview.getItemMeta().getLore());
                 lore.add("");
             }
-            lore.add(msg.get(MT + "ascend-gain", "percent", Text.num(forge.stepPercent(to)), "sockets", forge.sockets(to)));
+            lore.add(msg.get(forge.isArmor(weapon) ? MT + "ascend-gain-armor" : MT + "ascend-gain",
+                    "percent", Text.num(forge.stepPercent(weapon, to)), "sockets", forge.sockets(to)));
             lore.add(msg.get(MT + "ascend-cost", "money", Menus.money(price)));
             lore.add(msg.get(have >= need ? MT + "ascend-stars-ok" : MT + "ascend-stars-missing", "have", have, "need", need));
             lore.add("");
@@ -234,6 +237,10 @@ public final class ForgeMenu {
         var forge = forge();
         if (weapon == null) {
             Menus.msg().send(p, "gems.no-weapon");
+            return;
+        }
+        if (!forge.fits(gem, weapon)) {
+            Menus.msg().send(p, "gems.wrong-item", "gem", Menus.msg().get("gems." + gem.id() + ".name"), "items", forge.fitsText(gem));
             return;
         }
         List<String> set = forge.socketed(weapon);

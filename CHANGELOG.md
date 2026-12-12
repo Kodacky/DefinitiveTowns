@@ -2,6 +2,15 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.27.0 — gem sockets per line, gems by item kind, armour at the forge
+- Tooltips list one line per socket the rarity opens: "◇ - Empty Socket", or "❖ - <gem name>" with the ❖ in the
+  gem's category colour (`messages.yml gems.socket-empty / socket-gem`).
+- Gems only fit matching items (`gems.yml categories`): damage gems -> weapons, defence gems -> armour, utility gems
+  -> tools, magic gems -> staffs.
+- Armour can now be forged: each rarity step adds `armor-percent` armour (10 / 15 / 20 / 25%, compounding) and opens
+  a gem socket. New defence gems: Chipped Amber +5%, Amber +10%, Flawless Amber +15% armour (green "+(x)" in the
+  tooltip like damage gems).
+
 ## 0.26.1 — tweak
 - Gem symbols: every gem shows as ❖ in its category's colour - red = damage, orange = defensive, grey = mining and
   utility, purple = magic (`gems.yml category`, `messages.yml gems.category-symbols`). The rubies are damage gems.
