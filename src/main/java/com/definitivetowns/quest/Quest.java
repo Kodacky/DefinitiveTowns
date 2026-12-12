@@ -27,9 +27,6 @@ public record Quest(
 
     /** @param target material / entity type / "custom:&lt;item id&gt;"; ANY or empty matches everything */
     public record Objective(ObjectiveType type, String target, int amount, String description) {
-        public boolean tracked() {
-            return type != ObjectiveType.COLLECT_ITEM && type != ObjectiveType.REACH_LEVEL;
-        }
     }
 
     /** @param items entries like "DIAMOND:3" or "custom:bronze_sword:1"; commands use %player% */

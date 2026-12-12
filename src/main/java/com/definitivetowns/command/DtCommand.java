@@ -15,7 +15,6 @@ import com.definitivetowns.town.TownRole;
 import com.definitivetowns.util.Result;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
-import org.bukkit.block.Block;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -324,28 +323,7 @@ public final class DtCommand implements TabExecutor {
 
     private void market(Player p, String[] a) {
         if (!perm(p, "definitivetowns.market")) return;
-        if (a.length == 0 || a[0].equalsIgnoreCase("open")) {
-            if (plugin.isEnabled(com.definitivetowns.Feature.EXCHANGE)) com.definitivetowns.gui.ExchangeMenus.market(p, 0, null);
-            else Menus.market(p, 0);
-            return;
-        }
-        if (!perm(p, "definitivetowns.market.sell")) return;
-        Block target = p.getTargetBlockExact(5);
-        switch (a[0].toLowerCase(Locale.ROOT)) {
-            case "addchest" -> plugin.market().addChest(p, target).send(p);
-            case "removechest" -> plugin.market().removeChest(p, target).send(p);
-            case "price", "sell" -> {
-                if (a.length < 2) { usage(p, "market price <price per item>"); return; }
-                plugin.market().setPrice(p, p.getInventory().getItemInMainHand(), parseAmount(a[1])).send(p);
-            }
-            case "unprice" -> {
-                String key = plugin.market().itemKey(p.getInventory().getItemInMainHand());
-                if (key == null) { plugin.messages().send(p, "market.item-not-tradeable"); return; }
-                plugin.market().removeOffer(p, key).send(p);
-            }
-            case "offers" -> Menus.myOffers(p);
-            default -> usage(p, "market [open|addchest|removechest|price|unprice|offers]");
-        }
+        com.definitivetowns.gui.ExchangeMenus.market(p, 0, null);
     }
 
     // ------------------------------------------------------------------ admin
@@ -731,7 +709,6 @@ public final class DtCommand implements TabExecutor {
                 case "chunkwand" -> options.addAll(List.of("buy", "clear"));
                 case "plot" -> options.addAll(List.of("info", "buy", "sell", "unsell"));
                 case "cash" -> options.addAll(List.of("withdraw", "deposit", "townwithdraw", "towndeposit"));
-                case "market", "m" -> options.addAll(List.of("open", "addchest", "removechest", "price", "unprice", "offers"));
                 case "item" -> options.addAll(List.of("list", "give"));
                 case "admin" -> options.addAll(List.of("setlevel", "givexp", "addpoints", "cheat", "crops", "mob", "resetclass", "stars", "gem", "balance", "markettest"));
                 case "npc" -> options.addAll(List.of("create", "remove", "list", "clearforeign"));

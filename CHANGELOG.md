@@ -2,6 +2,17 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.8 — cleanup (code audit)
+- The old chest market is removed (MarketService, `/dt market addchest|removechest|price|unprice|offers`,
+  market.yml, its data file, menus, messages, `definitivetowns.market.sell`, `MarketPurchaseEvent`, the
+  `market_chests` placeholder). `/dt market` and the Market admin NPC open the Exchange.
+- Removed unused code: 7 unused methods (deliver-all for tier materials, NPC relocate, claimsOf, ...), unused
+  imports, the market-only diplomacy check.
+- messages.yml: about 200 lines of texts nothing used any more (legacy menus gui.treasury / cash / materials /
+  founding / members / settings / tier, old hire / upgrade / money-reward lines).
+- config.yml: unused keys removed (config-version, treasury / bank deposit and withdraw amounts, cash denominations,
+  town-tiers-gui, gui.materials, the UPGRADES NPC name, mod-support integrations for market and quests).
+
 ## 0.28.7 — tweak
 - The Town-only menus are gone for good (no switch): Town main menu, Town Upgrades, the Town NPC hiring menu and
   the orange accent panes, with their config.yml sections and messages. Towns use the Village menus.

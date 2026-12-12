@@ -109,12 +109,6 @@ public final class ClaimManager {
         return Collections.unmodifiableCollection(claims.values());
     }
 
-    public List<Claim> claimsOf(UUID owner) {
-        List<Claim> out = new ArrayList<>();
-        for (Claim c : claims.values()) if (c.owner().equals(owner)) out.add(c);
-        return out;
-    }
-
     /** Personal claims only (town land does not count towards the personal limit). */
     public List<Claim> personalClaimsOf(UUID owner) {
         List<Claim> out = new ArrayList<>();

@@ -6,8 +6,6 @@ import com.definitivetowns.claim.Claim;
 import com.definitivetowns.claim.ClaimFlag;
 import com.definitivetowns.config.Messages;
 import com.definitivetowns.economy.AccountActions;
-import com.definitivetowns.market.MarketEntry;
-import com.definitivetowns.market.MarketOffer;
 import com.definitivetowns.player.PlayerProfile;
 import com.definitivetowns.player.Stat;
 import com.definitivetowns.quest.Quest;
@@ -1374,60 +1372,6 @@ public final class Menus {
                     });
         }
         gui.set(45, GuiItems.back(), e -> town(p));
-        gui.set(53, GuiItems.close(), e -> p.closeInventory());
-        gui.fill(GuiItems.filler()).open(p);
-    }
-
-    // ------------------------------------------------------------------ market
-
-    public static void market(Player p, int page) {
-        if (!guard(p, Feature.MARKET)) return;
-        var mcfg = plugin().configs().market();
-        List<MarketEntry> entries = plugin().market().listings(p.getUniqueId());
-        int perPage = 45;
-        int pages = Math.max(1, (entries.size() + perPage - 1) / perPage);
-        int current = Math.max(0, Math.min(page, pages - 1));
-        Gui gui = new Gui(msg().get("gui.market.title", "page", current + 1, "pages", pages));
-        int left = mcfg.getInt("gui.buy-amounts.left", 1);
-        int shift = mcfg.getInt("gui.buy-amounts.shift-left", 16);
-        int right = mcfg.getInt("gui.buy-amounts.right", 64);
-        for (int i = 0; i < perPage && current * perPage + i < entries.size(); i++) {
-            MarketEntry en = entries.get(current * perPage + i);
-            String arrow = en.trendPercent() > 0.5 ? "&a▲" : en.trendPercent() < -0.5 ? "&c▼" : "&7■";
-            ItemStack icon = new ItemBuilder(en.icon()).addLore(msg().list("gui.market.entry-lore",
-                    "price", money(en.bestPrice()), "stock", en.stock(), "sellers", en.sellers(),
-                    "avg", money(en.averagePrice()), "last", money(en.lastPrice()),
-                    "trend", Text.color(arrow + " " + Text.one(en.trendPercent()) + "%"),
-                    "left", left, "shift", shift, "right", right)).build();
-            gui.set(i, icon, e -> {
-                int amount = e.isShiftClick() ? shift : e.isRightClick() ? right : left;
-                after(p, plugin().market().buy(p, en.itemKey(), amount), () -> market(p, current));
-            });
-        }
-        if (current > 0) gui.set(45, new ItemBuilder(Material.ARROW).name(msg().get("gui.previous")).build(), e -> market(p, current - 1));
-        gui.set(47, new ItemBuilder(Material.OAK_SIGN).name(msg().get("gui.market.help-name")).lore(msg().list("gui.market.help-lore")).build());
-        gui.set(49, new ItemBuilder(Material.CHEST).name(msg().get("gui.market.my-offers")).build(), e -> myOffers(p));
-        gui.set(51, GuiItems.close(), e -> p.closeInventory());
-        if (current < pages - 1) gui.set(53, new ItemBuilder(Material.ARROW).name(msg().get("gui.next")).build(), e -> market(p, current + 1));
-        gui.fill(GuiItems.filler()).open(p);
-    }
-
-    public static void myOffers(Player p) {
-        Gui gui = new Gui(msg().get("gui.market.my-offers-title"));
-        plugin().market().refreshSeller(p.getUniqueId());
-        int slot = 0;
-        for (MarketOffer o : plugin().market().offersOf(p.getUniqueId())) {
-            if (slot >= 45) break;
-            gui.set(slot++, new ItemBuilder(o.template()).addLore(msg().list("gui.market.offer-lore",
-                            "price", money(o.price()), "stock", plugin().market().stock(p.getUniqueId(), o.itemKey()))).build(),
-                    e -> {
-                        if (e.isShiftClick()) after(p, plugin().market().removeOffer(p, o.itemKey()), () -> myOffers(p));
-                    });
-        }
-        gui.set(45, GuiItems.back(), e -> market(p, 0));
-        gui.set(49, new ItemBuilder(Material.HOPPER).name(msg().get("gui.market.chests-name",
-                "used", plugin().market().chestsOf(p.getUniqueId()).size(),
-                "limit", plugin().market().chestLimit(p.getUniqueId()))).build());
         gui.set(53, GuiItems.close(), e -> p.closeInventory());
         gui.fill(GuiItems.filler()).open(p);
     }

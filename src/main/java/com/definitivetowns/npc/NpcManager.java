@@ -194,21 +194,6 @@ public final class NpcManager {
         return data.type() == NpcType.TOWN_NPC ? plugin.townNpcs().entityType(data.questGroup()) : desiredType(data.type());
     }
 
-    /** Moves an NPC: the data changes and the entity is spawned anew at the new place. */
-    public void relocate(String id, Location loc) {
-        NpcData old = npcs.get(id);
-        if (old == null) return;
-        Location prev = old.location();
-        if (prev != null && prev.getWorld().isChunkLoaded(old.chunkX(), old.chunkZ())) {
-            for (Entity e : prev.getChunk().getEntities()) if (id.equals(idOf(e))) e.remove();
-        }
-        NpcData moved = new NpcData(id, old.type(), old.name(), loc.getWorld().getName(), loc.getX(), loc.getY(), loc.getZ(),
-                loc.getYaw(), loc.getPitch(), old.entityType(), old.questGroup());
-        npcs.put(id, moved);
-        spawn(moved);
-        save(true);
-    }
-
     private void spawn(NpcData data) {
         Location loc = data.location();
         if (loc == null) return;
@@ -361,7 +346,7 @@ public final class NpcManager {
         switch (npc.type()) {
             case TOWN -> Menus.town(player);
             case BANKER -> Menus.treasury(player);
-            case MARKET -> Menus.market(player, 0);
+            case MARKET -> com.definitivetowns.gui.ExchangeMenus.market(player, 0, null);
             case QUEST -> Menus.quests(player, npc.questGroup());
             case STATS -> Menus.stats(player);
             case CLAIM -> Menus.claim(player);

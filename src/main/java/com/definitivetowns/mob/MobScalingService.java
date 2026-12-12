@@ -259,15 +259,10 @@ public final class MobScalingService {
         }
     }
 
-    /** Stored level of a mob, 0 if unscaled. Works with projectile shooters via {@link #levelOfDamager}. */
+    /** Stored level of a mob, 0 if unscaled. */
     public int level(Entity e) {
         Integer l = e.getPersistentDataContainer().get(plugin.keys().mobLevel, PersistentDataType.INTEGER);
         return l == null ? 0 : l;
-    }
-
-    public int levelOfDamager(Entity damager) {
-        if (damager instanceof org.bukkit.entity.Projectile p && p.getShooter() instanceof Entity shooter) return level(shooter);
-        return level(damager);
     }
 
     /**
@@ -305,11 +300,6 @@ public final class MobScalingService {
         Rank rank = rank(mob);
         return Text.replace(c.getString("kill-rewards.mob-name", "&7Lv.%level% %rank%&f%name%"), "level", level(mob),
                 "rank", rank == Rank.NORMAL ? "" : c.getString(rankPath(rank) + "name", ""), "name", Text.pretty(mob.getType().name()));
-    }
-
-    /** mobs.yml ranks.<rank>... path, public for the listener. */
-    public String rankSetting(Rank r, String key) {
-        return rankPath(r) + key;
     }
 
     /** Damage of a mob's plain melee hit before armour (vanilla attack damage x level scaling x rank), for /dt admin mob info. */

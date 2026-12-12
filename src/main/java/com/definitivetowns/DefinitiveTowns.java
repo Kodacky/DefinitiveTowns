@@ -16,8 +16,6 @@ import com.definitivetowns.hook.JourneyMapBridge;
 import com.definitivetowns.hook.PapiExpansion;
 import com.definitivetowns.hook.PlaceholderService;
 import com.definitivetowns.item.CustomItemRegistry;
-import com.definitivetowns.market.MarketListener;
-import com.definitivetowns.market.MarketService;
 import com.definitivetowns.mob.MobListener;
 import com.definitivetowns.mob.MobScalingService;
 import com.definitivetowns.mods.ModRegistry;
@@ -107,7 +105,6 @@ public final class DefinitiveTowns extends JavaPlugin {
     private LevelService levels;
     private StatService stats;
     private MobScalingService mobs;
-    private MarketService market;
     private com.definitivetowns.exchange.ExchangeService exchange;
     private NpcManager npcs;
     private QuestManager quests;
@@ -181,7 +178,6 @@ public final class DefinitiveTowns extends JavaPlugin {
         levels = new LevelService(this);
         stats = new StatService(this);
         mobs = new MobScalingService(this);
-        market = new MarketService(this);
         exchange = new com.definitivetowns.exchange.ExchangeService(this);
         npcs = new NpcManager(this);
         placeholders = new PlaceholderService(this);
@@ -191,7 +187,6 @@ public final class DefinitiveTowns extends JavaPlugin {
         towns.load();
         claims.load();
         cash.load();
-        market.load();
         exchange.load();
         npcs.load();
         cropTimer.load();
@@ -256,7 +251,6 @@ public final class DefinitiveTowns extends JavaPlugin {
         towns.save(async);
         claims.save(async);
         cash.save(async);
-        market.save(async);
         if (exchange != null) exchange.save(async);
         npcs.save(async);
         founding.save(async);
@@ -285,7 +279,6 @@ public final class DefinitiveTowns extends JavaPlugin {
         if (isEnabled(Feature.CLAIMS)) register(new ClaimProtectionListener(this));
         if (isEnabled(Feature.MOB_SCALING)) register(new MobListener(this));
         if (isEnabled(Feature.MOB_DROPS)) register(new com.definitivetowns.mob.MobDropListener(this));
-        if (isEnabled(Feature.MARKET)) register(new MarketListener(this));
         if (isEnabled(Feature.NPCS)) {
             register(new NpcListener(this));
             register(new com.definitivetowns.town.TownNpcEggListener(this));
@@ -399,7 +392,6 @@ public final class DefinitiveTowns extends JavaPlugin {
     public LevelService levels() { return levels; }
     public StatService stats() { return stats; }
     public MobScalingService mobs() { return mobs; }
-    public MarketService market() { return market; }
     public com.definitivetowns.exchange.ExchangeService exchange() { return exchange; }
     public NpcManager npcs() { return npcs; }
     public QuestManager quests() { return quests; }

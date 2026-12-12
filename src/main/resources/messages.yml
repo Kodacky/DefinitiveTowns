@@ -30,7 +30,7 @@ help:
   - "&e/%label% upgrades &7- the old upgrade tree"
   - "&e/%label% stats [add <stat> [points]] &7- your level and powers"
   - "&e/%label% cash <withdraw|deposit|townwithdraw|towndeposit> &7- coin bills"
-  - "&e/%label% market [addchest|removechest|price|unprice|offers] &7- the trade guild"
+  - "&e/%label% market &7- the Exchange"
   - "&e/%label% quests [group] &7- tasks from the quest board"
   - "&7Keepers of the realm: &e/%label% npc, item, admin, mods, reload"
 
@@ -59,7 +59,6 @@ town:
   target-not-member: "%prefix%&e%player% &cdoes not dwell in your settlement."
   member-limit: "%prefix%&cEvery house is full (%limit% residents). Grow your settlement to welcome more."
   invite-sent: "%prefix%&aA messenger rides to &e%player% &awith your invitation."
-  invite-received: "%prefix%&e%player% &7invites you to settle in &e%town%&7. Answer with &e/dt town join %town%"
   # Invitation in chat: %accept% / %decline% are clickable buttons.
   invite-message: "&6[DTOWN] &7%player% invites you to settle in %town%. %accept% %decline%"
   invite-accept: "&a[Accept]"
@@ -148,10 +147,8 @@ founding:
   paid: "%prefix%&aYou pay &6%amount% &ainto the founding chest &7(%delivered%/%required%)"
   no-money: "%prefix%&cYour purse can't spare &6%amount%&c."
   cancel-money: "%prefix%&7Your coin is returned: &a%amount%"
-  delivered-all: "%prefix%&aYou hand over &e%amount% &aitems. &7Progress: &e%percent%%"
   material-done: "%prefix%&7The village needs no more %material%."
   nothing-to-deliver: "%prefix%&cYour pack holds no %material%."
-  nothing-at-all: "%prefix%&cYour pack holds nothing the village needs."
   not-required: "%prefix%&cThe builders have no use for %material%."
   found-retry: "%prefix%&cThe village can't be raised yet. Deal with the problem, then press the green button in the Town Manager again."
   founded: "%prefix%&a&lHear ye! The village of &e&l%town% &a&lstands proud! &7(%size%x%size% chunks claimed)"
@@ -314,9 +311,6 @@ town-npcs:
   already-hired: "%prefix%&7%npc% &7already serves your town."
   not-hired: "%prefix%&c%npc% &cdoesn't serve your town yet."
   not-on-town-land: "%prefix%&cStand on your town's land to choose where they will stay."
-  hired: "%prefix%&aYou hired %npc% &afor &6%price%&a. They have settled where you stand."
-  hired-broadcast: "%prefix%&e%player% &7hired %npc% &7to serve the town!"
-  moved: "%prefix%&a%npc% &amoves to where you stand."
   residents-only: "%prefix%&7%npc% &7only serves the residents of &e%town%&7."
 
 plot:
@@ -436,11 +430,6 @@ cash:
   invalid-note: "%prefix%&cThe banker eyes the bill suspiciously - it's already spent or forged."
   invalid-amount: "%prefix%&cBills are printed only between &6%min% &cand &6%max%&c."
 
-upgrade:
-  purchased: "%prefix%&aThe artisans finish their work: &e%upgrade% &alevel %level% for &6%cost%&a."
-  purchased-broadcast: "%prefix%&e%player% &7improved &e%upgrade% &7to level %level%."
-  max-level: "%prefix%&cThis improvement is already at its peak."
-  locked: "%prefix%&cYour settlement hasn't earned this improvement yet."
 
 level:
   up: "%prefix%&6&lLEVEL UP! &eYou have reached level %level%. &7Unspent points: &e%points%"
@@ -548,7 +537,6 @@ exchange:
   bid-price-prompt: "%prefix%&eYour highest price per &f%item%&e? &8(&f%cancel%&8 to stop)"
   bid-amount-prompt: "%prefix%&eHow many &f%item% &edo you want? &8(&f%cancel%&8 to stop)"
   listed-sold: "%prefix%&aBuy orders took all &f%amount%x %item% &aat once."
-  sold-to-orders: "%prefix%&aBuy orders bought &f%amount%x %item% &afrom you - &6+%money%&a."
   bid-exists: "%prefix%&cYou already have a buy order for this item - collect or cancel it first."
   bad-bid-amount: "%prefix%&cA buy order can ask for 1 to %max% items."
   not-enough-escrow: "%prefix%&cA buy order holds its money in escrow - you need &6%money% &cin your wallet."
@@ -583,30 +571,12 @@ npc-shop:
   no-economy: "%prefix%&cThe coin chest is locked - no economy is running."
 
 mobs:
-  money-reward: "&7+&a%amount% &8(Lv.%level%)"
   kill-reward: "&8⚔ &7You slew %mob%&7. &b+%xp% XP &8| &6+%money%"
   kill-reward-elite: "&6⚔ &eYou brought down %mob%&e! &b+%xp% XP &8| &6+%money%"
   kill-reward-boss: "&4☠ &cThe mighty %mob% &chas fallen by your hand! &b+%xp% XP &8| &6+%money%"
   nearby-elite: "%prefix%&6⚔ &eSomething strong stirs nearby... a fearsome %mob% &eprowls these lands. Hunt it down for a rich reward!"
   nearby-boss: "%prefix%&4☠ &cThe ground trembles - %mob% &chas risen somewhere nearby! Seek it out for a great reward, if you dare."
 
-market:
-  not-container: "%prefix%&cLook at a storage container (chest, barrel...)."
-  chest-already-added: "%prefix%&cThat container already serves the trade guild."
-  chest-not-in-claim: "%prefix%&cA merchant's stock must stay on your own land."
-  chest-limit: "%prefix%&cThe guild allows you only %limit% market containers."
-  chest-added: "%prefix%&aThe guild records your container (%used%/%limit%)."
-  chest-removed: "%prefix%&7The container no longer serves the trade guild."
-  chest-not-registered: "%prefix%&cThe guild has no record of that container."
-  not-your-chest: "%prefix%&cThat container belongs to another merchant."
-  item-not-tradeable: "%prefix%&cThe guild won't trade this item."
-  invalid-price: "%prefix%&cThe guild sets prices between &6%min% &cand &6%max%&c."
-  price-set: "%prefix%&aYou now sell &e%item% &afor &6%price% &aeach (stock comes from your market containers)."
-  no-offer: "%prefix%&cYou don't sell that item."
-  offer-removed: "%prefix%&7You stop selling &e%item%&7."
-  out-of-stock: "%prefix%&cThe shelves are empty."
-  bought: "%prefix%&aYou bought %amount%x &e%item% &afor &6%price%&a."
-  sold: "%prefix%&e%buyer% &abought %amount%x &e%item% &afrom you (+%price%)."
 
 quests:
   accepted: "%prefix%&aQuest accepted: %quest%"
@@ -859,70 +829,10 @@ gui:
     none-lore:
       - "&7Found your own: &e/dt create"
       - "&7Or answer an invitation: &e/dt town join <town>"
-    title: "&8%town%"
-    info-name: "&6&l%town%"
     # Town information sign. Placeholders: %town% %tier% %leader% %role% %balance% %treasury_limit%
     # %members% %member_limit% %claims% %progress%
-    sign-lore:
-      - "&7Rank: %tier%"
-      - "&7Leader: &f%leader%"
-      - "&7Treasury: &a%balance% &7/ &a%treasury_limit%"
-      - "&7Residents: &f%members%/%member_limit%"
-      - "&7Lands: &f%claims% chunks"
-      - "&7Next age: %progress%"
     progress: "&e%percent%% &7of the way to %next%"
     progress-max: "&6The greatest age has been reached"
-    player-name: "&e%player%"
-    player-lore:
-      - "&7Level: &f%level% &8(%xp%/%needed% XP)"
-      - "&7Unspent points: &e%points%"
-      - ""
-      - "&cStrength: &f%strength%"
-      - "&9Intelligence: &f%intelligence%"
-      - "&aAgility: &f%agility%"
-      - "&dHealth Regen: &f%health_regen%"
-      - "&bMana Regen: &f%mana_regen%"
-    bank-name: "&ePersonal Vault"
-    bank-lore:
-      - "&7Stored: &a%balance% &7/ &a%limit%"
-      - ""
-      - "&eClick to visit the banker"
-    treasury-name: "&dTown Treasury"
-    treasury-lore:
-      - "&7Stored: &a%balance% &7/ &a%limit%"
-      - ""
-      - "&eClick to visit the treasury"
-    upgrade-name: "&aRaise the Settlement"
-    upgrade-lore:
-      - "&7Current rank: %tier%"
-      - "&7%progress%"
-      - ""
-      - "&eClick to see what it takes"
-    members-name: "&6Gather Residents"
-    members-lore:
-      - "&7Residents gathered: &f%used%/%slots% &8(%tier%&8)"
-      - ""
-      - "&eClick to manage residents"
-    settings-name: "&fSettlement Laws"
-    settings-lore:
-      - "&eClick to set the laws"
-  treasury:
-    title: "&8Treasury of &6%town%"
-    balance-name: "&6Coffers"
-    balance-lore:
-      - "&7Treasury: &a%town_balance% &7/ &a%town_limit%"
-      - "&7Your purse: &a%balance%"
-    deposit: "&aDeposit %amount%"
-    withdraw: "&cWithdraw %amount%"
-  cash:
-    note: "&fBill of &a%amount%"
-    note-lore:
-      - "&7Click: print it from your purse"
-    note-lore-town:
-      - "&7Left-click: from your purse"
-      - "&7Right-click: from the town treasury"
-    deposit-personal: "&aCash the bill in your hand &7(to you)"
-    deposit-town: "&6Cash the bill in your hand &7(to the treasury)"
   stats:
     title: "&8Your Powers"
     info-name: "&eLevel %level%"
@@ -966,30 +876,6 @@ gui:
     unclaim-name: "&cAbandon this land"
     unclaim-lore:
       - "&7Shift-click to pull up your banner"
-  market:
-    title: "&8Trade Guild &7(%page%/%pages%)"
-    entry-lore:
-      - ""
-      - "&7Best price: &6%price% &7each"
-      - "&7In stock: &f%stock% &8(%sellers% merchants)"
-      - "&7Average: &f%avg% &7Last sale: &f%last% %trend%"
-      - ""
-      - "&eLeft: buy %left%  Shift: %shift%  Right: %right%"
-    help-name: "&eHow to become a merchant"
-    help-lore:
-      - "&71. Look at a chest on your land:"
-      - "&e   /dt market addchest"
-      - "&72. Hold the item and name your price:"
-      - "&e   /dt market price <price each>"
-      - "&73. Stock the chest - buyers take from it."
-    my-offers: "&6My wares"
-    my-offers-title: "&8My wares"
-    offer-lore:
-      - ""
-      - "&7Price: &6%price%"
-      - "&7Stock: &f%stock%"
-      - "&cShift-click to stop selling"
-    chests-name: "&7Market containers: &f%used%/%limit%"
   quests:
     title: "&8Quest Board &7- %group%"
     objective: "&7• %description%: &f%progress%/%amount%"
@@ -1087,129 +973,8 @@ gui:
       - ""
       - "&7Choose wisely - the choice is final."
     hint: "&eClick to walk this path"
-  materials:
-    material-name: "&e%material%"
-    material-name-done: "&a%material% &2(gathered)"
-    material-lore:
-      - "&7Gathered: &f%delivered%&7/&f%required% &8(%percent%%)"
-      - "&7Still needed: &e%remaining%"
-    material-hint:
-      - ""
-      - "&eLeft-click: &7hand over all you carry"
-      - "&eRight-click: &7hand over one stack"
-      - "&7Or click the items in your pack."
-    bar-name: "&f%material%: &e%delivered%&7/&e%required% &8(%percent%%)"
-    bar-lore: []
-    deliver-name: "&aHand over %material%"
-    deliver-lore:
-      - "&7Left-click: everything you carry"
-      - "&7Right-click: one stack"
-    deliver-done-name: "&a%material% gathered"
-    deliver-done-lore: []
-  founding:
-    title: "&8Town Manager - %town%"
-    deliver-all-name: "&aHand over everything"
-    deliver-all-lore:
-      - "&7Gives every needed material"
-      - "&7from your pack."
-    build-name: "&a&lRaise %town%!"
-    build-lore:
-      - "&7Everything is gathered."
-      - "&7Click to raise the settlement and claim"
-      - "&7%size%x%size% chunks around the Town Manager."
-    cancel-name: "&cAbandon the founding"
-    cancel-lore:
-      - "&7Sends the Town Manager away and"
-      - "&7returns what you handed over."
-      - "&cShift-click to confirm."
-    info-name: "&6%town%"
-    info-lore:
-      - "&7Founder: &f%owner%"
-      - "&7Progress: &e%percent%%"
-      - "&7Lands: &e%size%x%size% &7chunks"
   bank:
-    title: "&8Personal Vault"
-    balance-name: "&6Coffers"
-    balance-lore:
-      - "&7Vault: &a%bank% &7/ &a%limit%"
-      - "&7Your purse: &a%balance%"
-    deposit: "&aDeposit %amount%"
-    withdraw: "&cWithdraw %amount%"
     no-town: "&cswear allegiance to a settlement first"
-  members:
-    title: "&8Residents of %town% (%used%/%slots%)"
-    member-name: "&e%player%"
-    member-lore:
-      - "&7Rank: &f%role%"
-    remove-hint:
-      - ""
-      - "&cShift-right-click to banish"
-    info-name: "&6Gathered residents"
-    info-lore:
-      - "&7Residents: &f%used%/%slots% &8(%tier%&8)"
-      - "&7Grow your settlement to house more."
-      - ""
-      - "&7Below: travellers without a home."
-      - "&eClick a head to send an invitation."
-    info-lore-member:
-      - "&7Residents: &f%used%/%slots% &8(%tier%&8)"
-    invite-name: "&a%player%"
-    invite-lore:
-      - "&eClick to invite them to settle here"
-    nobody: "&7No homeless travellers are online"
-  settings:
-    locked-name: "&cDefences Untrained"
-    locked-lore:
-      - "&7Buy the &bUnlock Safety &7upgrade to"
-      - "&7command your village's defences."
-    title: "&8Laws of %town%"
-    info-name: "&fSettlement Laws"
-    info-lore:
-      - "&7These laws rule all your settlement's land."
-      - "&eClick a law to change it."
-    info-lore-member:
-      - "&7These laws rule all your settlement's land."
-      - "&7Only the leader and assistants may change them."
-    disband-name: "&4Disband the settlement"
-    disband-lore:
-      - "&7Lowers the banners and frees all its land."
-      - "&cShift-click to confirm."
-    leave-name: "&cLeave the settlement"
-    leave-lore:
-      - "&cShift-click to confirm."
-  tier:
-    title: "&8Rise to %next%"
-    title-max: "&8%town%"
-    max-name: "&6%tier%"
-    max-lore:
-      - "&7%town% has reached its greatest age."
-    info-name: "&aRise to %next%"
-    info-lore:
-      - "&7Current rank: %tier%"
-      - "&7Next rank: %next%"
-      - "&7Progress: &e%percent%%"
-      - ""
-      - "&7As a %next%&7:"
-      - "&8- &7Lands of &e%size%x%size% &7chunks"
-      - "&8- &7Treasury vault of &6%treasury_limit%"
-      - "&8- &7Personal vaults of &6%bank_limit%"
-      - "&8- &f%slots% &7residents can be gathered"
-    money-name: "&cTreasury gold"
-    money-name-ok: "&aTreasury gold"
-    money-lore:
-      - "&7Treasury: &f%treasury% &7/ &f%required%"
-      - "&7Paid from the treasury when you rise."
-    members-name: "&cResidents"
-    members-name-ok: "&aResidents"
-    members-lore:
-      - "&7Residents: &f%members% &7/ &f%required%"
-    upgrade-name: "&a&lRise to %next%!"
-    upgrade-lore:
-      - "&7Every material is gathered."
-      - "&eClick to raise the settlement."
-    upgrade-lore-member:
-      - "&7Every material is gathered."
-      - "&7The leader or an assistant may give the order."
   founding-menu:
     title: "&8Founding %town%"
     info-name: "&6&l%town%"
@@ -1574,7 +1339,6 @@ gui:
       - ""
       - "&7In stock: &f%stock% &8(%sellers% sellers)"
     book-empty: "&7Nobody is selling this right now."
-    book-best-bid: "&7Highest buy order: &6%price%"
     buy-one-name: "&a&lBuy 1"
     buy-stack-name: "&a&lBuy 64"
     buy-max-name: "&5&lBuy as many as fit"

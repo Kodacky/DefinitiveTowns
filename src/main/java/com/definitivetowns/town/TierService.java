@@ -171,31 +171,6 @@ public final class TierService {
                 "delivered", town.tierDelivered(req), "required", req.amount());
     }
 
-    public void deliverAll(Player p, Town town) {
-        Tier next = next(town);
-        if (next == null) return;
-        if (!canDeliver(p, town)) {
-            plugin.messages().send(p, "tier.no-permission");
-            return;
-        }
-        int total = 0;
-        for (MaterialRequirement r : next.upgradeMaterials()) {
-            int need = r.amount() - town.tierDelivered(r);
-            if (need <= 0) continue;
-            int taken = r.money() ? 0 : MaterialDelivery.take(p, r, need, -1, null);
-            if (taken > 0) {
-                town.addTierDelivered(r.key(), taken);
-                total += taken;
-            }
-        }
-        if (total == 0) {
-            plugin.messages().send(p, "founding.nothing-at-all");
-            return;
-        }
-        plugin.towns().save(true);
-        plugin.messages().send(p, "founding.delivered-all", "amount", total, "percent", percent(town));
-    }
-
     public void deliverSlot(Player p, Town town, int slot, ItemStack clicked) {
         Tier next = next(town);
         if (next == null || clicked == null || clicked.getType().isAir() || slot < 0 || slot > 35) return;

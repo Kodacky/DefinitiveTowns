@@ -2,7 +2,7 @@ name: DefinitiveTowns
 version: '${version}'
 main: com.definitivetowns.DefinitiveTowns
 api-version: '1.21'
-description: Economy / claim plugin with towns, upgrade trees, player stats, scaled mobs, quests and a player stock market.
+description: Economy / claim plugin with towns, player stats, scaled mobs, quests and a player stock market (the Exchange).
 softdepend: [Vault, PlaceholderAPI]
 
 commands:
@@ -22,8 +22,6 @@ permissions:
   definitivetowns.bank:
     default: true
   definitivetowns.market:
-    default: true
-  definitivetowns.market.sell:
     default: true
   definitivetowns.cash:
     default: true

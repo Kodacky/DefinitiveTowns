@@ -7,7 +7,6 @@ import com.definitivetowns.town.TownRole;
 import com.definitivetowns.util.Result;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitTask;
 
 import java.util.List;
 

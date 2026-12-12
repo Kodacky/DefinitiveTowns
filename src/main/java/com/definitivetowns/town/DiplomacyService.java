@@ -18,12 +18,9 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Agreements between settlements ("Politics" upgrade, effect {@code politics}, needed by both sides).
- * A manager proposes TRUCE, TRADE or WAR to another settlement; its managers answer with [Accept] /
- * [Decline] in chat. Either side may return to NEUTRAL at any time.
- *
- * <p>Truce and trade partners see each other's market wares. This only links the two settlements directly:
- * a partner's own partners are not added.</p>
+ * Agreements between settlements (tier perk {@code politics}, needed by both sides). A manager proposes
+ * TRUCE, TRADE or WAR to another settlement; its managers answer with [Accept] / [Decline] in chat. Either side
+ * may return to NEUTRAL at any time. WAR marks the other side as an enemy on JourneyMap.
  */
 public final class DiplomacyService {
     public enum Relation { NEUTRAL, TRUCE, TRADE, WAR }
@@ -78,13 +75,6 @@ public final class DiplomacyService {
 
     public boolean hasPolitics(Town t) {
         return t != null && plugin.tiers().perk(t, "politics", 0) > 0;
-    }
-
-    /** Market partners: a direct truce or trade agreement (never through a third settlement). */
-    public boolean marketPartners(Town a, Town b) {
-        if (!hasPolitics(a) || !hasPolitics(b)) return false;
-        Relation r = relation(a, b);
-        return r == Relation.TRUCE || r == Relation.TRADE;
     }
 
     public List<String> describe(Town town) {

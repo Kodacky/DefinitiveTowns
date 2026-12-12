@@ -6,7 +6,6 @@ import com.definitivetowns.storage.YamlFile;
 import com.definitivetowns.town.Town;
 import com.definitivetowns.util.ItemBuilder;
 import com.definitivetowns.util.Result;
-import com.definitivetowns.util.Text;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;

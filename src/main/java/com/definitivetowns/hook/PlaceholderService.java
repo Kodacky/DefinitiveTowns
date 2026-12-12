@@ -27,7 +27,7 @@ public final class PlaceholderService {
             "level", "xp", "xp_needed", "xp_progress", "points",
             "strength", "intelligence", "agility", "health_regen", "mana_regen",
             "mana", "max_mana", "dodge_chance", "magic_multiplier", "health_regen_rate", "mana_regen_rate",
-            "mob_level_here", "active_quests", "completed_quests", "market_chests", "platform",
+            "mob_level_here", "active_quests", "completed_quests", "platform",
             "class", "class_id", "class_points", "quest_name", "quest_progress", "quest_target", "quest_<id>_name", "quest_<id>_status",
             "quest_<id>_progress", "quest_<id>_target");
 
@@ -68,7 +68,6 @@ public final class PlaceholderService {
             case "claims_max": return String.valueOf(plugin.claims().limit(player.getUniqueId()));
             case "balance": return plugin.economy().format(plugin.economy().balance(player));
             case "balance_raw": return Text.num(plugin.economy().balance(player));
-            case "market_chests": return String.valueOf(plugin.market().chestsOf(player.getUniqueId()).size());
             default: break;
         }
 

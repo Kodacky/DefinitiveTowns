@@ -1,10 +1,8 @@
 # ============================================================================
 #  Definitive Towns - main configuration
-#  Other files: messages.yml, levels.yml, mobs.yml, items.yml,
-#               quests.yml, market.yml, tiers.yml
+#  Other files: messages.yml, levels.yml, mobs.yml, combat.yml, items.yml, quests.yml, tiers.yml, exchange.yml...
 #  /dt reload reloads all files. Changing "modules" needs a server restart.
 # ============================================================================
-config-version: 1
 
 platform:
   # AUTO     - detect automatically (Arclight / other Forge, NeoForge, Fabric hybrids => ARCLIGHT)
@@ -48,7 +46,6 @@ modules:
   mob-scaling: true
   # Custom mob drops (drops.yml).
   mob-drops: true
-  market: true
   # The Exchange: stock-market style trading of farmable goods (exchange.yml; Banker / /dt market).
   exchange: true
   mod-support: true
@@ -136,8 +133,6 @@ treasury:
   # Roles allowed to take money (and town cash) out of the treasury.
   withdraw-roles: [MAYOR, ASSISTANT]
   disband-refund-to-mayor: true
-  deposit-amounts: [100, 1000, 10000]
-  withdraw-amounts: [100, 1000, 10000]
 
 cash:
   # Bill name / lore: messages.yml cash.bill-name / cash.bill-lore.
@@ -146,7 +141,6 @@ cash:
   glow: true
   min-amount: 1
   max-amount: 100000
-  denominations: [10, 50, 100, 500, 1000, 5000]
   # Notes carry a unique serial; duplicated / forged notes are rejected.
   prevent-duplication: true
 
@@ -176,7 +170,6 @@ npcs:
     BANKER: "&eBanker"
     MARKET: "&aMarket Broker"
     QUEST: "&bQuest Giver"
-    UPGRADES: "&dTown Architect"
     STATS: "&cTrainer"
     CLAIM: "&2Land Surveyor"
     TOWN_MANAGER: "&6Town Manager"
@@ -239,8 +232,6 @@ bank:
   # Personal bank limits come from the town tier (tiers.yml bank-limit).
   # Players without a town: 0 = they can't deposit (they can still withdraw what they stored).
   limit-without-town: 0
-  deposit-amounts: [100, 1000, 10000]
-  withdraw-amounts: [100, 1000, 10000]
 
 # Village Management Menu (Town Manager after founding, also /dt menu). Double chest: slots 0-53.
 # Every element: slot, material and custom-model-data (for resource-pack graphics).
@@ -711,13 +702,6 @@ death-penalty:
   wallet-percent: 50
   bypass-permission: definitivetowns.deathpenalty.bypass
 
-# Bottom-row icons of the tier upgrade GUI.
-town-tiers-gui:
-  info: {material: EXPERIENCE_BOTTLE, custom-model-data: 0}
-  money: {material: GOLD_INGOT, custom-model-data: 0}
-  members: {material: PLAYER_HEAD, custom-model-data: 0}
-  upgrade: {material: EMERALD_BLOCK, custom-model-data: 0}
-  deliver-all: {material: CHEST, custom-model-data: 0}
 
 mod-support:
   auto-scan: true
@@ -731,9 +715,7 @@ mod-support:
   blacklist: []
   # Which features may use modded content automatically.
   integrations:
-    market: true
     custom-items: true
-    quests: true
 
 journeymap:
   # Plugin-message channel the JourneyMap client addon listens on (see docs/JOURNEYMAP.md).
@@ -748,7 +730,7 @@ journeymap:
     own: "#00FF00"       # your town's land and your own claims
     member: "#0000FF"    # other players' claims inside your town
     kingdom: "#FFFF00"   # towns of your kingdom (no kingdom system yet)
-    enemy: "#FF0000"     # enemy claims (no relation system yet)
+    enemy: "#FF0000"     # settlements you are at war with (/dt town relation)
     other: "#808080"     # everything else
   fill-opacity: 0.25
   stroke-opacity: 0.9
@@ -756,10 +738,3 @@ journeymap:
 
 gui:
   filler: GRAY_STAINED_GLASS_PANE
-  # Material rows (founding and tier upgrade GUIs): progress bar cells and deliver buttons.
-  materials:
-    bar-filled: {material: LIME_STAINED_GLASS_PANE, custom-model-data: 0}
-    bar-partial: {material: YELLOW_STAINED_GLASS_PANE, custom-model-data: 0}
-    bar-empty: {material: RED_STAINED_GLASS_PANE, custom-model-data: 0}
-    deliver: {material: HOPPER, custom-model-data: 0}
-    deliver-done: {material: LIME_DYE, custom-model-data: 0}

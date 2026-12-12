@@ -15,7 +15,6 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.UUID;
 
 /**
  * Mob levels on spawn, kill rewards (XP + coins with one chat line, mobs.yml kill-rewards) and the "an Elite / a Boss

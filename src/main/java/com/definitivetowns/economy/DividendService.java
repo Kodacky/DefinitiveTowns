@@ -5,17 +5,10 @@ import com.definitivetowns.Feature;
 import com.definitivetowns.player.PlayerProfile;
 import com.definitivetowns.town.Town;
 import com.definitivetowns.util.Result;
-import com.definitivetowns.util.Text;
-import net.md_5.bungee.api.chat.BaseComponent;
-import net.md_5.bungee.api.chat.ClickEvent;
-import net.md_5.bungee.api.chat.HoverEvent;
-import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * Daily dividend (tier perk {@code savings-dividend-percent}, tiers.yml): every real-life day

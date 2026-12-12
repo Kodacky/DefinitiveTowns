@@ -19,12 +19,12 @@ custom gear, distance-scaled mobs, mod auto-detection and a player-run stock mar
 | tiers.yml | settlement tiers, their limits and perks |
 | village-upgrades.yml | Village Upgrades (Claim Size, Crop Growth) |
 | quests.yml | quests |
-| market.yml | stock market |
+| exchange.yml | the Exchange (stock market, buy orders) |
 
 ## Commands (`/dt`, `/dtowns`, `/definitivetowns`)
 `menu` · `town <create|invite|join|leave|kick|promote|demote|transfer|deposit|withdraw|info|list|bank|disband>` ·
 `claim [menu|remove|trust|untrust|flag|list]` · `unclaim` · `stats [add <stat> [n]]` ·
-`cash <withdraw|deposit|townwithdraw|towndeposit>` · `market [addchest|removechest|price|unprice|offers]` ·
+`cash <withdraw|deposit|townwithdraw|towndeposit>` · `market` (the Exchange) ·
 `quests [group]` · admin: `npc <create|remove|list>`, `item <list|give>`, `admin <setlevel|givexp|addpoints>`, `mods`, `reload`
 
 ## Placeholders (PlaceholderAPI, `%dtowns_<id>%`)
@@ -33,7 +33,7 @@ Town: `town`, `town_role`, `town_mayor`, `town_members`, `town_member_limit`, `t
 Money: `balance`, `balance_raw` · Player: `level`, `xp`, `xp_needed`, `xp_progress`, `points`, `strength`,
 `intelligence`, `agility`, `health_regen`, `mana_regen`, `mana`, `max_mana`, `dodge_chance`,
 `magic_multiplier`, `health_regen_rate`, `mana_regen_rate` · Other: `mob_level_here`, `active_quests`,
-`completed_quests`, `market_chests`, `platform`
+`completed_quests`, `platform`
 
 ## API
 ```java
