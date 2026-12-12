@@ -2,6 +2,16 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.2 — Exchange: Your Stock and Add Stock menus
+- Your Stock (design 2026-12-12, minecart on the Exchange, `config.yml exchange-stock-gui`): your offers oldest
+  first; sold-out offers are enchanted and stay until their money is claimed. Item frame: click an item in your
+  inventory, it appears in the frame, click it to put it on the market. Sign: on the market now, sold in total,
+  money earned. Hopper: claims the money from sold items (shows what waits). Shift-click an offer to take it back.
+- Add Stock (`exchange-add-gui`): the item on top, gold nugget = price per item, sign = amount (capped to what you
+  carry), click the item block to put it on the market.
+- Sellers' money now waits in their offers (escrow) until claimed with the hopper, instead of going straight into
+  the wallet. Lifetime stats per seller are saved.
+
 ## 0.28.1 — Exchange: purchase menu and buy orders
 - New purchase menu (design 2026-12-12, `config.yml exchange-purchase-gui`): the item on top with its offers;
   chest = buy 1, chest x64 = buy 64, ender chest = as many as fit, sign = type an amount (more than fits gives what

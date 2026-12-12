@@ -534,6 +534,40 @@ sign-input:
   sign: OAK_SIGN
   timeout-seconds: 60
 
+# Your Stock (design 2026-12-12; minecart on the Exchange). Double chest: slots 0-53. item-slots = your offers,
+# oldest first (sold out = enchanted until the money is claimed). frame = click an item in your inventory, then the
+# frame to put it on the market; stats = sign; claim = hopper (money from sold items).
+exchange-stock-gui:
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
+  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 2, 6, 7, 9, 17, 18, 26, 28, 29, 31, 33, 34, 36, 39, 41, 44, 46, 47, 49, 51, 52]}
+  border: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0, slots: [3, 5, 27, 30, 32, 35, 38, 42]}
+  info: {slot: 4, material: MINECART, custom-model-data: 0}
+  item-slots: [10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25]
+  previous: {slot: 37, material: ARROW, custom-model-data: 0}
+  next: {slot: 43, material: SPECTRAL_ARROW, custom-model-data: 0}
+  frame: {slot: 40, material: ITEM_FRAME, custom-model-data: 0}
+  stats: {slot: 48, material: OAK_SIGN, custom-model-data: 0}
+  claim: {slot: 50, material: HOPPER, custom-model-data: 0}
+
+# Add Stock (design 2026-12-12). Single chest: slots 0-26. item = the item (top), price = gold nugget, amount =
+# sign (up to what you carry), accept = the item block (puts it on the market).
+exchange-add-gui:
+  rows: 3
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 18, 26]}
+  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 17, 19, 25]}
+  filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
+  item: {slot: 4}
+  price: {slot: 11, material: GOLD_NUGGET, custom-model-data: 0}
+  amount: {slot: 13, material: OAK_SIGN, custom-model-data: 0}
+  accept: {slot: 15}
+
+# Typing into a sign (search, prices, amounts): a sign appears for a moment at your feet and is removed when you
+# press Done. false = type in chat instead.
+sign-input:
+  enabled: true
+  sign: OAK_SIGN
+  timeout-seconds: 60
+
 # Confirming a sell order. Single chest: slots 0-26.
 exchange-confirm-gui:
   rows: 3
