@@ -75,7 +75,9 @@ public final class Menus {
      */
     static ItemStack accentPane(String base, Town town) {
         String tiered = base + "accent-tier-" + (town == null ? 1 : town.tier());
-        String path = plugin().configs().main().isConfigurationSection(tiered) ? tiered : base + "accent";
+        // Towns look like Villages for now (config.yml town-gui.own-layout: true = their own accent colours)
+        boolean own = plugin().configs().main().getBoolean("town-gui.own-layout", false);
+        String path = own && plugin().configs().main().isConfigurationSection(tiered) ? tiered : base + "accent";
         return cfgIcon(path, Material.BLUE_STAINED_GLASS_PANE).name(" ").build();
     }
 
@@ -126,8 +128,10 @@ public final class Menus {
             gui.fill(GuiItems.filler()).open(p);
             return;
         }
-        // tier 1 = Village layout and texts, tier 2+ = Town (orange) when config.yml has town-main-menu
-        boolean townTier = town.tier() >= 2 && plugin().configs().main().isConfigurationSection("town-main-menu");
+        // Towns use the Village layout, colours and texts for now (town-main-menu stays in config.yml for later);
+        // config.yml town-gui.own-layout: true brings the old Town layout back
+        boolean townTier = town.tier() >= 2 && plugin().configs().main().getBoolean("town-gui.own-layout", false)
+                && plugin().configs().main().isConfigurationSection("town-main-menu");
         String base = townTier ? "town-main-menu." : "village-main-menu.";
         String mt = townTier ? "gui.town-main-menu." : "gui.village-menu.";
         var cfg = plugin().configs().main();
@@ -272,7 +276,7 @@ public final class Menus {
         if (!guard(p, Feature.TOWN_UPGRADES)) return;
         Town town = requireTown(p);
         if (town == null) return;
-        if (town.tier() >= 2) {
+        if (town.tier() >= 2 && plugin().configs().main().getBoolean("town-gui.own-layout", false)) {
             townUpgrades(p, town);
             return;
         }
@@ -290,6 +294,14 @@ public final class Menus {
         String[][] paths = {{"npcs", "PIGLIN_HEAD", "11"}, {"claim-size", "GRASS_BLOCK", "13"}, {"crop-growth", "WHEAT", "15"}};
         for (String[] path : paths) {
             String key = path[0];
+            // Crop Growth is the Village's own upgrade: a Town has no use for it
+            if (key.equals("crop-growth") && town.tier() >= 2) {
+                gui.set(cfgSlot(base + key, Integer.parseInt(path[2])), cfgIcon(base + key, Material.valueOf(path[1]))
+                        .name(msg().get(mt + key + "-name")).lore(msg().list(mt + "crop-growth-lore-town"))
+                        .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
+                        e -> msg().send(p, "village-upgrades.village-only"));
+                continue;
+            }
             gui.set(cfgSlot(base + key, Integer.parseInt(path[2])), cfgIcon(base + key, Material.valueOf(path[1]))
                             .name(msg().get(mt + key + "-name")).lore(msg().list(mt + key + "-lore"))
                             .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
@@ -311,6 +323,10 @@ public final class Menus {
         if (!guard(p, Feature.TOWN_UPGRADES) || path == null) return;
         Town town = requireTown(p);
         if (town == null) return;
+        if (path == com.definitivetowns.town.VillageUpgradeService.Path.CROP_GROWTH && town.tier() >= 2) {
+            msg().send(p, "village-upgrades.village-only");
+            return;
+        }
         var vu = plugin().villageUpgrades();
         String base = "npc-upgrade-menu.";
         String mt = "gui.npc-upgrade-menu.";

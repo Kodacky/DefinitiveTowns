@@ -354,6 +354,11 @@ village-upgrades-menu:
   claim-size: {slot: 13, material: GRASS_BLOCK, custom-model-data: 0}
   crop-growth: {slot: 15, material: WHEAT, custom-model-data: 0}
 
+# Towns (tier 2+) use the Village menus, colours and texts for now. true = their own layouts (town-main-menu,
+# town-upgrades-menu, orange accent-tier-2 panes) again.
+town-gui:
+  own-layout: false
+
 # Village NPC menu (piglin head in Village Upgrades). Single chest: slots 0-26.
 # townsfolk: NPCs from town-npcs.yml with their icon, slot and price. Clicking buys it (managers only) and gives
 # the buyer its egg; the egg is placed on the village's land. Paid like every upgrade: town treasury first,

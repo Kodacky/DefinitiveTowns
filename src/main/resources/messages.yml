@@ -272,6 +272,7 @@ town-upgrades:
 # Town NPCs (town-npcs.yml): name, description and the title of their (later) service menu.
 # Village upgrade paths (village-upgrades.yml): Crop Growth and Claim Size.
 village-upgrades:
+  village-only: "%prefix%&cCrop Growth was the Village's own blessing - a Town has no use for it."
   crop-growth:
     name: "&e&lCrop Growth"
     step: "&eGrow time -%value%%"
@@ -1438,6 +1439,12 @@ gui:
       - ""
       - "&eClick to view the land upgrades"
     crop-growth-name: "&e&lCrop Growth Speed"
+    crop-growth-lore-town:
+      - "&7The fields of a Town are tended by"
+      - "&7its people now - this was the"
+      - "&7Village's own blessing."
+      - ""
+      - "&cVillages only"
     crop-growth-lore:
       - "&7Bless the fields so your harvests"
       - "&7ripen ever faster."

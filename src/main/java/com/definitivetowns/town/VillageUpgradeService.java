@@ -14,7 +14,8 @@ import java.util.Map;
 /**
  * The Village upgrade paths bought in Village Upgrades (village-upgrades.yml): Crop Growth (wheat) and Claim
  * Size (grass block). Each path is a ladder bought step by step; the level is stored in the town's upgrade map
- * ({@code village_crop_growth}, {@code village_claim_size}) and stays when the village becomes a Town.
+ * ({@code village_crop_growth}, {@code village_claim_size}) and stays when the village becomes a Town; Crop Growth
+ * only works for Villages.
  * Paid like every upgrade: town treasury, then the buyer's personal account, then their wallet.
  */
 public final class VillageUpgradeService {
@@ -85,6 +86,8 @@ public final class VillageUpgradeService {
 
     /** Crop Growth: percent less time crops need to grow fully on the town's land. */
     public double cropBonus(Town town) {
+        // the Village's own upgrade: it stops working once the village becomes a Town
+        if (town == null || town.tier() >= 2) return 0;
         return plugin.isEnabled(Feature.TOWN_UPGRADES) ? value(town, Path.CROP_GROWTH) : 0;
     }
 

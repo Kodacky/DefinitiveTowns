@@ -2,6 +2,12 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.6 — tweak
+- Towns use the Village menus for now: the Village main menu layout, Village Upgrades (townsfolk, claim size) and
+  the same blue accents everywhere (no orange). `config.yml town-gui.own-layout: true` brings the Town layouts back.
+- Crop Growth is the Village's own upgrade: once a village becomes a Town it stops working, its icon says
+  "Villages only" and it can't be bought. Townsfolk stay as they were.
+
 ## 0.28.5 — bugfix
 - Village menu: the pane left of the minecart (slot 39) is blue.
 
