@@ -2,6 +2,10 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.4 — bugfix
+- Village menu: the pane at the bottom left of the lectern (slot 30) is black, not blue. Changed bundled values now
+  reach existing config files too, as long as the server still has the old value (ConfigManager migrations).
+
 ## 0.28.3 — tweak
 - Hovering an item on the Exchange (and the item in the purchase menu) shows the asking price (highest buy order),
   the market price (lowest offer), the total stock and the price change over 1H / 1D / 1W / 1M real time

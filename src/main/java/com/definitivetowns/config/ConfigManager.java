@@ -8,6 +8,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -70,9 +71,31 @@ public final class ConfigManager {
                     for (String key : defaults.getKeys(true)) {
                         if (!defaults.isConfigurationSection(key) && !cfg.isSet(key)) cfg.set(key, defaults.get(key));
                     }
+                    migrate(name, cfg, defaults);
                 }
             }
             configs.put(name, cfg);
+        }
+    }
+
+    /**
+     * Bundled values that changed: file, path, the old bundled value. When a server's file still has exactly the
+     * old value (nobody edited it), the new bundled value is used instead (in memory; the file is not rewritten).
+     * Values a server owner changed themselves are never touched.
+     */
+    private static final Object[][] MIGRATIONS = {
+            // 0.28.4: the village menu's bottom-left pane next to the lectern is black, not blue
+            {MAIN, "village-main-menu.accent.slots", List.of(1, 7, 9, 10, 13, 16, 17, 21, 23, 28, 30, 31, 34, 36, 41, 44, 46, 47, 51, 52)},
+    };
+
+    private void migrate(String name, YamlConfiguration cfg, YamlConfiguration defaults) {
+        for (Object[] m : MIGRATIONS) {
+            if (!m[0].equals(name)) continue;
+            String path = (String) m[1];
+            Object current = cfg.isList(path) ? cfg.getList(path) : cfg.get(path);
+            if (current != null && String.valueOf(current).equals(String.valueOf(m[2])) && defaults.contains(path)) {
+                cfg.set(path, defaults.get(path));
+            }
         }
     }
 
