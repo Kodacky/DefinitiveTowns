@@ -211,6 +211,7 @@ public final class DefinitiveTowns extends JavaPlugin {
     @Override
     public void onDisable() {
         stopTasks();
+        com.definitivetowns.gui.ForgeMenu.returnAll(); // weapons lying in an open forge go back to their owners
         if (nameplates != null) nameplates.stop();
         if (staffs != null) staffs.unload();
         if (journeyMap != null) journeyMap.shutdown();
@@ -229,6 +230,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         items.load();
         classes.load();
         if (isEnabled(Feature.MAGIC)) staffs.load();
+        forge.load();
         tiers.load();
         townUpgrades.load();
         villageUpgrades.load();

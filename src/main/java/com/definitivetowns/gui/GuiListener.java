@@ -20,6 +20,11 @@ public final class GuiListener implements Listener {
         gui.handle(e);
     }
 
+    @EventHandler
+    public void onClose(org.bukkit.event.inventory.InventoryCloseEvent e) {
+        if (e.getInventory().getHolder() instanceof Gui gui) gui.handleClose();
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onDrag(InventoryDragEvent e) {
         if (e.getView().getTopInventory().getHolder() instanceof Gui) e.setCancelled(true);

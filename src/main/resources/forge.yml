@@ -1,5 +1,5 @@
 # ============================================================================
-#  The forge (modules.forge): the anvil in a Miner's / Lumberjack's menu raises a weapon's rarity
+#  The forge (modules.forge): the anvil in a townsfolk's menu raises a weapon's rarity
 #  Common -> Uncommon -> Rare -> Epic -> Legendary. Every step adds its damage-percent of the damage so far, so the
 #  steps compound:  wooden sword 15-25 -> Uncommon 16.5-27.5 -> Rare 19-31.6 -> Epic 22.8-37.9 -> Legendary 28.5-47.4
 #  (x1.10, x1.265, x1.518, x1.898). Strength and class bonuses then apply on top as before.
@@ -11,6 +11,14 @@ upgrades:
   rare:      {damage-percent: 15, money: 500,  stars: 3}
   epic:      {damage-percent: 20, money: 1500, stars: 5}
   legendary: {damage-percent: 25, money: 5000, stars: 10}
+
+# Gem sockets per rarity (gems.yml). They open from the bottom of the forge menu up.
+gem-sockets:
+  common: 0
+  uncommon: 1
+  rare: 2
+  epic: 3
+  legendary: 4
 
 # Items that can't be upgraded (materials, modded keys).
 exclude: [WOODEN_HOE, STONE_HOE, IRON_HOE, GOLDEN_HOE, DIAMOND_HOE, NETHERITE_HOE]

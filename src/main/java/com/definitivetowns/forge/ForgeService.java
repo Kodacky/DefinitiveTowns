@@ -27,11 +27,140 @@ public final class ForgeService {
     private final DefinitiveTowns plugin;
     private final NamespacedKey rarityKey;
     private final NamespacedKey starKey;
+    private final NamespacedKey gemKey;
+    private final NamespacedKey socketsKey;
+
+    /** A gem (gems.yml): socketed into weapons at the forge. */
+    public record Gem(String id, Material material, int modelData, double damagePercent) {
+    }
+
+    private final java.util.Map<String, Gem> gems = new java.util.LinkedHashMap<>();
 
     public ForgeService(DefinitiveTowns plugin) {
         this.plugin = plugin;
         this.rarityKey = plugin.keys().key("item_rarity");
         this.starKey = plugin.keys().key("ascension_star");
+        this.gemKey = plugin.keys().key("gem");
+        this.socketsKey = plugin.keys().key("item_gems");
+    }
+
+    /** Reads gems.yml. */
+    public void load() {
+        gems.clear();
+        ConfigurationSection root = plugin.configs().get("gems.yml").getConfigurationSection("gems");
+        if (root == null) return;
+        for (String id : root.getKeys(false)) {
+            ConfigurationSection g = root.getConfigurationSection(id);
+            if (g == null) continue;
+            gems.put(id, new Gem(id, plugin.compat().material(g.getString("material"), Material.AMETHYST_SHARD),
+                    g.getInt("custom-model-data", 0), g.getDouble("damage-percent", 0)));
+        }
+    }
+
+    // ------------------------------------------------------------------ gems
+
+    public Gem gem(String id) {
+        return gems.get(id);
+    }
+
+    public java.util.Collection<Gem> gems() {
+        return gems.values();
+    }
+
+    public ItemStack gemItem(Gem g, int amount) {
+        var msg = plugin.messages();
+        List<String> lore = new java.util.ArrayList<>(msg.list("gems." + g.id() + ".lore"));
+        lore.add("");
+        if (g.damagePercent() != 0) lore.add(msg.get("gems.stat-damage", "percent", com.definitivetowns.util.Text.num(g.damagePercent())));
+        lore.addAll(msg.list("gems.use"));
+        ItemStack it = new ItemBuilder(g.material()).name(msg.get("gems." + g.id() + ".name")).lore(lore)
+                .modelData(g.modelData()).flags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP, ItemFlag.HIDE_ATTRIBUTES).build();
+        ItemMeta meta = it.getItemMeta();
+        if (meta != null) {
+            meta.getPersistentDataContainer().set(gemKey, PersistentDataType.STRING, g.id());
+            it.setItemMeta(meta);
+        }
+        it.setAmount(Math.max(1, amount));
+        return it;
+    }
+
+    /** The gem an item is, or null. */
+    public Gem gemOf(ItemStack it) {
+        if (it == null || !it.hasItemMeta()) return null;
+        String id = it.getItemMeta().getPersistentDataContainer().get(gemKey, PersistentDataType.STRING);
+        return id == null ? null : gems.get(id);
+    }
+
+    /** Gem sockets of a rarity (forge.yml gem-sockets). */
+    public int sockets(int rarity) {
+        return Math.max(0, cfg().getInt("gem-sockets." + RARITIES.get(Math.max(0, Math.min(RARITIES.size() - 1, rarity))), rarity));
+    }
+
+    public int sockets(ItemStack it) {
+        return sockets(rarity(it));
+    }
+
+    /** Gem ids socketed in an item, bottom socket first (unknown ids are kept but count for nothing). */
+    public List<String> socketed(ItemStack it) {
+        if (it == null || !it.hasItemMeta()) return List.of();
+        String raw = it.getItemMeta().getPersistentDataContainer().get(socketsKey, PersistentDataType.STRING);
+        if (raw == null || raw.isEmpty()) return List.of();
+        return new java.util.ArrayList<>(List.of(raw.split(",")));
+    }
+
+    public void setSocketed(ItemStack it, List<String> ids) {
+        ItemMeta meta = it.getItemMeta();
+        if (meta == null) return;
+        if (ids.isEmpty()) meta.getPersistentDataContainer().remove(socketsKey);
+        else meta.getPersistentDataContainer().set(socketsKey, PersistentDataType.STRING, String.join(",", ids));
+        it.setItemMeta(meta);
+    }
+
+    /** Extra damage in percent from the socketed gems (they add up). */
+    public double gemDamagePercent(ItemStack it) {
+        double sum = 0;
+        for (String id : socketed(it)) {
+            Gem g = gems.get(id);
+            if (g != null) sum += g.damagePercent();
+        }
+        return sum;
+    }
+
+    /**
+     * A damage line of a tooltip: min-max with the rarity; with gems the numbers turn green and the gems' share is
+     * added: "16.5 - 27.5 +(1.5-2.5)". {@code key} = messages.yml line, {@code key}-gems when gems add damage.
+     */
+    public String damageLine(String key, double min, double max, ItemStack it) {
+        var msg = plugin.messages();
+        double rarity = it == null ? 1 : multiplier(it);
+        double gem = it == null ? 0 : gemDamagePercent(it) / 100.0;
+        String dmin = com.definitivetowns.combat.ItemLoreListener.dmg(min * rarity * (1 + gem));
+        String dmax = com.definitivetowns.combat.ItemLoreListener.dmg(max * rarity * (1 + gem));
+        if (gem == 0) return msg.get(key, "min", dmin, "max", dmax);
+        return msg.get(key + "-gems", "min", dmin, "max", dmax,
+                "gem_min", com.definitivetowns.combat.ItemLoreListener.dmg(min * rarity * gem),
+                "gem_max", com.definitivetowns.combat.ItemLoreListener.dmg(max * rarity * gem));
+    }
+
+    /** "Gems: ◆ ◇ ◇" - one symbol per socket (messages.yml gems), null when the item has no sockets. */
+    public String socketLine(ItemStack it) {
+        if (it == null || !plugin.isEnabled(com.definitivetowns.Feature.FORGE)) return null;
+        int sockets = sockets(it);
+        List<String> in = socketed(it);
+        if (sockets <= 0 && in.isEmpty()) return null;
+        var msg = plugin.messages();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < Math.max(sockets, in.size()); i++) {
+            if (i > 0) sb.append(' ');
+            sb.append(i < in.size() && gems.containsKey(in.get(i)) ? msg.raw("gems." + in.get(i) + ".symbol") : msg.raw("gems.empty-symbol"));
+        }
+        return msg.get("gems.sockets-line", "sockets", sb.toString());
+    }
+
+    /** Everything that raises a weapon's damage: rarity, then gems on top of it. */
+    public double damageMultiplier(ItemStack it) {
+        if (!plugin.isEnabled(com.definitivetowns.Feature.FORGE) || it == null || it.getType().isAir()) return 1;
+        return multiplier(it) * (1 + gemDamagePercent(it) / 100.0);
     }
 
     private org.bukkit.configuration.file.YamlConfiguration cfg() {
@@ -143,10 +272,9 @@ public final class ForgeService {
 
     // ------------------------------------------------------------------ upgrading
 
-    /** Raises the rarity of the item in the player's inventory slot by one step. */
-    public Result upgrade(Player p, int slot) {
-        ItemStack it = slot < 0 ? null : p.getInventory().getItem(slot);
-        if (!upgradeable(it)) return Result.fail("forge.not-upgradeable");
+    /** Raises the rarity of an item (held in the forge menu) by one step; the item is changed in place. */
+    public Result upgrade(Player p, ItemStack it) {
+        if (it == null || !upgradeable(it)) return Result.fail("forge.not-upgradeable");
         int rarity = rarity(it);
         if (rarity >= RARITIES.size() - 1) return Result.fail("forge.max-rarity");
         int to = rarity + 1;
@@ -160,17 +288,16 @@ public final class ForgeService {
         meta.getPersistentDataContainer().set(rarityKey, PersistentDataType.INTEGER, to);
         it.setItemMeta(meta);
         refresh(it);
-        p.getInventory().setItem(slot, it);
-        if (plugin.itemLore() != null) plugin.itemLore().refresh(p);
         p.playSound(p.getLocation(), org.bukkit.Sound.BLOCK_ANVIL_USE, 0.8f, 1.1f);
         return Result.ok("forge.upgraded", "item", name(it), "rarity", plugin.messages().get("forge.rarity-names." + RARITIES.get(to)),
                 "percent", com.definitivetowns.util.Text.num(stepPercent(to)));
     }
 
-    /** Rebuilds the tooltip of a staff after its rarity changed (vanilla weapons: ItemLoreListener). */
+    /** Rebuilds an item's tooltip after its rarity or gems changed. */
     public void refresh(ItemStack it) {
         var staff = plugin.staffs() == null ? null : plugin.staffs().of(it);
         if (staff != null) plugin.staffs().relore(it, staff);
+        else if (plugin.itemLore() != null) plugin.itemLore().apply(it);
     }
 
     public String name(ItemStack it) {
@@ -188,7 +315,6 @@ public final class ForgeService {
         meta.getPersistentDataContainer().set(rarityKey, PersistentDataType.INTEGER, rarity + 1);
         copy.setItemMeta(meta);
         refresh(copy);
-        if (plugin.itemLore() != null) plugin.itemLore().apply(copy);
         return copy;
     }
 }

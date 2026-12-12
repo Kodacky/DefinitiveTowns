@@ -2,6 +2,20 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.26.0 — forge redesign and gems
+- New Forge menu (design 2026-12-12, `config.yml forge-gui`): click a weapon in your inventory and it moves into
+  both item frames; click a frame (or close the menu) to get it back.
+- Left: gems. One socket per rarity step (Uncommon 1 ... Legendary 4, `forge.yml gem-sockets`), opening from the
+  bottom up - red pane = sealed, orange = open. Click a gem in your inventory to set it into the lowest free
+  socket, click a set gem to take it out (`gems.yml removable`). The sign sums up the gems' bonuses.
+- Right: ascension. The panes take the weapon's rarity colour (grey, green, light blue, magenta, orange; red when
+  empty); the button raises the rarity and its tooltip shows the new stats, the price, "You have x/y Ascension
+  Stars" and whether you can upgrade.
+- Gems (`gems.yml`): Chipped Ruby +5%, Ruby +10%, Flawless Ruby +15% damage; their bonuses add up on top of the
+  rarity. Tooltips: damage turns green with the gems' share, "16.5 - 27.5 +(1.5-2.5)", and a "Gems: ◆ ◇ ◇" line.
+  Gems and Ascension Stars can't be placed, crafted with or used on creatures.
+- `drops.yml` can drop gems (`item: gem:<id>`); `/dt admin gem <id> [amount] [player]`.
+
 ## 0.25.1 — tweak
 - The Ascension Star drop moved to `drops.yml` (`any: {item: ascension-star, chance: 0.5, levelled-only: true}`),
   where every mob drop lives; `forge.yml` no longer has a drop chance. New entry option `levelled-only`.

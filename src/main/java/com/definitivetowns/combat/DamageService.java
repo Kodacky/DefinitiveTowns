@@ -153,14 +153,14 @@ public final class DamageService {
             ItemStack hand = p.getInventory().getItemInMainHand();
             double dmg = roll(meleeRange(p, hand)) * (0.2 + charge * charge * 0.8);
             // forge rarity (not for a staff used as a club: that's fist damage)
-            if (plugin.staffs().of(hand) == null) dmg *= plugin.forge().multiplier(hand);
+            if (plugin.staffs().of(hand) == null) dmg *= plugin.forge().damageMultiplier(hand);
             if (crit) dmg *= cfg().getDouble("critical-multiplier", 1.5);
             if (hand.getType() == Material.MACE) dmg += maceBonus(p, vanilla, charge, crit);
             dmg *= 1 + stats.attackBonus(p);
             if (e.getCause() == EntityDamageEvent.DamageCause.ENTITY_SWEEP_ATTACK) dmg *= cfg().getDouble("sweep-percent", 25) / 100.0;
             return dmg;
         }
-        if (damager instanceof Trident t) return roll(range("ranged.TRIDENT", 40, 55)) * plugin.forge().multiplier(t.getItem());
+        if (damager instanceof Trident t) return roll(range("ranged.TRIDENT", 40, 55)) * plugin.forge().damageMultiplier(t.getItem());
         if (damager instanceof AbstractArrow arrow) {
             String weapon = arrow.getPersistentDataContainer().getOrDefault(shotWeapon, PersistentDataType.STRING, "BOW");
             double power = arrow.getPersistentDataContainer().getOrDefault(shotPower, PersistentDataType.DOUBLE, 1.0);

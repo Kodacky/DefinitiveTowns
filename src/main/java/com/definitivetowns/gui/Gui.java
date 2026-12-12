@@ -20,6 +20,7 @@ public class Gui implements InventoryHolder {
     private final Inventory inventory;
     private final Map<Integer, Consumer<InventoryClickEvent>> handlers = new HashMap<>();
     private Consumer<InventoryClickEvent> bottomHandler;
+    private Runnable closeHandler;
 
     /** Every NPC / plugin GUI is a double chest. */
     public static final int ROWS = 6;
@@ -64,6 +65,18 @@ public class Gui implements InventoryHolder {
     public Gui onPlayerInventoryClick(Consumer<InventoryClickEvent> handler) {
         this.bottomHandler = handler;
         return this;
+    }
+
+    /** Called once when the player closes this GUI (or another inventory replaces it). */
+    public Gui onClose(Runnable handler) {
+        this.closeHandler = handler;
+        return this;
+    }
+
+    void handleClose() {
+        Runnable h = closeHandler;
+        closeHandler = null;
+        if (h != null) h.run();
     }
 
     void handleBottom(InventoryClickEvent event) {

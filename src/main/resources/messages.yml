@@ -560,6 +560,34 @@ forge:
   not-enough-stars: "%prefix%&cYou need &d%stars%x Ascension Star &c(you have %have%)."
   not-enough-money: "%prefix%&cThe forge's price is &6%money%&c."
 
+gems:
+  # one symbol per socket in a weapon's tooltip: an empty socket, or the gem's own symbol
+  sockets-line: "&7Gems: %sockets%"
+  empty-symbol: "&8◇"
+  stat-damage: "&c⚔ &7Weapon damage: &a+%percent%%"
+  use:
+    - ""
+    - "&8Set it into a weapon at a townsfolk's forge"
+  no-weapon: "%prefix%&cLay a weapon on the anvil first."
+  no-free-socket: "%prefix%&cThis weapon has no open socket left - raise its rarity to open more."
+  socketed: "%prefix%&aThe forge sets %gem% &ainto your weapon."
+  chipped_ruby:
+    name: "&cChipped Ruby"
+    symbol: "&c◆"
+    lore:
+      - "&7A cracked red stone, still warm"
+      - "&7with a spark of fury."
+  ruby:
+    name: "&c&lRuby"
+    symbol: "&c◆"
+    lore:
+      - "&7Blood-red and burning within."
+  flawless_ruby:
+    name: "&4&lFlawless Ruby"
+    symbol: "&4◆"
+    lore:
+      - "&7Not a single flaw - pure, raging fire."
+
 npc-shop:
   sold: "%prefix%&aYou sold &f%amount%x %item% &ato %npc% &afor &6%money%&a."
   nothing: "%prefix%&cYou have no %item% left to sell."
@@ -626,6 +654,8 @@ mods:
   entry: "&8- &e%id% &7%name% &8%version% (%loader%)"
 
 admin:
+  gem-given: "%prefix%&aGave %amount%x %gem% &ato &e%player%&a."
+  gem-list: "%prefix%&7Usage: /dt admin gem <id> [amount] [player]. Gems: &f%gems%"
   stars-given: "%prefix%&aGave &d%amount%x Ascension Star &ato &e%player%&a."
   done: "%prefix%&a%player%: level %level%, points %points%."
   cheat-on: "%prefix%&d&lCheat mode ON. &7Founding, upgrades and tier-ups skip their requirements and cost nothing for you. &8(/dt admin cheat to turn off; a restart turns it off)"
@@ -713,6 +743,7 @@ chat:
 staffs:
   kind: "Magic Staff"
   damage: "&d✦ &7Magic damage: &f%min% &7- &f%max%"
+  damage-gems: "&d✦ &7Magic damage: &a%min% &7- &a%max% &a+(%gem_min%-%gem_max%)"
   speed: "&e⚡ &7Speed: &f%speed% &7casts / second"
   range: "&b➶ &7Range: &f%range% &7blocks"
   use: "&8Right-click (or hold) to cast"
@@ -764,6 +795,8 @@ item-tooltip:
     boots: "Boots"
     turtle_helmet: "Helmet"
   damage: "&c⚔ &7Damage: &f%min% &7- &f%max%"
+  damage-gems: "&c⚔ &7Damage: &a%min% &7- &a%max% &a+(%gem_min%-%gem_max%)"
+  ranged-gems: "&a➶ &7Ranged: &a%min% &7- &a%max% &a+(%gem_min%-%gem_max%) &8(full draw)"
   ranged: "&a➶ &7Ranged: &f%min% &7- &f%max% &8(full draw)"
   armor: "&9⛨ &7Armour: &f%armor%"
   speed: "&e⚡ &7Speed: %speed%"
@@ -1414,43 +1447,63 @@ gui:
       - ""
       - "&eClick to take their egg"
       - "&8Leader and assistants only"
-  forge-menu:
+  forge-gui:
     title: "&8The Forge of %npc%"
-    sign-name: "&6&lThe Forge"
-    sign-lore:
-      - "&7\"Bring me a weapon and Ascension Stars,"
-      - "&7and I'll hammer the starlight into it.\""
+    info-name: "&6&lThe Forge"
+    info-lore:
+      - "&7\"Lay your weapon on my anvil and"
+      - "&7let's see what it can become.\""
       - ""
-      - "&7Each step raises the weapon's rarity and"
-      - "&7its damage: &aUncommon &f+10%&7, &9Rare &f+15%&7,"
-      - "&5Epic &f+20%&7, &6Legendary &f+25%&7 - each on"
-      - "&7top of the last."
+      - "&c◆ Gems &7(left): set gems into the"
+      - "&7weapon's sockets. Each rarity opens"
+      - "&7one more socket, up to four."
       - ""
-      - "&eClick a weapon in your inventory to choose it"
-    empty-name: "&7&lNo weapon chosen"
-    empty-lore:
-      - "&7Hold a weapon when you open the forge,"
-      - "&7or click one in your inventory."
-    cost-name: "&d&lThe Price"
-    cost-lore:
-      - "%stars_mark% &d%stars%x Ascension Star &8(you have %have%)"
-      - "%money_mark% &6%money%"
-    met: "&a✔"
-    missing: "&c✘"
-    result-lore:
-      - "&8» &7Becomes %rarity% &7(&f+%percent%% &7damage)"
-    maxed-name: "&6&lLegendary"
-    maxed-lore:
+      - "&6✦ Ascension &7(right): Ascension Stars"
+      - "&7and coin raise the weapon's rarity"
+      - "&7and its damage."
+      - ""
+      - "&eClick a weapon in your inventory"
+    frame-empty-name: "&7&lEmpty anvil"
+    frame-empty-lore:
+      - "&7Click a weapon in your inventory"
+      - "&7to lay it on the anvil."
+    frame-take:
+      - "&eClick to take it back"
+    socket-no-item-name: "&8&lGem Socket"
+    socket-no-item-lore:
+      - "&7Lay a weapon on the anvil first."
+    socket-empty-name: "&6&lOpen Socket"
+    socket-empty-lore:
+      - "&7Click a gem in your inventory"
+      - "&7to set it here."
+    socket-locked-name: "&c&lSealed Socket"
+    socket-locked-lore:
+      - "&7Opens when the weapon"
+      - "&7becomes %rarity%&7."
+    gem-remove:
+      - ""
+      - "&eClick to take the gem out"
+    gem-sign-name: "&c&lGem Bonuses"
+    gem-sign-no-item:
+      - "&7No weapon on the anvil."
+    gem-sign-sockets: "&7Sockets used: &f%used%&7/&f%open%"
+    gem-sign-damage: "&c⚔ &7Damage: &a+%percent%%"
+    gem-sign-none: "&8No gems set yet."
+    ascend-name-no-item: "&8&lAscension"
+    ascend-lore-no-item:
+      - "&7Lay a weapon on the anvil first."
+    ascend-name-max: "&6&lLegendary"
+    ascend-lore-max:
       - "&7This weapon has reached its peak."
       - "&7No forge can raise it further."
-    forge-name: "&6&lForge: %rarity%"
-    forge-lore:
-      - "&7Hammer the stars into the weapon."
-      - ""
-      - "&eClick to forge"
-    forge-lore-missing:
-      - "&7You lack what the forge demands."
-      - "&7Stars drop rarely from slain monsters."
+    ascend-name: "&6&lAscend to %rarity%"
+    ascend-preview: "&7After the forge (%rarity%&7):"
+    ascend-gain: "&7+&f%percent%% &7damage, &f%sockets% &7gem sockets"
+    ascend-cost: "&7Cost: &6%money%"
+    ascend-stars-ok: "&aYou have %have%/%need% Ascension Stars"
+    ascend-stars-missing: "&cYou have %have%/%need% Ascension Stars"
+    ascend-can: "&a&lYou can upgrade this item."
+    ascend-cannot: "&c&lYou cannot upgrade this item."
   npc-sell-menu:
     title: "&8Trade with %npc%"
     button-name: "&6&lSell Goods"

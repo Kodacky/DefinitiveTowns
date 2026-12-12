@@ -79,6 +79,9 @@ public final class MobDropListener implements Listener {
         ItemStack item = null;
         if (lower.equals("ascension-star") || lower.equals("upgrade-star")) {
             item = plugin.forge().star(amount);
+        } else if (lower.startsWith("gem:")) {
+            var gem = plugin.forge().gem(id.substring(4));
+            if (gem != null) item = plugin.forge().gemItem(gem, amount);
         } else if (lower.startsWith("custom:")) {
             item = plugin.items().create(id.substring(7), amount);
         } else if (lower.startsWith("staff:")) {

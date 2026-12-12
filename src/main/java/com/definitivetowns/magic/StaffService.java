@@ -115,7 +115,7 @@ public final class StaffService {
         var msg = plugin.messages();
         String rarity = s.rarity().toLowerCase(Locale.ROOT);
         ItemStack it = new ItemBuilder(s.material()).name(msg.get("staffs.rarity-color." + rarity) + msg.raw("staffs." + s.id() + ".name"))
-                .lore(lore(s, rarity, 1)).modelData(s.modelData()).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build();
+                .lore(lore(s, rarity, null)).modelData(s.modelData()).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build();
         ItemMeta meta = it.getItemMeta();
         if (meta != null) {
             meta.getPersistentDataContainer().set(staffKey, PersistentDataType.STRING, s.id());
@@ -132,19 +132,20 @@ public final class StaffService {
         var msg = plugin.messages();
         String rarity = plugin.forge().rarityId(it);
         meta.setDisplayName(msg.get("staffs.rarity-color." + rarity) + msg.raw("staffs." + s.id() + ".name"));
-        meta.setLore(lore(s, rarity, plugin.forge().multiplier(it)));
+        meta.setLore(lore(s, rarity, it));
         it.setItemMeta(meta);
     }
 
-    private List<String> lore(Staff s, String rarity, double mult) {
+    private List<String> lore(Staff s, String rarity, ItemStack it) {
         var msg = plugin.messages();
         List<String> lore = new ArrayList<>();
         lore.add(msg.get("item-tooltip.kind", "kind", msg.get("staffs.kind")));
         lore.add("");
-        lore.add(msg.get("staffs.damage", "min", com.definitivetowns.combat.ItemLoreListener.dmg(s.min() * mult),
-                "max", com.definitivetowns.combat.ItemLoreListener.dmg(s.max() * mult)));
+        lore.add(plugin.forge().damageLine("staffs.damage", s.min(), s.max(), it));
         lore.add(msg.get("staffs.speed", "speed", Text.num(s.attacksPerSecond())));
         lore.add(msg.get("staffs.range", "range", Text.num(s.range())));
+        String sockets = plugin.forge().socketLine(it);
+        if (sockets != null) lore.add(sockets);
         List<String> flavor = msg.list("staffs." + s.id() + ".flavor");
         if (!flavor.isEmpty()) {
             lore.add("");
@@ -168,7 +169,7 @@ public final class StaffService {
         ready.put(p.getUniqueId(), now + cooldown);
         p.setCooldown(s.material(), (int) cooldown);
         p.getWorld().playSound(p.getLocation(), Sound.ENTITY_ILLUSIONER_CAST_SPELL, 0.5f, 1.6f);
-        fly(p, s, plugin.forge().multiplier(p.getInventory().getItemInMainHand()));
+        fly(p, s, plugin.forge().damageMultiplier(p.getInventory().getItemInMainHand()));
     }
 
     public void forget(UUID id) {
