@@ -2,6 +2,12 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.15 — tweak
+- **General, Armorer and Wizard can be hired** in the townsfolk menu for $250 each, so swords, bows, armour and
+  staffs have a forge again. The menu has a second row of townsfolk (config.yml `village-npc-menu`, now 4 rows);
+  older config files that still have the previous layout get the new one automatically.
+- Townsfolk without tiers or quests no longer show Training / Tasks buttons that open an empty menu.
+
 ## 0.28.14 — bugfix
 - **Damaged data files no longer wipe data.** Every file in `plugins/DefinitiveTowns/data` keeps its previous
   version as `<file>.bak`. A file that can't be read is restored from it and the damaged one is kept as

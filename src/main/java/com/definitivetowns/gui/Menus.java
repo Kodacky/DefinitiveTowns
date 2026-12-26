@@ -303,9 +303,9 @@ public final class Menus {
     }
 
     /**
-     * Village NPC menu (design 2026-12-05; piglin head in Village Upgrades). A single chest, layout in config.yml
-     * {@code village-npc-menu}: the townsfolk a village can buy (wooden pickaxe = Miner, wooden axe = Lumberjack,
-     * gold block = Banker). Clicking one buys it (managers only; treasury, then personal account, then wallet)
+     * Village NPC menu (design 2026-12-05; piglin head in Village Upgrades). Layout in config.yml
+     * {@code village-npc-menu}: the townsfolk a village can buy (first row Miner, Lumberjack, Banker;
+     * second row General, Armorer, Wizard). Clicking one buys it (managers only; treasury, then personal account, then wallet)
      * and hands the buyer its egg; a bought but unplaced NPC gives a replacement egg.
      */
     public static void villageNpcMenu(Player p) {
@@ -334,7 +334,7 @@ public final class Menus {
             List<String> lore = new ArrayList<>(msg().list("town-npcs." + d.id() + ".lore"));
             lore.add("");
             if (bought) {
-                lore.add(msg().get(mt + "tier", "tier", tn.tier(town, d), "max", tn.maxTier(town, d)));
+                if (tn.tierCount(d) > 1) lore.add(msg().get(mt + "tier", "tier", tn.tier(town, d), "max", tn.maxTier(town, d)));
                 lore.add(msg().get(placed ? mt + "status-placed" : mt + "status-egg"));
             } else {
                 lore.add(msg().get(mt + "price", "price", money(price)));
@@ -345,7 +345,8 @@ public final class Menus {
             boolean mastered = bought && tn.tierCount(d) > 1 && tn.tier(town, d) >= tn.tierCount(d);
             gui.set(slotNum.intValue(), new ItemBuilder(icon).name(tn.name(d)).lore(lore).glow(mastered)
                             .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
-                    placed ? e -> npcUpgrades(p, town, d) : e -> after(p, tn.buy(p, town, d, price), () -> villageNpcMenu(p)));
+                    placed ? tn.tierCount(d) > 1 ? e -> npcUpgrades(p, town, d) : null
+                            : e -> after(p, tn.buy(p, town, d, price), () -> villageNpcMenu(p)));
         }
         gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }
@@ -444,19 +445,24 @@ public final class Menus {
 
         gui.set(cfgSlot(base + "tool", 4), new ItemBuilder(tn.tierIcon(d, tier)).name(tn.name(d))
                 .lore(msg().list(mt + "tool-lore", "npc", tn.name(d), "tier", tier, "max", max, "health", health, "max_health", health))
-                .glow(tier >= tn.tierCount(d)).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build());
+                .glow(tn.tierCount(d) > 1 && tier >= tn.tierCount(d)).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build());
         gui.set(cfgSlot(base + "tools", 20), cfgIcon(base + "tools", Material.ANVIL)
                         .name(msg().get(mt + "tools-name")).lore(msg().list(mt + "tools-lore", "npc", tn.name(d))).build(),
                 e -> {
                     if (plugin().isEnabled(Feature.FORGE)) forge(p, npc, -1);
                     else msg().send(p, "gui.village-upgrades-menu.coming-soon", "upgrade", msg().get(mt + "tools-name"));
                 });
-        gui.set(cfgSlot(base + "upgrades", 24), cfgIcon(base + "upgrades", Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE)
-                        .name(msg().get(mt + "upgrades-name")).lore(msg().list(mt + "upgrades-lore", "tier", tier, "max", max)).build(),
-                e -> npcUpgrades(p, town, d));
-        gui.set(cfgSlot(base + "quests", 31), cfgIcon(base + "quests", Material.BOOK)
-                        .name(msg().get(mt + "quests-name")).lore(msg().list(mt + "quests-lore", "npc", tn.name(d))).build(),
-                e -> npcQuests(p, npc, 0));
+        // training and tasks only for townsfolk that have tiers / quests
+        if (tn.tierCount(d) > 1) {
+            gui.set(cfgSlot(base + "upgrades", 24), cfgIcon(base + "upgrades", Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE)
+                            .name(msg().get(mt + "upgrades-name")).lore(msg().list(mt + "upgrades-lore", "tier", tier, "max", max)).build(),
+                    e -> npcUpgrades(p, town, d));
+        }
+        if (!plugin().quests().inGroup(d.id()).isEmpty()) {
+            gui.set(cfgSlot(base + "quests", 31), cfgIcon(base + "quests", Material.BOOK)
+                            .name(msg().get(mt + "quests-name")).lore(msg().list(mt + "quests-lore", "npc", tn.name(d))).build(),
+                    e -> npcQuests(p, npc, 0));
+        }
         sellButton(gui, p, npc, d, base);
         gui.set(cfgSlot(base + "move", 49), cfgIcon(base + "move", Material.ENDER_PEARL)
                         .name(msg().get(mt + "move-name", "npc", tn.name(d))).lore(msg().list(mt + "move-lore")).build(),

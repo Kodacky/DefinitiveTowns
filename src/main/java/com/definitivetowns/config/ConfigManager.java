@@ -85,6 +85,12 @@ public final class ConfigManager {
             // 0.28.4 / 0.28.5: village menu - black pane bottom-left of the lectern (30), blue pane left of the minecart (39)
             {MAIN, "village-main-menu.accent.slots", List.of(1, 7, 9, 10, 13, 16, 17, 21, 23, 28, 30, 31, 34, 36, 41, 44, 46, 47, 51, 52)},
             {MAIN, "village-main-menu.accent.slots", List.of(1, 7, 9, 10, 13, 16, 17, 21, 23, 28, 31, 34, 36, 41, 44, 46, 47, 51, 52)},
+            // 0.28.15: Village NPC menu - a second row of townsfolk (General, Armorer, Wizard)
+            {MAIN, "village-npc-menu.rows", 3},
+            {MAIN, "village-npc-menu.corner.slots", List.of(0, 8, 18, 26)},
+            {MAIN, "village-npc-menu.accent.slots", List.of(1, 7, 9, 12, 14, 17, 19, 25)},
+            {MAIN, "village-npc-menu.townsfolk", "[{npc=miner, slot=11, material=WOODEN_PICKAXE, price=250}, "
+                    + "{npc=lumberjack, slot=13, material=WOODEN_AXE, price=250}, {npc=banker, slot=15, material=GOLD_BLOCK, price=250}]"},
     };
 
     private void migrate(String name, YamlConfiguration cfg, YamlConfiguration defaults) {
