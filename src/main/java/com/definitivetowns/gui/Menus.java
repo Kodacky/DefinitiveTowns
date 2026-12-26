@@ -127,7 +127,8 @@ public final class Menus {
         var tiers = plugin().tiers();
         Tier tier = tiers.of(town);
         double limit = plugin().treasury().limit(town);
-        Gui gui = new Gui(msg().get(mt + "title", "town", town.name()));
+        Gui gui = new Gui(msg().get(mt + "title", "town", town.name(),
+                "leader", org.bukkit.ChatColor.stripColor(plugin().npcs().leaderTitle(town.tier(), name(town.mayor())))));
 
         ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
         for (int slot : cfg.getIntegerList(base + "corner.slots")) gui.set(slot, corner);

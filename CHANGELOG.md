@@ -2,6 +2,12 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.21 — tweak
+- **The Mayor is the leader now:** the NPC that runs a Village or Town is called "Mayor" plus the name of the player who
+  leads it and wears that player's skin, in a Kingdom "King" plus the name (messages.yml `npc.leader-names`). From the
+  moment it is placed it stands for its founder; it follows when the leadership is passed on.
+- The fixed Mayor skin of 0.28.20 and its setting `npcs.skins` are gone again.
+
 ## 0.28.20 — tweak
 - **The Mayor has a skin.** Every NPC type can have its own now (config.yml `npcs.skins`), not only hired townsfolk.
 - Skin links starting with `http://` work too.

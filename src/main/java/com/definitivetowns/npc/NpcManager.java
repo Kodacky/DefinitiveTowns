@@ -3,6 +3,7 @@ package com.definitivetowns.npc;
 import com.definitivetowns.DefinitiveTowns;
 import com.definitivetowns.gui.Menus;
 import com.definitivetowns.storage.YamlFile;
+import com.definitivetowns.town.Town;
 import com.definitivetowns.util.Text;
 import org.bukkit.Chunk;
 import org.bukkit.Location;
@@ -45,7 +46,7 @@ public final class NpcManager {
             if (s == null) continue;
             try {
                 NpcType type = typeOf(s.getString("type", "TOWN"));
-                // the Mayor always has the name of config.yml, so a changed name reaches the ones already standing
+                // a Mayor shows its leader's name (nameOf); this one is only for a Mayor without a settlement
                 String name = type == NpcType.TOWN_MANAGER ? defaultName(type) : s.getString("name", id);
                 npcs.put(id, new NpcData(id, type, name,
                         s.getString("world"), s.getDouble("x"), s.getDouble("y"), s.getDouble("z"),
@@ -166,8 +167,12 @@ public final class NpcManager {
         return et;
     }
 
-    /** Player name -> address of their skin ("" while it is looked up), for skins of type PLAYER. */
-    private final java.util.Map<String, String> playerSkins = new java.util.HashMap<>();
+    /** A player's skin: address ("" = none), thin arms, and whether the lookup is done. */
+    private record PlayerSkin(String url, boolean slim, boolean known) {
+        static final PlayerSkin PENDING = new PlayerSkin("", false, false);
+    }
+
+    private final java.util.Map<String, PlayerSkin> playerSkins = new java.util.HashMap<>();
     private final java.util.Set<String> warnedTypes = new java.util.HashSet<>();
 
     /** Entity ids registered by the NPC mods of config.yml npcs.foreign-cleanup.npc-mods (for the log). */
@@ -185,7 +190,7 @@ public final class NpcManager {
         var cfg = plugin.configs().main();
         e.getPersistentDataContainer().set(plugin.keys().npcId, PersistentDataType.STRING, data.id());
         e.addScoreboardTag(NPC_TAG);
-        e.setCustomName(Text.color(data.name()));
+        e.setCustomName(nameOf(data));
         e.setCustomNameVisible(cfg.getBoolean("npcs.name-visible", true));
         e.setInvulnerable(true);
         e.setSilent(true);
@@ -198,9 +203,29 @@ public final class NpcManager {
         }
     }
 
-    /** Entity type of an NPC: town NPCs have their own (town-npcs.yml), the rest follow config.yml npcs. */
+    private static final String HUMANOID = "easy_npc:humanoid", HUMANOID_SLIM = "easy_npc:humanoid_slim";
+
+    /**
+     * Entity type of an NPC: town NPCs have their own (town-npcs.yml), the rest follow config.yml npcs. A Mayor that
+     * is an Easy NPC humanoid gets the thin-armed body when the leader's skin is made for it.
+     */
     private EntityType typeFor(NpcData data) {
-        return data.type() == NpcType.TOWN_NPC ? plugin.townNpcs().entityType(data.questGroup()) : desiredType(data.type());
+        if (data.type() == NpcType.TOWN_NPC) return plugin.townNpcs().entityType(data.questGroup());
+        EntityType et = desiredType(data.type());
+        PlayerSkin skin = isType(et, HUMANOID) ? leaderSkin(data) : null;
+        EntityType slim = skin != null && skin.slim() ? plugin.compat().entityType(HUMANOID_SLIM) : null;
+        return slim == null ? et : slim;
+    }
+
+    private static boolean isType(EntityType et, String key) {
+        return et.getKey() != null && et.getKey().toString().equals(key);
+    }
+
+    /** Whether this entity may stay for the NPC; while a leader's skin is looked up, a thin-armed Mayor is left alone. */
+    private boolean rightType(Entity e, NpcData data) {
+        if (e.getType() == typeFor(data)) return true;
+        PlayerSkin skin = isType(e.getType(), HUMANOID_SLIM) && isType(desiredType(data.type()), HUMANOID) ? leaderSkin(data) : null;
+        return skin != null && !skin.known();
     }
 
     private void spawn(NpcData data) {
@@ -257,18 +282,24 @@ public final class NpcManager {
         }, 5L);
     }
 
-    /** /summon NBT of an NPC's Easy NPC look: town NPCs from town-npcs.yml, the others from config.yml npcs.skins. */
+    /** /summon NBT of an NPC's Easy NPC look: town NPCs from town-npcs.yml, the Mayor / King wears the leader's own skin. */
     private String look(NpcData data) {
         if (data.type() == NpcType.TOWN_NPC) return plugin.townNpcs().extraNbt(data);
-        String path = "npcs.skins." + data.type().name();
-        var cfg = plugin.configs().main();
-        return skinNbt(cfg.getString(path + ".type", ""), cfg.getString(path + ".value", ""), "config.yml " + path);
+        PlayerSkin skin = leaderSkin(data);
+        if (skin == null || !skin.known()) return "";
+        return skin.url().isEmpty() ? ",SkinData:{Type:\"DEFAULT\"}" : urlNbt(skin.url());
     }
 
     /** /summon NBT of an own skin (type URL or PLAYER), "" = none, or a player's skin that is still being looked up. */
-    public String skinNbt(String type, String value, String where) {
-        String url = skinUrl(type, value.trim(), where).replaceFirst("^http:", "https:").replace("\\", "").replace("\"", "");
-        if (url.isEmpty()) return "";
+    public String skinNbt(String type, String value) {
+        String url = value.trim();
+        if (type.equalsIgnoreCase("PLAYER") && !url.isEmpty()) url = playerSkin(url).url();
+        else if (!type.equalsIgnoreCase("URL")) url = "";
+        return url.isEmpty() ? "" : urlNbt(url);
+    }
+
+    private static String urlNbt(String address) {
+        String url = address.replaceFirst("^http:", "https:").replace("\\", "").replace("\"", "");
         // Easy NPC shows its default look for a skin without an id; it derives the id from the address like this
         UUID id = UUID.nameUUIDFromBytes(url.getBytes(java.nio.charset.StandardCharsets.UTF_8));
         long hi = id.getMostSignificantBits(), lo = id.getLeastSignificantBits();
@@ -276,22 +307,66 @@ public final class NpcManager {
                 + (int) (lo >> 32) + "," + (int) lo + "]}";
     }
 
-    private String skinUrl(String type, String value, String where) {
-        if (type.equalsIgnoreCase("URL") || value.isEmpty()) return value;
-        if (!type.equalsIgnoreCase("PLAYER")) return "";
-        String known = playerSkins.putIfAbsent(value, "");
+    /** A player's skin; the first call starts the lookup, the NPCs are refreshed once it is there. */
+    private PlayerSkin playerSkin(String player) {
+        PlayerSkin known = playerSkins.putIfAbsent(player, PlayerSkin.PENDING);
         if (known != null) return known;
-        plugin.getServer().createPlayerProfile(value).update().whenComplete((profile, error) ->
+        plugin.getServer().createPlayerProfile(player).update().whenComplete((profile, error) ->
                 plugin.getServer().getScheduler().runTask(plugin, () -> {
-                    java.net.URL skin = error == null ? profile.getTextures().getSkin() : null;
-                    if (skin == null) {
-                        plugin.getLogger().warning(where + ": no skin found for the player '" + value + "'.");
+                    if (error != null) {
+                        // stays pending: the NPC keeps the look it was saved with
+                        plugin.getLogger().warning("Could not look up the skin of " + player + " for an NPC: " + error.getMessage());
                         return;
                     }
-                    playerSkins.put(value, skin.toString());
-                    spawnAllLoaded(); // the NPCs already standing get it now
+                    var textures = profile.getTextures();
+                    playerSkins.put(player, new PlayerSkin(textures.getSkin() == null ? "" : textures.getSkin().toString(),
+                            textures.getSkinModel() == org.bukkit.profile.PlayerTextures.SkinModel.SLIM, true));
+                    spawnAllLoaded();
                 }));
-        return "";
+        return PlayerSkin.PENDING;
+    }
+
+    // ------------------------------------------------------------------ the Mayor / King
+
+    /** Name of the player a Mayor stands for: the town's leader, before the founding its founder; null when unknown. */
+    private String leader(NpcData data) {
+        if (data.type() != NpcType.TOWN_MANAGER) return null;
+        Town town = plugin.towns().byManagerNpc(data.id());
+        var project = town == null ? plugin.founding().byNpc(data.id()) : null;
+        UUID id = town != null ? town.mayor() : project != null ? project.owner() : null;
+        return id == null ? null : plugin.getServer().getOfflinePlayer(id).getName();
+    }
+
+    private PlayerSkin leaderSkin(NpcData data) {
+        String player = leader(data);
+        return player == null ? null : playerSkin(player);
+    }
+
+    /** "Mayor Name", for a Kingdom "King Name" (messages.yml npc.leader-names: the settlement's tier or the next lower one). */
+    public String leaderTitle(int tier, String player) {
+        for (int t = tier; t > 1; t--) {
+            if (plugin.messages().has("npc.leader-names." + t)) return plugin.messages().get("npc.leader-names." + t, "player", player);
+        }
+        return plugin.messages().get("npc.leader-names.1", "player", player);
+    }
+
+    /** The name above an NPC. */
+    private String nameOf(NpcData data) {
+        String player = leader(data);
+        if (player == null) return Text.color(data.name());
+        Town town = plugin.towns().byManagerNpc(data.id());
+        return leaderTitle(town == null ? 1 : town.tier(), player);
+    }
+
+    /** Name and look of one NPC again: its town has a new leader or rank, or it has just been placed. */
+    public void refresh(String id) {
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            NpcData data = id == null ? null : npcs.get(id);
+            Location loc = data == null ? null : data.location();
+            if (loc == null || !loc.getWorld().isChunkLoaded(data.chunkX(), data.chunkZ())) return;
+            Chunk c = loc.getChunk();
+            if (c.isEntitiesLoaded()) handleChunk(c, java.util.Arrays.asList(c.getEntities()));
+        });
     }
 
     /** After /dt reload: changed looks show at once, player skins are looked up again. */
@@ -318,11 +393,11 @@ public final class NpcManager {
             NpcData known = npcs.get(id);
             if (known == null || !present.add(id)) {
                 e.remove(); // deleted NPC or duplicate
-            } else if (e.getType() != typeFor(known)) {
-                e.remove(); // entity type changed in config (e.g. villager -> Easy NPC): respawn below
+            } else if (!rightType(e, known)) {
+                e.remove(); // other entity type now (config, the arms of a leader's skin): respawn below
                 present.remove(id);
             } else {
-                e.setCustomName(Text.color(known.name()));
+                e.setCustomName(nameOf(known));
                 applyLookLater(e, known); // NPCs placed before the look was applied (or with a changed look)
             }
         }

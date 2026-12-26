@@ -217,6 +217,7 @@ public final class TierService {
         town.clearTierDelivered();
         int added = claims ? plugin.claims().claimTownLand(town, town.centerWorld(), town.centerX(), town.centerZ(), next.claimRadius()) : 0;
         plugin.towns().save(true);
+        plugin.npcs().refresh(town.managerNpc());
         int size = next.claimRadius() * 2 + 1;
         plugin.towns().broadcast(town, "tier.upgraded", "town", town.name(), "tier", displayName(next),
                 "size", size, "chunks", added);

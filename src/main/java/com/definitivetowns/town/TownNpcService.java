@@ -272,7 +272,7 @@ public final class TownNpcService {
     public String extraNbt(NpcData npc) {
         Def d = defOf(npc);
         if (d == null) return "";
-        String skin = plugin.npcs().skinNbt(d.skinType(), d.skinValue(), "town-npcs.yml " + d.id());
+        String skin = plugin.npcs().skinNbt(d.skinType(), d.skinValue());
         if (!skin.isEmpty()) return skin;
         if (!d.variant().isEmpty()) return ",VariantType:\"" + d.variant().toUpperCase(Locale.ROOT) + "\",SkinData:{Type:\"DEFAULT\"}";
         return "";

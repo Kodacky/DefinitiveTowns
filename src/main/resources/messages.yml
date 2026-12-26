@@ -724,6 +724,11 @@ quests:
   not-complete: "%prefix%&cThe quest isn't finished yet."
 
 npc:
+  # name above the NPC that runs a settlement, by the settlement's tier (1 Village, 2 Town, 3 Kingdom)
+  leader-names:
+    1: "&6&lMayor &e%player%"
+    2: "&6&lMayor &e%player%"
+    3: "&6&lKing &e%player%"
   created: "%prefix%&aA new townsfolk appears: &e%id% &a(%type%)."
   removed: "%prefix%&7The townsfolk &e%id% &7has departed."
   not-found: "%prefix%&cNo townsfolk here (stand next to one or name their id)."
@@ -1177,7 +1182,7 @@ gui:
       - ""
       - "&eClick to begin the Town Founding"
   town-menu:
-    title: "&8Mayor of %town%"
+    title: "&8%leader% of %town%"
     sign-name: "&6&l%town%"
     sign-lore:
       - "&7\"Good to see you! Here you decide about"

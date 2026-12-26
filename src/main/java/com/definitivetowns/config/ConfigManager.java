@@ -182,6 +182,8 @@ public final class ConfigManager {
                             + "law of your Town]"},
             {TOWN_NPCS, "npcs.banker.icon", "EMERALD"},
             {TOWN_NPCS, "npcs.banker.health", "[100000, 125000, 150000, 250000, 500000]"},
+            // 0.28.21: the title names the leader
+            {MESSAGES, "gui.town-menu.title", "&8Mayor of %town%"},
     };
 
     /** The Town Manager became the Mayor (0.28.16): older files, edited texts included, follow in memory. */

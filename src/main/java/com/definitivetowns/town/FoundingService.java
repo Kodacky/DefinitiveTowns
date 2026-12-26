@@ -306,6 +306,7 @@ public final class FoundingService {
         }
         NpcData npc = plugin.npcs().create(NpcType.TOWN_MANAGER, loc, null, "default");
         p.place(npc.id(), world, cx, cz);
+        plugin.npcs().refresh(npc.id()); // now it knows its founder
         save(true);
         consume(player, hand);
         return Result.ok("founding.placed", "town", p.townName(), "size", radius() * 2 + 1);

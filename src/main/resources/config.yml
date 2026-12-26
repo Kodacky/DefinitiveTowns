@@ -151,10 +151,6 @@ npcs:
   entity-type: "easy_npc:humanoid"
   entity-types: {}
   #   BANKER: WANDERING_TRADER
-  # Own Easy NPC skin per NPC type (keys as in default-names; hired townsfolk: town-npcs.yml). /dt reload shows a
-  # changed one. type URL = address of the skin's PNG image, PLAYER = a Minecraft player name; value "" = none.
-  skins:
-    TOWN_MANAGER: {type: URL, value: "https://textures.minecraft.net/texture/eefec3c6fffc7d2e2bf9a7397d43c0372c452b795b13317600cbace06e11a90"}
   # /dt npc clearforeign: removes villager NPCs made by OTHER plugins (never Definitive Towns NPCs).
   # An entity must be one of these types AND match at least one enabled marker below.
   foreign-cleanup:
@@ -176,6 +172,7 @@ npcs:
     QUEST: "&bQuest Giver"
     STATS: "&cTrainer"
     CLAIM: "&2Land Surveyor"
+    # only for one without a settlement: a Mayor has its leader's name (messages.yml npc.leader-names) and skin
     TOWN_MANAGER: "&6Mayor"
 
 town-founding:

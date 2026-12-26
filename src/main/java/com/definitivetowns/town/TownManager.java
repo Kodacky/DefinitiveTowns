@@ -371,6 +371,7 @@ public final class TownManager {
         }
         town.putMember(target.getUniqueId(), role);
         save(true);
+        if (role == TownRole.MAYOR) plugin.npcs().refresh(town.managerNpc());
         return Result.ok("town.role-changed", "player", String.valueOf(target.getName()), "role", role.name());
     }
 
