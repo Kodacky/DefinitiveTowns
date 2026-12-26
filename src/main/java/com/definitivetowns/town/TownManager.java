@@ -363,19 +363,27 @@ public final class TownManager {
         if (!town.isMember(target.getUniqueId()) || target.getUniqueId().equals(player.getUniqueId())) {
             return Result.fail("town.target-not-member", "player", String.valueOf(target.getName()));
         }
-        // at most towns.max-managers leaders + assistants (a new leader turns the old one into an assistant)
+        // at most towns.max-managers people: the leader + managers (a new leader turns the old one into a manager)
         int max = plugin.configs().main().getInt("towns.max-managers", 3);
         boolean targetManages = town.role(target.getUniqueId()).canManage();
         if (role.canManage() && !targetManages && managers(town) + 1 > max) {
             return Result.fail("town.manager-limit", "max", max);
         }
         town.putMember(target.getUniqueId(), role);
+        // managers need no land, residents do: whoever becomes one again gets the full time to buy a plot
+        if (targetManages && !role.canManage()) town.setJoinedAt(target.getUniqueId(), System.currentTimeMillis());
         save(true);
         if (role == TownRole.MAYOR) plugin.npcs().refresh(town.managerNpc());
-        return Result.ok("town.role-changed", "player", String.valueOf(target.getName()), "role", role.name());
+        if (target.getPlayer() != null) plugin.messages().send(target.getPlayer(), "town.role-changed-you", "town", town.name(), "role", roleName(role));
+        return Result.ok("town.role-changed", "player", String.valueOf(target.getName()), "role", roleName(role));
     }
 
-    /** Leader + assistants. */
+    /** What a role is called (messages.yml town.role-names). */
+    public String roleName(TownRole role) {
+        return plugin.messages().get("town.role-names." + role.name().toLowerCase(java.util.Locale.ROOT));
+    }
+
+    /** Leader + managers. */
     public int managers(Town town) {
         int n = 0;
         for (TownRole r : town.roles().values()) if (r.canManage()) n++;

@@ -74,7 +74,7 @@ towns:
   creation-cost: 0.0
   # Member limit = leader + the tier's member-slots (tiers.yml), or a "max-members" upgrade.
   invite-expire-seconds: 120
-  # Most managers a settlement may have (the leader + assistants).
+  # Most managers a settlement may have (the leader + managers; the role ASSISTANT below is a manager).
   max-managers: 3
   # Residents (everyone but the managers) must buy a plot of land inside the settlement (/dt plot buy).
   land-required: true
@@ -100,7 +100,7 @@ claims:
   # Members of the same town may build in each other's claims.
   town-members-can-build: false
   mayor-can-build-in-member-claims: true
-  # Mayor / assistants may change flags, trust and unclaim members' claims.
+  # Mayor / managers may change flags, trust and unclaim members' claims.
   town-staff-manage-member-claims: true
   notify-on-enter: true
   admin-bypass-permission: definitivetowns.admin.bypass

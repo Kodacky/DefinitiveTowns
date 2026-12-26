@@ -24,7 +24,7 @@ import java.util.UUID;
  * A plot is 1 chunk, or a square of up to {@code max-plot-size} chunks once the "Real Estate" upgrade is
  * owned. Only its owner (and players they trust on the chunk) builds there; managers keep access.
  *
- * <p>Residents (everyone but the leader and assistants) must own a plot within {@code towns.land-deadline-days}
+ * <p>Residents (everyone but the leader and managers) must own a plot within {@code towns.land-deadline-days}
  * of joining, or they are removed from the settlement. Without a plot they can't use the settlement's NPCs.
  * When a resident leaves or is removed, their plots go back to the settlement (not for sale).</p>
  */
@@ -130,7 +130,7 @@ public final class PlotService {
         return false;
     }
 
-    /** Must this member own land? (Residents yes; the leader and assistants no.) */
+    /** Must this member own land? (Residents yes; the leader and managers no.) */
     public boolean needsLand(UUID player, Town town) {
         if (!plugin.isEnabled(Feature.PLOTS) || !cfg().getBoolean("towns.land-required", true)) return false;
         TownRole role = town.role(player);

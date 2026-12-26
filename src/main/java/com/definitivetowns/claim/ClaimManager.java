@@ -256,6 +256,11 @@ public final class ClaimManager {
         return added;
     }
 
+    private Result flagSet(ClaimFlag flag, boolean value) {
+        return Result.ok("claim.flag-set", "flag", flag.configKey(),
+                "value", plugin.messages().get(value ? "gui.settings-menu.state-on" : "gui.settings-menu.state-off"));
+    }
+
     /** Town setting: a flag applied to every town-land chunk of the town. */
     public Result setTownFlag(Player player, Town town, ClaimFlag flag, boolean value) {
         TownRole role = town.role(player.getUniqueId());
@@ -265,7 +270,7 @@ public final class ClaimManager {
         }
         for (Claim c : claimsOfTown(town.id())) if (c.townLand()) c.setFlag(flag, value);
         save(true);
-        return Result.ok("claim.flag-set", "flag", flag.configKey(), "value", value);
+        return flagSet(flag, value);
     }
 
     /** Current value of a town setting (from the first town-land chunk, else the default). */
@@ -329,7 +334,7 @@ public final class ClaimManager {
         }
         claim.setFlag(flag, value);
         save(true);
-        return Result.ok("claim.flag-set", "flag", flag.configKey(), "value", value);
+        return flagSet(flag, value);
     }
 
     // ------------------------------------------------------------------ permission checks
@@ -338,7 +343,7 @@ public final class ClaimManager {
         return p.hasPermission(plugin.configs().main().getString("claims.admin-bypass-permission", "definitivetowns.admin.bypass"));
     }
 
-    /** Owner, or the mayor/assistant of the claim's town. */
+    /** Owner, or the mayor / a manager of the claim's town. */
     public boolean canManage(Player p, Claim claim) {
         if (bypass(p)) return true;
         Town town = plugin.towns().byId(claim.townId());
@@ -362,7 +367,7 @@ public final class ClaimManager {
             TownRole role = town == null ? null : town.role(p.getUniqueId());
             var plot = plugin.plots().at(claim.pos());
             if (plot != null && plot.owner() != null) {
-                // a resident's plot: only the owner, and the leader / assistants
+                // a resident's plot: only the owner, and the leader / managers
                 return plot.owner().equals(p.getUniqueId()) || (role != null && role.canManage());
             }
             return role != null && cfg.getStringList("claims.town-land.build-roles").contains(role.name());

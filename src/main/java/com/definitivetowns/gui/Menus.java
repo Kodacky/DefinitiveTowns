@@ -905,7 +905,8 @@ public final class Menus {
     /**
      * Members GUI (design 2026-11-29), layout in config.yml {@code members-menu}. The lectern switches the
      * heads between the village's members and online players without a village (invite mode).
-     * Members mode: right-click a head to kick that player (yourself: leave the village) after typing the
+     * Members mode: shift + left-click = the leader makes a resident a manager or back again; right-click a head to
+     * kick that player (yourself: leave the village) after typing the
      * confirm word in chat. Invite mode: right-click a head to send an invitation. Golden arrows page through
      * the heads; the arrow returns to the Village Management Menu.
      */
@@ -949,21 +950,29 @@ public final class Menus {
         int pages = Math.max(1, (people.size() + per - 1) / per);
         int current = Math.max(0, Math.min(page, pages - 1));
         boolean manage = town.role(p.getUniqueId()).canManage();
+        boolean leader = town.role(p.getUniqueId()) == com.definitivetowns.town.TownRole.MAYOR;
         for (int i = 0; i < per && current * per + i < people.size(); i++) {
             OfflinePlayer who = people.get(current * per + i);
             boolean self = who.getUniqueId().equals(p.getUniqueId());
             List<String> lore = new ArrayList<>(headLore(who));
             lore.add("");
+            com.definitivetowns.town.TownRole role = town.role(who.getUniqueId());
+            boolean manages = role != null && role.canManage();
             if (invite) {
                 lore.add(msg().get(manage ? "gui.members-menu.hint-invite" : "gui.members-menu.hint-no-permission"));
             } else {
-                com.definitivetowns.town.TownRole role = town.role(who.getUniqueId());
-                lore.add(1, msg().get("gui.members-menu.rank", "role", Text.pretty(role == null ? "RESIDENT" : role.name())));
+                lore.add(1, msg().get("gui.members-menu.rank", "role", plugin().towns().roleName(role)));
+                if (leader && !self) lore.add(msg().get(manages ? "gui.members-menu.hint-demote" : "gui.members-menu.hint-promote"));
                 lore.add(msg().get(self ? "gui.members-menu.hint-leave"
                         : manage ? "gui.members-menu.hint-kick" : "gui.members-menu.hint-no-permission"));
             }
             String whoName = who.getName() == null ? who.getUniqueId().toString().substring(0, 8) : who.getName();
             gui.set(slots.get(i), head(who, msg().get("gui.members-menu.head-name", "player", whoName), lore), e -> {
+                if (!invite && leader && !self && e.isShiftClick() && e.isLeftClick()) {
+                    after(p, plugin().towns().setRole(p, who, manages ? com.definitivetowns.town.TownRole.RESIDENT
+                            : com.definitivetowns.town.TownRole.ASSISTANT), () -> members(p, false, current));
+                    return;
+                }
                 if (!e.isRightClick()) return;
                 if (invite) {
                     if (who instanceof Player target && target.isOnline()) after(p, plugin().towns().invite(p, target), () -> members(p, true, current));

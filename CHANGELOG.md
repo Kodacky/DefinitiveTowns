@@ -2,6 +2,17 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.25 — tweak
+- **Managers from the residents menu:** the leader makes a resident a manager, or back again, with shift + left-click on
+  their head (Villages and Towns; at most `towns.max-managers` including the leader). They are told in chat.
+- What was called "assistant" is a "manager" in every text (`messages.yml town.role-names`); saved data and the role names
+  in the config files stay.
+- A manager who becomes a resident again gets the full time to buy a plot. Before, one who had joined long ago would have
+  been removed from the settlement within the hour.
+- Claim settings and House Rules say **Allowed / Not allowed** instead of "In force", in the chat line too.
+- **Burning is weaker:** 2% of full health per second with a Legendary weapon, 4% with a Mythical one, whatever it is made
+  of (was 3-10%).
+
 ## 0.28.24 — Armour for mobs, fire and ice balance
 - **Every vanilla mob has armour** (`mobs.yml armor-levels`): it stops 5% of a hit at level 1, 20% at 20, 40% at 35, 50% at
   50 and 65% at 100. Their HP is lower by the same share, so killing one takes exactly as many hits as before; a level 35

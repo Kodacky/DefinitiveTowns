@@ -75,7 +75,12 @@ town:
   left: "%prefix%&7You packed your belongings and left &e%town%&7."
   kicked: "%prefix%&7&e%player% &7was banished from the settlement."
   role-changed: "%prefix%&e%player% &7now serves as &e%role%&7."
-  manager-limit: "%prefix%&cA settlement can be led by at most &e%max% &cmanagers (the leader and assistants)."
+  role-changed-you: "%prefix%&7The leader of &e%town% &7has spoken: you now serve as &e%role%&7."
+  role-names:
+    mayor: "Mayor"
+    assistant: "Manager"
+    resident: "Resident"
+  manager-limit: "%prefix%&cA settlement can be led by at most &e%max% &cpeople (the leader and managers)."
   member-joined: "%prefix%&e%player% &ahas joined the settlement. Raise a cup!"
   member-left: "%prefix%&e%player% &7has left the settlement."
   member-kicked: "%prefix%&e%player% &7was banished from the settlement."
@@ -191,7 +196,7 @@ treasury-menu:
 
 # Paying for settlement upgrades (village upgrades, townsfolk, chunks).
 town-upgrades:
-  no-permission: "%prefix%&cOnly the leader and assistants may spend the village's coin on upgrades."
+  no-permission: "%prefix%&cOnly the leader and managers may spend the village's coin on upgrades."
   no-money-stacked: "%prefix%&cYour coffers fall &6%missing% &cshort of &6%price%&c! &7Treasury &6%treasury%&7, your account &6%account%&7, your purse &6%wallet%&7."
 
 # Village upgrade paths (village-upgrades.yml): Crop Growth and Claim Size.
@@ -221,7 +226,7 @@ village-upgrades:
 laws:
   the-vote: "&ethe community vote"
   towns-only: "%prefix%&cOnly a Town writes its own laws."
-  no-permission: "%prefix%&cOnly the leader and assistants may pass laws."
+  no-permission: "%prefix%&cOnly the leader and managers may pass laws."
   passed: "%prefix%&aThe law is written! %law% &ais in force &7(%price%)&a."
   passed-broadcast: "%prefix%&e%player% &7has passed a law: %law%&7!"
   already-passed: "%prefix%&7%law% &7is already in force."
@@ -334,14 +339,14 @@ town-npcs:
   placed: "%prefix%&a%npc% &ahas arrived and takes up their post."
   egg-invalid: "%prefix%&cThis egg has lost its magic (its village or townsfolk no longer exists)."
   egg-not-yours: "%prefix%&cOnly the leaders of &e%town% &ccan call this townsfolk."
-  no-permission-upgrade: "%prefix%&cOnly the leader and assistants may buy upgrades for the townsfolk."
+  no-permission-upgrade: "%prefix%&cOnly the leader and managers may buy upgrades for the townsfolk."
   upgrade-bought: "%prefix%&a%npc% &ahas grown stronger: %upgrade% &elevel %level%&a! &7(%price%)"
   upgrade-broadcast: "%prefix%&e%player% &7has upgraded %npc%&7: %upgrade% &elevel %level%&7!"
   upgrade-max: "%prefix%&7%upgrade% &7is already fully mastered."
   upgrade-capped: "%prefix%&cA law of your Town has to open level %level% of %upgrade% &cfirst."
   upgrade-quests: "%prefix%&c%npc% &cwants help before %upgrade% &clevel %level%: complete their tasks first &7(%done%/%needed% quests)&c."
   upgrades-locked: "%prefix%&cThe upgrades of %npc% &care locked - your Town has to pass a law for them first &7(Mayor > Laws)&c."
-  cannot-move: "%prefix%&c%npc% &cwon't leave their post on your word. Only the leader and assistants may move them."
+  cannot-move: "%prefix%&c%npc% &cwon't leave their post on your word. Only the leader and managers may move them."
   picked-up: "%prefix%&7%npc% &7packs up and hands you their egg. Place it on your land to call them back."
   egg-name: "&6%npc% &7Egg"
   egg-lore:
@@ -419,14 +424,14 @@ town-npcs:
     lore:
       - "&7Forges plate that turns the sharpest"
       - "&7blade. Her hammer never rests."
-  no-permission: "%prefix%&cOnly the leader and assistants may hire or move the townsfolk."
+  no-permission: "%prefix%&cOnly the leader and managers may hire or move the townsfolk."
   already-hired: "%prefix%&7%npc% &7already serves your town."
   not-hired: "%prefix%&c%npc% &cdoesn't serve your town yet."
   not-on-town-land: "%prefix%&cStand on your town's land to choose where they will stay."
   residents-only: "%prefix%&7%npc% &7only serves the residents of &e%town%&7."
 
 plot:
-  no-permission: "%prefix%&cOnly the leader and assistants may sell the settlement's land."
+  no-permission: "%prefix%&cOnly the leader and managers may sell the settlement's land."
   size-needs-real-estate: "%prefix%&cOnly a Town can sell plots bigger than a single chunk."
   size-too-big: "%prefix%&cPlots can be at most &e%max%x%max% &cchunks."
   not-town-land: "%prefix%&cChunk &e%x%, %z% &cis not your settlement's land."
@@ -456,7 +461,7 @@ diplomacy:
   time-days: "%days%d %hours%h"
   time-hours: "%hours%h %minutes%m"
   time-minutes: "%minutes%m"
-  no-permission: "%prefix%&cOnly the leader and assistants may speak for the settlement."
+  no-permission: "%prefix%&cOnly the leader and managers may speak for the settlement."
   no-politics: "%prefix%&cYou have no envoys - only a Town that passed its law of politics sends them &7(Mayor > Laws)&c."
   other-no-politics: "%prefix%&e%town% &chas no envoys to receive yours - it has no law of politics yet."
   self: "%prefix%&cYou can't make an agreement with your own settlement."
@@ -501,7 +506,7 @@ chunk-shop:
     - "&b■ &7your town  &c■ &7another settlement"
   wand-given: "%prefix%&aThe surveyors hand you their &5Surveyor's Rod&a."
   locked: "%prefix%&cOnly a Town hires surveyors to buy single chunks."
-  no-permission: "%prefix%&cOnly the leader and assistants may buy land for the town."
+  no-permission: "%prefix%&cOnly the leader and managers may buy land for the town."
   no-core: "%prefix%&cYour settlement has no Mayor to measure from."
   wrong-world: "%prefix%&cThe surveyors only chart the world your town stands in."
   claimed: "%prefix%&cAnother banner already flies over this chunk."
@@ -1085,10 +1090,10 @@ gui:
       - "&7Chunk: &f%x%, %z% &8(%world%)"
     flag-name: "&e%flag%"
     flag-on:
-      - "&aIn force"
+      - "&aAllowed"
       - "&7Click to change the rule"
     flag-off:
-      - "&cNot in force"
+      - "&cNot allowed"
       - "&7Click to change the rule"
     trusted-name: "&bTrusted allies"
     trusted-none: "&7nobody yet"
@@ -1334,7 +1339,7 @@ gui:
     kind-project: "&8Community vote"
     price: "&7Price: &6%price% &8(treasury, then account, then purse)"
     status-open: "&eClick to pass this law"
-    status-no-permission: "&7Only the leader and assistants may pass laws"
+    status-no-permission: "&7Only the leader and managers may pass laws"
     status-locked: "&cFirst: %missing%"
     status-passed: "&a✔ In force"
     status-lost: "&cThe people chose %winner%"
@@ -1524,7 +1529,7 @@ gui:
     title: "&8Townsfolk of %town%"
     price: "&7Price: &6%price% &8(treasury, then account, then purse)"
     hint-buy: "&eClick to hire and receive their egg"
-    hint-no-permission: "&7Only the leader and assistants may hire townsfolk"
+    hint-no-permission: "&7Only the leader and managers may hire townsfolk"
     status-placed: "&a✔ Serving your village"
     status-egg: "&eClick for a replacement egg &7(not placed yet)"
   village-path-menu:
@@ -1553,7 +1558,7 @@ gui:
     status-buy: "&eClick to buy"
     status-locked: "&7Buy the one before first"
     status-law: "&cYour Town has to pass a law for this first"
-    status-no-permission: "&7Only the leader and assistants may buy upgrades"
+    status-no-permission: "&7Only the leader and managers may buy upgrades"
     locked-click: "%prefix%&cBuy level %level% of %upgrade% &cfirst - the levels go in order."
   class-menu:
     title: "&8%npc%"
@@ -1587,7 +1592,7 @@ gui:
       - "&7Place it anywhere on your settlement's land."
       - ""
       - "&eClick to take their egg"
-      - "&8Leader and assistants only"
+      - "&8Leader and managers only"
   forge-gui:
     title: "&8The Forge of %npc%"
     info-name: "&6&lThe Forge"
@@ -2031,7 +2036,7 @@ gui:
       - "&7on your settlement's land."
       - ""
       - "&eClick to take the banker's egg"
-      - "&8Leader and assistants only"
+      - "&8Leader and managers only"
   settings-menu:
     title: "&8House Rules of %town%"
     sign-name: "&6&lHouse Rules of %town%"
@@ -2042,45 +2047,45 @@ gui:
       - "&7homes against fire and blast, or give"
       - "&7your village a new name. And should"
       - "&7all be lost, let it fade into legend."
-    state-on: "&aIn force"
-    state-off: "&cNot in force"
+    state-on: "&aAllowed"
+    state-off: "&cNot allowed"
     hint-toggle: "&eClick to change this rule"
-    hint-no-permission: "&7Only the leader and assistants may change the rules"
+    hint-no-permission: "&7Only the leader and managers may change the rules"
     flags:
       pvp:
         name: "&c&lRight of Combat"
         lore:
-          - "&7When in force, blades may be drawn"
+          - "&7When allowed, blades may be drawn"
           - "&7and blood spilled within your walls."
       mob-spawning:
         name: "&2&lCreatures of the Night"
         lore:
-          - "&7When in force, monsters may rise"
+          - "&7When allowed, monsters may rise"
           - "&7and roam upon your land."
       fire-spread:
         name: "&6&lWildfire"
         lore:
-          - "&7When in force, flames leap freely"
+          - "&7When allowed, flames leap freely"
           - "&7from roof to roof."
       explosions:
         name: "&4&lBlasting Rights"
         lore:
-          - "&7When in force, TNT and creepers"
+          - "&7When allowed, TNT and creepers"
           - "&7may tear your land apart."
       public-build:
         name: "&e&lOpen Construction"
         lore:
-          - "&7When in force, any traveller may"
+          - "&7When allowed, any traveller may"
           - "&7build and break on your land."
       public-interact:
         name: "&b&lOpen Doors"
         lore:
-          - "&7When in force, strangers may use"
+          - "&7When allowed, strangers may use"
           - "&7your doors, buttons and levers."
       public-containers:
         name: "&d&lOpen Stores"
         lore:
-          - "&7When in force, anyone may open"
+          - "&7When allowed, anyone may open"
           - "&7your chests and barrels."
     rename-name: "&e&lRename the Village"
     rename-lore:
@@ -2135,10 +2140,12 @@ gui:
     online: "&a● Online"
     offline: "&8● Offline"
     no-town: "&8none (a wanderer)"
+    hint-promote: "&aShift + left-click to make them a manager"
+    hint-demote: "&6Shift + left-click to make them a resident again"
     hint-kick: "&cRight-click to banish (then type confirm)"
     hint-leave: "&cRight-click to leave the village (then type confirm)"
     hint-invite: "&aRight-click to invite them to your village"
-    hint-no-permission: "&7Only the leader and assistants may do that"
+    hint-no-permission: "&7Only the leader and managers may do that"
     nobody: "&7The village stands empty"
     nobody-invite: "&7No homeless travellers are online"
     page: "&7Page %page%/%pages%"

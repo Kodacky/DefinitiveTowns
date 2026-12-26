@@ -2,6 +2,7 @@ package com.definitivetowns.town;
 
 public enum TownRole {
     MAYOR(3),
+    /** Shown as "Manager" (messages.yml town.role-names); saved and configured under this older name. */
     ASSISTANT(2),
     RESIDENT(1);
 

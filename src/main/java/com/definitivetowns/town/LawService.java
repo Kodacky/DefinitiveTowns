@@ -23,7 +23,7 @@ import java.util.UUID;
 
 /**
  * The laws of a Town (laws.yml), passed one after another. Major and minor laws are bought by the leader and
- * assistants; in between the residents decide community votes: they pay for one of two projects, the first to reach
+ * managers; in between the residents decide community votes: they pay for one of two projects, the first to reach
  * its goal is passed and the money given to the other one goes back.
  *
  * <p>A passed law is stored in the town's upgrade map as {@code law_<id>}, the money given to an undecided vote in
@@ -198,7 +198,7 @@ public final class LawService {
 
     // ------------------------------------------------------------------ passing a law
 
-    /** The leader or an assistant passes a major / minor law. A blocked land expansion costs nothing. */
+    /** The leader or a manager passes a major / minor law. A blocked land expansion costs nothing. */
     public Result pass(Player p, Town town, Law law) {
         if (!active(town)) return Result.fail("module-disabled");
         boolean cheat = plugin.cheat(p);

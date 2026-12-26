@@ -71,7 +71,7 @@ public final class ConfigManager {
                     for (String key : defaults.getKeys(true)) {
                         if (!defaults.isConfigurationSection(key) && !cfg.isSet(key) && !replaced(cfg, key)) cfg.set(key, defaults.get(key));
                     }
-                    renameManager(cfg);
+                    renameRoles(cfg);
                     migrate(name, cfg, defaults);
                 }
             }
@@ -149,7 +149,7 @@ public final class ConfigManager {
                             + "walls, guard your, &7homes against fire and blast, or give, &7your village a new name. And shou"
                             + "ld, &7all be lost, let it fade into legend.]"},
             {MESSAGES, "gui.settings-menu.hint-toggle", "&eClick to change this law"},
-            {MESSAGES, "gui.settings-menu.hint-no-permission", "&7Only the leader and assistants may change laws"},
+            {MESSAGES, "gui.settings-menu.hint-no-permission", "&7Only the leader and managers may change laws"},
             {LEVELS, "stats.agility.speed-percent-per-point", 1},
             // 0.28.19: townsfolk have their own upgrades instead of tiers
             {MAIN, "village-npc-menu.townsfolk",
@@ -160,7 +160,7 @@ public final class ConfigManager {
             {MESSAGES, "laws.counting_house.lore",
                     "[&7Your Banker may be trained again., &8» &fUnlocks the Banker upgrades]"},
             {MESSAGES, "town-npcs.no-permission-upgrade",
-                    "%prefix%&cOnly the leader and assistants may train the townsfolk."},
+                    "%prefix%&cOnly the leader and managers may train the townsfolk."},
             {MESSAGES, "gui.town-menu.npcs-lore",
                     "[&7The folk who keep your town alive:, &7hire them, call them to their posts, &7and train them."
                             + ", , &eClick to manage your townsfolk]"},
@@ -173,7 +173,7 @@ public final class ConfigManager {
             {MESSAGES, "gui.npc-upgrade-menu.status-buy", "&eClick to train"},
             {MESSAGES, "gui.npc-upgrade-menu.status-locked", "&7Train the tier before first"},
             {MESSAGES, "gui.npc-upgrade-menu.status-no-permission",
-                    "&7Only the leader and assistants may train townsfolk"},
+                    "&7Only the leader and managers may train townsfolk"},
             {MESSAGES, "gui.npc-upgrade-menu.locked-click",
                     "%prefix%&cTrain %npc% &cto Tier %tier% &cfirst - the tiers go in order."},
             {MESSAGES, "gui.class-menu.upgrades-name", "&b&lTraining"},
@@ -205,17 +205,42 @@ public final class ConfigManager {
             {MESSAGES, "admin.mob-info",
                     "%prefix%&e%mob% &7Lv.&f%level% &7%rank% &8| &c❤ %health%/%max_health% &8| &7hits for &f%damage% &7before "
                             + "armour &8| &7its armour &f%defense% &8| &7your armour stops &f%taken%%"},
+            // 0.28.25: the house rules say Allowed / Not allowed, burning is weaker
+            {MESSAGES, "gui.settings-menu.state-on", "&aIn force"},
+            {MESSAGES, "gui.settings-menu.state-off", "&cNot in force"},
+            {MESSAGES, "gui.claim.flag-on", "[&aIn force, &7Click to change the rule]"},
+            {MESSAGES, "gui.claim.flag-off", "[&cNot in force, &7Click to change the rule]"},
+            {MESSAGES, "gui.settings-menu.flags.pvp.lore", "[&7When in force, blades may be drawn, &7and blood spilled within your walls.]"},
+            {MESSAGES, "gui.settings-menu.flags.mob-spawning.lore", "[&7When in force, monsters may rise, &7and roam upon your land.]"},
+            {MESSAGES, "gui.settings-menu.flags.fire-spread.lore", "[&7When in force, flames leap freely, &7from roof to roof.]"},
+            {MESSAGES, "gui.settings-menu.flags.explosions.lore", "[&7When in force, TNT and creepers, &7may tear your land apart.]"},
+            {MESSAGES, "gui.settings-menu.flags.public-build.lore", "[&7When in force, any traveller may, &7build and break on your land.]"},
+            {MESSAGES, "gui.settings-menu.flags.public-interact.lore", "[&7When in force, strangers may use, &7your doors, buttons and levers.]"},
+            {MESSAGES, "gui.settings-menu.flags.public-containers.lore", "[&7When in force, anyone may open, &7your chests and barrels.]"},
+            {ELEMENTAL_GEAR, "effects.burn.percent.diamond.legendary", 3},
+            {ELEMENTAL_GEAR, "effects.burn.percent.diamond.mythical", 7},
+            {ELEMENTAL_GEAR, "effects.burn.percent.netherite.legendary", 5},
+            {ELEMENTAL_GEAR, "effects.burn.percent.netherite.mythical", 10},
     };
 
-    /** The Town Manager became the Mayor (0.28.16): older files, edited texts included, follow in memory. */
-    private static void renameManager(YamlConfiguration cfg) {
+    /**
+     * The Town Manager became the Mayor (0.28.16) and a settlement's assistants are its managers (0.28.25): older files,
+     * edited texts included, follow in memory.
+     */
+    private static void renameRoles(YamlConfiguration cfg) {
         for (String key : cfg.getKeys(true)) {
             if (cfg.isString(key)) {
-                cfg.set(key, cfg.getString(key).replace("Town Manager", "Mayor"));
-            } else if (cfg.isList(key) && String.valueOf(cfg.getList(key)).contains("Town Manager")) {
-                cfg.set(key, cfg.getStringList(key).stream().map(l -> l.replace("Town Manager", "Mayor")).toList());
+                cfg.set(key, renameRoles(cfg.getString(key)));
+            } else if (cfg.isList(key)) {
+                String all = String.valueOf(cfg.getList(key));
+                if (!renameRoles(all).equals(all)) cfg.set(key, cfg.getStringList(key).stream().map(ConfigManager::renameRoles).toList());
             }
         }
+    }
+
+    private static String renameRoles(String text) {
+        return text.replace("Town Manager", "Mayor").replace("managers (the leader and assistants)", "people (the leader and managers)")
+                .replace("and assistants", "and managers");
     }
 
     private void migrate(String name, YamlConfiguration cfg, YamlConfiguration defaults) {

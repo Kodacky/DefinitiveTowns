@@ -64,8 +64,8 @@ effects:
     # % of the enemy's full health per second; armour, the Burned set and fire resistance lower it, and Elites and Bosses
     # take less (combat.yml fire-on-mobs)
     percent:
-      diamond: {legendary: 3, mythical: 7}
-      netherite: {legendary: 5, mythical: 10}
+      diamond: {legendary: 2, mythical: 4}
+      netherite: {legendary: 2, mythical: 4}
   # Poison ignores armour; the damage grows with the attacker's Strength. Another hit starts the time again.
   poison:
     seconds: {diamond: 3, netherite: 5}

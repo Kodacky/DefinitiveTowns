@@ -3,7 +3,7 @@
 #  Names and descriptions: messages.yml laws.<id> (an effect's number is available there as %<effect>%).
 #  Look of the menu (icons, panes): config.yml laws-menu.
 #
-#  type: major   minecart, passed by the leader and assistants. Paid like every upgrade: the town treasury first,
+#  type: major   minecart, passed by the leader and managers. Paid like every upgrade: the town treasury first,
 #        minor   glass pane, same as major        then the buyer's personal account, then their wallet.
 #        vote    a community vote: the residents pay for one of its projects (lecterns) with the book and quill in
 #                the Mayor's menu. The first project to reach its goal is passed at once; the others are gone for
