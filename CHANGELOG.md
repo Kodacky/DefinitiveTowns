@@ -2,6 +2,9 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.17 — tweak
+- Movement speed from Agility is no longer capped: every point gives its 5% (levels.yml `max-speed-percent` is gone).
+
 ## 0.28.16 — Laws of a Town, community votes, the Mayor
 - **Laws replace the upgrade menu of a Town** (minecart in the Mayor's menu; `laws.yml`): 16 steps passed in a snake
   from the bottom left. Minecarts are great laws (chest minecart once passed), panes minor laws (red, then green),

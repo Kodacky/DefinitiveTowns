@@ -101,8 +101,7 @@ public final class StatService {
 
     /** Extra movement speed from Agility as a share (0.25 = +25%). */
     public double speedBonus(Player p) {
-        return Math.min(cfg(Stat.AGILITY, "max-speed-percent", 100) / 100.0,
-                effective(p, Stat.AGILITY) * cfg(Stat.AGILITY, "speed-percent-per-point", 5) / 100.0) + cls(p, "speed-percent") / 100.0;
+        return (effective(p, Stat.AGILITY) * cfg(Stat.AGILITY, "speed-percent-per-point", 5) + cls(p, "speed-percent")) / 100.0;
     }
 
     /** Dodge chance in percent (0-100). */

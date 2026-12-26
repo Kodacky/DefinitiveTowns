@@ -62,7 +62,6 @@ stats:
   agility:
     max: 100
     speed-percent-per-point: 5         # +5% movement speed
-    max-speed-percent: 100
     dodge-per-point: 0.25              # percent
     max-dodge: 40                      # percent
     dodge-message: true
