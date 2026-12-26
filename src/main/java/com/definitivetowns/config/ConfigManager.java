@@ -221,6 +221,10 @@ public final class ConfigManager {
             {ELEMENTAL_GEAR, "effects.burn.percent.diamond.mythical", 7},
             {ELEMENTAL_GEAR, "effects.burn.percent.netherite.legendary", 5},
             {ELEMENTAL_GEAR, "effects.burn.percent.netherite.mythical", 10},
+            // 0.28.26: the level gap
+            {MESSAGES, "admin.mob-info",
+                    "%prefix%&e%mob% &7Lv.&f%level% &7%rank% &8| &c❤ %health%/%max_health% &8| &7hits for &f%damage% &7before "
+                            + "armour &8| &7its armour stops &f%stopped%% &8| &7your armour stops &f%taken%%"},
     };
 
     /**

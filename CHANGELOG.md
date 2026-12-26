@@ -2,6 +2,13 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.26 — balance
+- **Mobs far above your level are really dangerous** (`combat.yml level-gap`): from the 4th level of difference on, every
+  level takes 5% off everything you do to them (hits, arrows, bolts, burning, poison; at least 5% stays) and adds 5% to
+  their hits (up to double). A level 8 player with a diamond staff needed about 15 bolts for a level 33 zombie, now
+  about 280, and one hit from it kills. Mobs up to 3 levels above, weaker ones and fights between players are unchanged.
+- `/dt admin mob info` shows the level gap.
+
 ## 0.28.25 — tweak
 - **Managers from the residents menu:** the leader makes a resident a manager, or back again, with shift + left-click on
   their head (Villages and Towns; at most `towns.max-managers` including the leader). They are told in chat.

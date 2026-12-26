@@ -98,9 +98,10 @@ public final class ElementalStatusService {
 
     private double damage(LivingEntity target, Kind kind, Running r) {
         boolean tracked = plugin.health().tracks(target);
-        if (kind == Kind.POISON) return tracked ? r.amount : r.amount / 5; // vanilla-sized HP (a Pokemon)
+        double gap = plugin.damage().gapDealt(r.ownerLevel, target);
+        if (kind == Kind.POISON) return (tracked ? r.amount : r.amount / 5) * gap; // / 5: vanilla-sized HP (a Pokemon)
         double max = tracked ? plugin.health().max(target) : plugin.health().vanillaMax(target);
-        return max * r.amount / 100.0 * fireFactor(target) * plugin.damage().fireShare(target)
+        return max * r.amount / 100.0 * gap * fireFactor(target) * plugin.damage().fireShare(target)
                 * (1 - plugin.damage().reduction(target, r.ownerLevel));
     }
 

@@ -109,13 +109,13 @@ public final class DamageService {
         int attackerLevel;
         if (source instanceof Player attacker && pendingMagic >= 0) {
             attackerLevel = plugin.profiles().get(attacker).level();
-            damage = pendingMagic; // a staff bolt: already rolled with spell power
+            damage = pendingMagic * gapDealt(attackerLevel, victim); // a staff bolt: already rolled with spell power
         } else if (source instanceof Player attacker) {
             attackerLevel = plugin.profiles().get(attacker).level();
-            damage = playerDamage(attacker, damager, e, vanilla);
+            damage = playerDamage(attacker, damager, e, vanilla) * gapDealt(attackerLevel, victim);
         } else if (source instanceof LivingEntity mob) {
             attackerLevel = Math.max(1, plugin.mobs().level(mob));
-            damage = mobDamage(mob, vanilla, attackerLevel);
+            damage = mobDamage(mob, vanilla, attackerLevel) * (victim instanceof Player p ? gapTaken(p, attackerLevel) : 1);
         } else {
             return environment(e, victim, vanilla);
         }
@@ -123,6 +123,25 @@ public final class DamageService {
         damage *= 1 - reduction(victim, attackerLevel);
         damage *= resistance(victim);
         return Math.max(0, damage);
+    }
+
+    // ------------------------------------------------------------------ level gap
+
+    /** Share of a player's damage that counts against a mob above their level (combat.yml level-gap); 1 for everyone else. */
+    public double gapDealt(int playerLevel, LivingEntity victim) {
+        if (victim instanceof Player) return 1;
+        double less = levelsAbove(plugin.mobs().level(victim), playerLevel) * cfg().getDouble("level-gap.dealt-less-percent", 5);
+        return Math.min(1, Math.max(cfg().getDouble("level-gap.dealt-at-least-percent", 5), 100 - less) / 100.0);
+    }
+
+    /** What the hits of a mob above the player's level are multiplied by. */
+    public double gapTaken(Player victim, int mobLevel) {
+        double more = levelsAbove(mobLevel, plugin.profiles().get(victim).level()) * cfg().getDouble("level-gap.taken-more-percent", 5);
+        return Math.max(1, Math.min(cfg().getDouble("level-gap.taken-at-most-percent", 200), 100 + more) / 100.0);
+    }
+
+    private int levelsAbove(int mobLevel, int playerLevel) {
+        return Math.max(0, mobLevel - playerLevel - Math.max(0, cfg().getInt("level-gap.free-levels", 3)));
     }
 
     /** Fire, lava and the like (names: CAMPFIRE is newer than some servers). */

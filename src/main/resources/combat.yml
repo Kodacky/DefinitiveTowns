@@ -106,6 +106,17 @@ mob-damage-levels:
   50: 10.0
   75: 20.0
   100: 32.7
+# Mobs above the player's level: beyond free-levels every level of difference takes dealt-less-percent off everything the
+# player does to them (hits, arrows, bolts, burning, poison) and adds taken-more-percent to their hits. Mobs of the same
+# or a lower level are not affected, nor are fights between players.
+#   level 8 player:  mob 11: 100% dealt, 100% taken   mob 13: 90%, 110%   mob 18: 65%, 135%   mob 23: 40%, 160%
+#                    mob 33: 5% dealt, 200% taken
+level-gap:
+  free-levels: 3
+  dealt-less-percent: 5
+  dealt-at-least-percent: 5
+  taken-more-percent: 5
+  taken-at-most-percent: 200
 # Falling, fire, lava, drowning, starving...: vanilla damage x (max HP / 20), so it feels like vanilla at any HP
 # (falling for 5 vanilla damage takes a quarter of your health).
 environment-percent-of-max-hp: true
