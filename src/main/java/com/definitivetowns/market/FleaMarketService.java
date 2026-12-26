@@ -6,7 +6,6 @@ import com.definitivetowns.util.Result;
 import com.definitivetowns.util.Text;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -165,12 +164,15 @@ public final class FleaMarketService {
                 ConfigurationSection b = bidSec.getConfigurationSection(id);
                 if (b == null) continue;
                 Material m = plugin.compat().material(b.getString("item"));
-                if (m == null) continue;
+                if (m == null) { // e.g. its mod was removed
+                    file.entrySkipped();
+                    continue;
+                }
                 try {
                     addBid(new Bid(id, UUID.fromString(b.getString("buyer", "")), m, b.getDouble("price"), b.getInt("wanted"),
                             b.getInt("filled"), b.getInt("waiting"), b.getDouble("escrow"), b.getBoolean("active"), b.getLong("created")));
-                } catch (IllegalArgumentException ignored) {
-                    // broken buyer id
+                } catch (IllegalArgumentException brokenBuyer) {
+                    file.entrySkipped();
                 }
             }
         }
@@ -212,14 +214,18 @@ public final class FleaMarketService {
             Material m = plugin.compat().material(o.getString("item"));
             int amount = o.getInt("amount");
             double unclaimed = o.getDouble("unclaimed");
-            if (m == null || (amount <= 0 && unclaimed <= 0)) continue;
+            if (amount <= 0 && unclaimed <= 0) continue;
+            if (m == null) { // e.g. its mod was removed
+                file.entrySkipped();
+                continue;
+            }
             try {
                 Order order = new Order(id, UUID.fromString(o.getString("seller", "")), m, o.getDouble("price"), amount,
                         o.getInt("listed", amount), o.getInt("sold"), unclaimed, o.getLong("created"), false);
                 if (amount > 0) add(order);
                 else soldOut.computeIfAbsent(order.seller, k -> new ArrayList<>()).add(order);
-            } catch (IllegalArgumentException ignored) {
-                // broken seller id
+            } catch (IllegalArgumentException brokenSeller) {
+                file.entrySkipped();
             }
         }
     }
@@ -267,6 +273,12 @@ public final class FleaMarketService {
             }
         }
         file.save(async);
+    }
+
+    /** Items moved between a player and the market: both are saved now, so a crash can't copy or lose them. */
+    private void saveTrade(Player p) {
+        save(true);
+        p.saveData();
     }
 
     /** Notes every item whose lowest offer price changed (called on every save, i.e. after every trade). */
@@ -532,7 +544,7 @@ public final class FleaMarketService {
             if (sell(o, take, o.price, p.getName())) it.remove();
         }
         give(p, m, q.amount());
-        save(true);
+        saveTrade(p);
         return Result.ok("flea-market.bought", "amount", q.amount(), "item", Text.pretty(m.name()), "money", eco.format(q.cost()));
     }
 
@@ -551,7 +563,7 @@ public final class FleaMarketService {
         // buy orders at or above the price are filled first, at their price
         int sold = matchAsk(order, p.getName()); // a sold-out offer already waits in soldOut for its money
         if (order.amount > 0) add(order);
-        save(true);
+        saveTrade(p);
         if (sold > 0 && order.amount <= 0) return Result.ok("flea-market.listed-sold", "amount", sold, "item", Text.pretty(m.name()));
         return Result.ok("flea-market.listed", "amount", amount, "item", Text.pretty(m.name()), "price", plugin.economy().format(round(price)));
     }
@@ -568,7 +580,7 @@ public final class FleaMarketService {
                 o.amount = 0;
                 // money already earned stays to be claimed
                 if (o.unclaimed > 0) soldOut.computeIfAbsent(o.seller, k -> new ArrayList<>()).add(o);
-                save(true);
+                saveTrade(p);
                 return Result.ok("flea-market.cancelled", "amount", back, "item", Text.pretty(o.item.name()));
             }
         }
@@ -651,11 +663,7 @@ public final class FleaMarketService {
             if (o.price > b.price) break;
             if (!selfBuy() && o.seller.equals(b.buyer)) continue;
             if (!trades(b.buyer, o.seller)) continue;
-            int take = Math.min(b.remaining(), o.amount);
-            b.filled += take;
-            b.waiting += take;
-            b.escrow = Math.max(0, round(b.escrow - take * o.price));
-            if (sell(o, take, o.price, buyerName)) it.remove();
+            if (fill(b, o, Math.min(b.remaining(), o.amount), o.price, buyerName)) it.remove();
         }
         if (b.remaining() <= 0) finish(b);
     }
@@ -672,18 +680,60 @@ public final class FleaMarketService {
             if (!selfBuy() && b.buyer.equals(o.seller)) continue;
             if (!trades(o.seller, b.buyer)) continue;
             int take = Math.min(o.amount, b.remaining());
-            b.filled += take;
-            b.waiting += take;
-            b.escrow = Math.max(0, round(b.escrow - take * b.price));
             sold += take;
-            OfflinePlayer buyerOff = Bukkit.getOfflinePlayer(b.buyer);
-            sell(o, take, b.price, buyerOff.getName() == null ? "?" : buyerOff.getName());
-            Player buyer = buyerOff.getPlayer();
-            if (buyer != null) plugin.messages().send(buyer, "flea-market.bid-filled", "amount", take, "item", Text.pretty(o.item.name()),
-                    "seller", sellerName, "filled", b.filled, "wanted", b.wanted);
+            fill(b, o, take, b.price, playerName(b.buyer));
+            tellBuyer(b, take, sellerName);
             if (b.remaining() <= 0) finish(b);
         }
         return sold;
+    }
+
+    /**
+     * Fills waiting buy orders from waiting sell orders. New orders are matched when they are placed; this is for
+     * orders that only now can meet, because two towns linked their markets (peace, trade treaty) or a player joined
+     * a town. The older of the two orders sets the price.
+     */
+    public void matchWaiting() {
+        if (!plugin.isEnabled(com.definitivetowns.Feature.FLEA_MARKET) || !plugin.economy().available()) return;
+        boolean traded = false;
+        for (var e : bids.entrySet()) {
+            List<Order> asks = book.get(e.getKey());
+            if (asks == null) continue;
+            for (Bid b : e.getValue()) {
+                if (!b.active) continue;
+                for (var it = asks.iterator(); it.hasNext() && b.remaining() > 0; ) {
+                    Order o = it.next();
+                    if (o.price > b.price) break;
+                    if (!selfBuy() && o.seller.equals(b.buyer)) continue;
+                    if (!trades(b.buyer, o.seller)) continue;
+                    int take = Math.min(b.remaining(), o.amount);
+                    if (fill(b, o, take, o.created <= b.created ? o.price : b.price, playerName(b.buyer))) it.remove();
+                    tellBuyer(b, take, o.simulated ? "?" : playerName(o.seller));
+                    traded = true;
+                }
+                if (b.remaining() <= 0) finish(b);
+            }
+        }
+        if (traded) save(true);
+    }
+
+    /** {@code take} items of a sell order go to a buy order at {@code unit} each. True when the sell order is sold out. */
+    private boolean fill(Bid b, Order o, int take, double unit, String buyerName) {
+        b.filled += take;
+        b.waiting += take;
+        b.escrow = Math.max(0, round(b.escrow - take * unit));
+        return sell(o, take, unit, buyerName);
+    }
+
+    private void tellBuyer(Bid b, int take, String sellerName) {
+        Player buyer = Bukkit.getPlayer(b.buyer);
+        if (buyer != null) plugin.messages().send(buyer, "flea-market.bid-filled", "amount", take, "item", Text.pretty(b.item.name()),
+                "seller", sellerName, "filled", b.filled, "wanted", b.wanted);
+    }
+
+    private static String playerName(UUID id) {
+        String name = Bukkit.getOfflinePlayer(id).getName();
+        return name == null ? "?" : name;
     }
 
     /** Completely filled: what is left in escrow (bought cheaper than the limit) goes back to the buyer. */
@@ -717,7 +767,7 @@ public final class FleaMarketService {
         give(p, m, give);
         b.waiting -= give;
         if (!b.active && b.waiting <= 0) bids.get(m).remove(b);
-        save(true);
+        saveTrade(p);
         return Result.ok("flea-market.collected", "amount", give, "item", Text.pretty(m.name()), "left", b.waiting);
     }
 

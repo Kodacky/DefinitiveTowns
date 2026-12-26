@@ -135,6 +135,7 @@ public final class CashService {
         if (!plugin.economy().has(player, amount)) return Result.fail("not-enough-money", "amount", plugin.economy().format(amount));
         if (!plugin.economy().withdraw(player, amount)) return Result.fail("economy-error");
         give(player, createNote(amount, player.getName()));
+        player.saveData(); // a crash must not lose the bill (the money has already left the wallet)
         return Result.ok("cash.withdrawn", "amount", plugin.economy().format(amount));
     }
 
@@ -159,6 +160,7 @@ public final class CashService {
         if (bad != null) return bad;
         if (!plugin.treasury().take(town, amount)) return Result.fail("treasury.insufficient", "amount", plugin.economy().format(amount));
         give(player, createNote(amount, town.name()));
+        player.saveData();
         return Result.ok("cash.withdrawn-town", "amount", plugin.economy().format(amount), "town", town.name());
     }
 

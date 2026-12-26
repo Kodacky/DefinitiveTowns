@@ -50,6 +50,7 @@ public final class NpcManager {
                         entityTypeOr(s.getString("entity", "VILLAGER")), s.getString("quest-group", "default")));
             } catch (IllegalArgumentException e) {
                 plugin.getLogger().warning("Skipping invalid NPC " + id + ": " + e.getMessage());
+                file.entrySkipped();
             }
         }
     }

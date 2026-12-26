@@ -73,6 +73,7 @@ public final class TownManager {
                 index(t);
             } catch (IllegalArgumentException e) {
                 plugin.getLogger().warning("Skipping corrupt town entry " + key + ": " + e.getMessage());
+                file.entrySkipped();
             }
         }
         plugin.getLogger().info("Loaded " + towns.size() + " towns.");
@@ -241,7 +242,13 @@ public final class TownManager {
      */
     private void refundPersonalAccounts(Town town) {
         for (UUID m : town.members()) {
-            com.definitivetowns.player.PlayerProfile prof = plugin.profiles().get(m);
+            com.definitivetowns.player.PlayerProfile prof;
+            try {
+                prof = plugin.profiles().get(m);
+            } catch (com.definitivetowns.storage.UnreadableDataException e) {
+                plugin.getLogger().severe("No refund for a member of " + town.name() + ", the savings stay in their file: " + e.getMessage());
+                continue;
+            }
             double amount = prof.bank();
             if (amount <= 0) continue;
             prof.setBank(0);
@@ -291,6 +298,7 @@ public final class TownManager {
         save(true);
         plugin.journeyMap().markDirty();
         broadcast(town, "town.member-joined", "player", player.getName());
+        plugin.fleaMarket().matchWaiting(); // their market orders now meet the town's
         if (plugin.plots().needsLand(player.getUniqueId(), town)) {
             plugin.messages().send(player, "plot.deadline-joined", "town", town.name(),
                     "days", plugin.configs().main().getLong("towns.land-deadline-days", 7));

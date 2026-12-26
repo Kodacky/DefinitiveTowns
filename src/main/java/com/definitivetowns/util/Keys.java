@@ -17,6 +17,7 @@ public final class Keys {
     public final NamespacedKey townEgg;
     public final NamespacedKey chunkWand;
     public final NamespacedKey npcEgg;
+    public final NamespacedKey forgeItem;
     private final Plugin plugin;
 
     public Keys(Plugin plugin) {
@@ -33,6 +34,7 @@ public final class Keys {
         townEgg = key("town_egg");
         chunkWand = key("chunk_wand");
         npcEgg = key("npc_egg");
+        forgeItem = key("forge_item");
     }
 
     public NamespacedKey key(String path) {

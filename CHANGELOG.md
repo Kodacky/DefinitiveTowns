@@ -2,6 +2,19 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.14 — bugfix
+- **Damaged data files no longer wipe data.** Every file in `plugins/DefinitiveTowns/data` keeps its previous
+  version as `<file>.bak`. A file that can't be read is restored from it and the damaged one is kept as
+  `<file>.broken-<time>`. If the backup is damaged too, the plugin stops without touching any data file (a damaged
+  player file only keeps that player out, with a message). When single entries can't be loaded, the original file is
+  kept before the next save drops them.
+- **Linking markets fills waiting orders.** Matching buy and sell orders that already existed are filled when a
+  peace or trade treaty is accepted, when a player joins a town and at server start. The older order sets the price.
+- **Server crashes no longer copy or lose items.** The inventory is saved together with Flea Market trades, sales to
+  townsfolk, bills taken from the bank or treasury, and founding / rank deliveries. An item lying in a forge is
+  stored with the player and comes back when they next join.
+- Dying with a forge open no longer deletes the item in it: it drops with the rest.
+
 ## 0.28.13 — tweak
 - The Flea Market is no longer one market for everyone: you trade with your own town, plus towns you have
   **peace or a trade treaty** with - direct partners only, it doesn't chain through their partners. Offers,

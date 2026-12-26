@@ -89,12 +89,16 @@ public final class DiplomacyService {
             for (String key : root.getKeys(false)) {
                 ConfigurationSection s = root.getConfigurationSection(key);
                 try {
-                    if (s == null) continue;
+                    if (s == null) { // written before 0.28.12, when agreements had no end date
+                        file.entrySkipped();
+                        continue;
+                    }
                     String by = s.getString("by", "");
                     pacts.put(key.replace('_', '|'), new Pact(Relation.valueOf(s.getString("relation", "NEUTRAL")),
                             s.getLong("until"), by.isEmpty() ? null : UUID.fromString(by)));
                 } catch (IllegalArgumentException e) {
                     plugin.getLogger().warning("Skipping bad diplomacy entry " + key);
+                    file.entrySkipped();
                 }
             }
         }
@@ -311,6 +315,7 @@ public final class DiplomacyService {
         if (relation(own, from) == Relation.WAR) return Result.fail("diplomacy.at-war", "town", from.name());
         long until = System.currentTimeMillis() + duration(offered);
         set(own, from, new Pact(offered, until, null));
+        plugin.fleaMarket().matchWaiting(); // the two markets are linked now
         String left = timeLeft(duration(offered));
         plugin.towns().broadcast(own, "diplomacy.agreed-broadcast", "town", from.name(), "relation", rel, "left", left);
         plugin.towns().broadcast(from, "diplomacy.agreed-broadcast", "town", own.name(), "relation", rel, "left", left);

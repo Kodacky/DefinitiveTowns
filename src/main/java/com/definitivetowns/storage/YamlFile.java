@@ -8,15 +8,18 @@ public final class YamlFile {
     private final Storage storage;
     private final File file;
     private YamlConfiguration cfg;
+    private boolean copied;
 
     YamlFile(Storage storage, File file) {
         this.storage = storage;
         this.file = file;
-        load();
+        this.cfg = storage.read(file);
     }
 
-    public void load() {
-        cfg = YamlConfiguration.loadConfiguration(file);
+    /** Call when an entry can't be loaded and is skipped: the original file is kept (once) before a save drops it. */
+    public void entrySkipped() {
+        if (!copied) storage.keepCopy(file);
+        copied = true;
     }
 
     public YamlConfiguration cfg() {
@@ -31,9 +34,5 @@ public final class YamlFile {
 
     public void save(boolean async) {
         storage.write(file, cfg.saveToString(), async);
-    }
-
-    public boolean exists() {
-        return file.exists();
     }
 }

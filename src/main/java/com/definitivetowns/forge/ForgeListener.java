@@ -9,13 +9,24 @@ import org.bukkit.inventory.ItemStack;
 
 /**
  * Ascension Stars and gems can never be used in crafting, placed or used on creatures (no beacons from them - they are nether stars underneath).
- * Their drop chance is in drops.yml.
+ * Their drop chance is in drops.yml. Also returns weapons that were lying in the forge at a crash or a death.
  */
 public final class ForgeListener implements Listener {
     private final DefinitiveTowns plugin;
 
     public ForgeListener(DefinitiveTowns plugin) {
         this.plugin = plugin;
+    }
+
+    /** A weapon left in the forge by a server crash comes back. */
+    @EventHandler
+    public void onJoin(org.bukkit.event.player.PlayerJoinEvent e) {
+        com.definitivetowns.gui.ForgeMenu.restore(e.getPlayer());
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void onDeath(org.bukkit.event.entity.PlayerDeathEvent e) {
+        com.definitivetowns.gui.ForgeMenu.died(e);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)

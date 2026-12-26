@@ -72,6 +72,7 @@ public final class FoundingService {
                     projects.put(owner, p);
                 } catch (IllegalArgumentException e) {
                     plugin.getLogger().warning("Skipping corrupt town founding " + key + ": " + e.getMessage());
+                    file.entrySkipped();
                 }
             }
         }
@@ -376,6 +377,7 @@ public final class FoundingService {
         }
         p.addDelivered(req.key(), taken);
         save(true);
+        player.saveData(); // a crash must not bring back delivered items
         if (req.money()) {
             plugin.messages().send(player, "founding.paid", "amount", plugin.economy().format(taken),
                     "delivered", plugin.economy().format(p.delivered(req)), "required", plugin.economy().format(req.amount()));
@@ -464,6 +466,7 @@ public final class FoundingService {
             plugin.messages().send(player, "founding.cancel-money", "amount", plugin.economy().format(money));
         }
         save(true);
+        player.saveData(); // a crash must not lose the returned materials
         return Result.ok("founding.cancelled", "town", p.townName(), "amount", refunded);
     }
 }

@@ -159,7 +159,13 @@ public final class CropTimerService {
         List<Material> found = findModdedCrops();
         if (found.isEmpty()) return found;
         java.io.File f = new java.io.File(plugin.getDataFolder(), "crops.yml");
-        YamlConfiguration disk = YamlConfiguration.loadConfiguration(f);
+        YamlConfiguration disk = new YamlConfiguration();
+        try {
+            disk.load(f);
+        } catch (java.io.IOException | org.bukkit.configuration.InvalidConfigurationException e) {
+            plugin.getLogger().severe("crops.yml can't be read, so the new crops were not added: " + e.getMessage());
+            return List.of();
+        }
         double def = cfg().getDouble("modded.default-minutes", 25);
         for (Material m : found) {
             String key = plugin.compat().key(m);

@@ -113,6 +113,7 @@ public final class NpcShopService {
             inv.addItem(new ItemStack(m, sell)).values().forEach(rest -> p.getWorld().dropItemNaturally(p.getLocation(), rest));
             return Result.fail("npc-shop.no-economy");
         }
+        p.saveData(); // a crash must not bring back items that were paid for
         return Result.ok("npc-shop.sold", "amount", sell, "item", Text.pretty(m.name()), "money", plugin.economy().format(total),
                 "npc", plugin.townNpcs().name(d));
     }

@@ -88,6 +88,7 @@ public final class PlotService {
                 index(p);
             } catch (RuntimeException e) {
                 plugin.getLogger().warning("Skipping corrupt plot " + id + ": " + e.getMessage());
+                file.entrySkipped();
             }
         }
     }

@@ -7,11 +7,16 @@ import com.definitivetowns.town.TownNpcService;
 import com.definitivetowns.util.Result;
 import com.definitivetowns.util.Text;
 import org.bukkit.Material;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
 
+import java.io.StringReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -24,6 +29,8 @@ import java.util.Set;
  * orange = open); clicking a gem in the inventory sets it into the lowest free socket, clicking a set gem takes it
  * out; the sign sums up the gems. Right = ascension: panes in the colour of the weapon's rarity, the button raises
  * the rarity (its tooltip shows the new stats, the price and whether you can afford it).
+ * <p>While it lies in the forge the weapon is also written into the player's own data, which the server saves
+ * together with the inventory: after a crash {@link #restore} hands it back when they join.</p>
  */
 public final class ForgeMenu {
     private static final String BASE = "forge-gui.";
@@ -233,8 +240,9 @@ public final class ForgeMenu {
         if (weapon != null) giveBackQuietly();
         weapon = clicked.clone();
         weaponSlot = slot;
-        p.getInventory().setItem(slot, null);
         forge.refresh(weapon);
+        remember();
+        p.getInventory().setItem(slot, null);
         render();
     }
 
@@ -259,6 +267,7 @@ public final class ForgeMenu {
         set.add(gem.id());
         forge.setSocketed(weapon, set);
         forge.refresh(weapon);
+        remember();
         stack.setAmount(stack.getAmount() - 1);
         p.getInventory().setItem(slot, stack.getAmount() <= 0 ? null : stack);
         p.playSound(p.getLocation(), org.bukkit.Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1f, 1.2f);
@@ -274,6 +283,7 @@ public final class ForgeMenu {
         ForgeService.Gem gem = forge.gem(set.remove(index));
         forge.setSocketed(weapon, set);
         forge.refresh(weapon);
+        remember();
         if (gem != null) give(forge.gemItem(gem, 1), -1);
         render();
     }
@@ -282,6 +292,10 @@ public final class ForgeMenu {
         if (weapon == null) return;
         Result r = forge().upgrade(p, weapon);
         r.send(p);
+        if (r.success()) {
+            remember();
+            p.saveData(); // a crash must not undo an upgrade that was paid for
+        }
         render();
     }
 
@@ -295,11 +309,62 @@ public final class ForgeMenu {
         if (weapon == null) return;
         ItemStack it = weapon;
         weapon = null;
+        remember();
         give(it, weaponSlot);
         weaponSlot = -1;
     }
 
+    /** Writes the weapon in the forge into the player's data (nothing in the forge: removes it). */
+    private void remember() {
+        var data = p.getPersistentDataContainer();
+        var key = Menus.plugin().keys().forgeItem;
+        if (weapon == null) {
+            data.remove(key);
+            return;
+        }
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.set("item", weapon);
+        data.set(key, PersistentDataType.BYTE_ARRAY, yaml.saveToString().getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** On join: a weapon that was in the forge when the server crashed goes back to its owner. */
+    public static void restore(Player p) {
+        var data = p.getPersistentDataContainer();
+        var key = Menus.plugin().keys().forgeItem;
+        byte[] stored = data.get(key, PersistentDataType.BYTE_ARRAY);
+        if (stored == null) return;
+        ItemStack it = YamlConfiguration.loadConfiguration(new StringReader(new String(stored, StandardCharsets.UTF_8))).getItemStack("item");
+        if (it == null) {
+            Menus.plugin().getLogger().severe("The forge item of " + p.getName() + " could not be read; it stays in their player data.");
+            return;
+        }
+        data.remove(key);
+        give(p, it, -1);
+        Menus.msg().send(p, "forge.returned", "item", forge().name(it));
+    }
+
+    /**
+     * The owner died at the forge: the weapon drops with everything else. (The server closes the menu only after it
+     * listed the drops, so a weapon given back then would be deleted with the inventory.)
+     */
+    public static void died(PlayerDeathEvent e) {
+        for (ForgeMenu m : OPEN) {
+            if (!m.p.equals(e.getEntity()) || m.weapon == null) continue;
+            if (e.getKeepInventory()) {
+                m.giveBackQuietly();
+                continue;
+            }
+            e.getDrops().add(m.weapon);
+            m.weapon = null;
+            m.remember();
+        }
+    }
+
     private void give(ItemStack it, int slot) {
+        give(p, it, slot);
+    }
+
+    private static void give(Player p, ItemStack it, int slot) {
         var inv = p.getInventory();
         if (slot >= 0 && (inv.getItem(slot) == null || inv.getItem(slot).getType().isAir())) {
             inv.setItem(slot, it);

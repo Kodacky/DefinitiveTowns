@@ -58,6 +58,7 @@ public final class ClaimManager {
                 claims.put(pos, c);
             } catch (RuntimeException e) {
                 plugin.getLogger().warning("Skipping corrupt claim entry: " + e.getMessage());
+                file.entrySkipped();
             }
         }
         plugin.getLogger().info("Loaded " + claims.size() + " claims.");

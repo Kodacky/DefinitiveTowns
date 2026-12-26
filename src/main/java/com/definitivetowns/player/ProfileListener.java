@@ -1,6 +1,7 @@
 package com.definitivetowns.player;
 
 import com.definitivetowns.DefinitiveTowns;
+import com.definitivetowns.storage.UnreadableDataException;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -16,9 +17,16 @@ public final class ProfileListener implements Listener {
         this.plugin = plugin;
     }
 
-    @EventHandler(priority = EventPriority.MONITOR)
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onPreLogin(AsyncPlayerPreLoginEvent e) {
-        if (e.getLoginResult() == AsyncPlayerPreLoginEvent.Result.ALLOWED) plugin.profiles().preload(e.getUniqueId());
+        if (e.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED) return;
+        try {
+            plugin.profiles().preload(e.getUniqueId());
+        } catch (UnreadableDataException ex) {
+            // playing on with an empty profile would overwrite the damaged one
+            plugin.getLogger().severe(ex.getMessage());
+            e.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, plugin.messages().get("profile-unreadable"));
+        }
     }
 
     @EventHandler(priority = EventPriority.LOWEST)

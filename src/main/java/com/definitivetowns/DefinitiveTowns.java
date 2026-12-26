@@ -184,15 +184,24 @@ public final class DefinitiveTowns extends JavaPlugin {
         journeyMap = new JourneyMapBridge(this);
 
         loadContent();
-        towns.load();
-        claims.load();
-        cash.load();
-        fleaMarket.load();
-        npcs.load();
-        cropTimer.load();
-        founding.load();
-        plots.load();
-        diplomacy.load();
+        try {
+            towns.load();
+            claims.load();
+            cash.load();
+            fleaMarket.load();
+            npcs.load();
+            cropTimer.load();
+            founding.load();
+            plots.load();
+            diplomacy.load();
+        } catch (com.definitivetowns.storage.UnreadableDataException e) {
+            storage.lock(); // empty data must never replace what is in the files
+            getLogger().severe(e.getMessage());
+            getLogger().severe("Definitive Towns stops here so no data is overwritten. Repair or restore that file "
+                    + "(plugins/DefinitiveTowns/data), then restart the server.");
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         registerListeners();
         registerCommand();
@@ -203,6 +212,7 @@ public final class DefinitiveTowns extends JavaPlugin {
 
         Bukkit.getScheduler().runTask(this, () -> {
             economy.checkOnStartup();
+            fleaMarket.matchWaiting();
             if (isEnabled(Feature.NPCS)) npcs.spawnAllLoaded();
         });
         getLogger().info("Definitive Towns " + getDescription().getVersion() + " enabled.");
@@ -219,7 +229,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         if (profiles != null) {
             for (Player p : Bukkit.getOnlinePlayers()) profiles.handleQuit(p, false);
         }
-        if (towns != null) saveAll(false);
+        if (towns != null && !storage.locked()) saveAll(false);
         if (storage != null) storage.shutdown();
         getServer().getServicesManager().unregisterAll(this);
         instance = null;

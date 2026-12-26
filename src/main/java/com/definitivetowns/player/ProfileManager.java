@@ -81,7 +81,7 @@ public final class ProfileManager {
             p.setUnspentPoints(plugin.configs().levels().getInt("starting-points", 0));
             return p;
         }
-        YamlConfiguration c = YamlConfiguration.loadConfiguration(f);
+        YamlConfiguration c = plugin.storage().read(f);
         p.setLevel(c.getInt("level", 1));
         p.setXp(c.getDouble("xp"));
         p.setUnspentPoints(c.getInt("points"));

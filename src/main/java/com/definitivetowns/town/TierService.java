@@ -167,6 +167,7 @@ public final class TierService {
         }
         town.addTierDelivered(req.key(), taken);
         plugin.towns().save(true);
+        p.saveData(); // a crash must not bring back delivered items
         plugin.messages().send(p, "founding.delivered", "amount", taken, "material", name,
                 "delivered", town.tierDelivered(req), "required", req.amount());
     }
