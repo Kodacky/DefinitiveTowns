@@ -2,6 +2,10 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.20 — tweak
+- **The Mayor has a skin.** Every NPC type can have its own now (config.yml `npcs.skins`), not only hired townsfolk.
+- Skin links starting with `http://` work too.
+
 ## 0.28.19 — Townsfolk upgrades instead of tiers, skins
 - **Townsfolk have no tiers any more.** Each one has its own upgrades with their own levels (`town-npcs.yml` `upgrades`):
   the Banker's Greater Vault (treasury limit), the Miner's and Lumberjack's Sharper Bargains (sell prices) - same

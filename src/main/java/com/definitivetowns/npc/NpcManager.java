@@ -166,6 +166,8 @@ public final class NpcManager {
         return et;
     }
 
+    /** Player name -> address of their skin ("" while it is looked up), for skins of type PLAYER. */
+    private final java.util.Map<String, String> playerSkins = new java.util.HashMap<>();
     private final java.util.Set<String> warnedTypes = new java.util.HashSet<>();
 
     /** Entity ids registered by the NPC mods of config.yml npcs.foreign-cleanup.npc-mods (for the log). */
@@ -223,7 +225,7 @@ public final class NpcManager {
         String nbt = String.format(Locale.ROOT,
                 "{Tags:[\"%s\",\"%s\"],NoAI:1b,Invulnerable:1b,PersistenceRequired:1b,Silent:1b,NoGravity:1b,Rotation:[%.1ff,%.1ff]%s}",
                 NPC_TAG, marker, loc.getYaw(), loc.getPitch(),
-                data.type() == NpcType.TOWN_NPC ? plugin.townNpcs().extraNbt(data) : ""); // Easy NPC look
+                look(data));
         String cmd = String.format(Locale.ROOT, "execute in %s run summon %s %.3f %.3f %.3f %s",
                 loc.getWorld().getKey(), et.getKey(), loc.getX(), loc.getY(), loc.getZ(), nbt);
         plugin.getServer().dispatchCommand(plugin.getServer().getConsoleSender(), cmd);
@@ -240,19 +242,62 @@ public final class NpcManager {
     }
 
     /**
-     * Gives a town NPC its Easy NPC look (town-npcs.yml variant / skin). Easy NPC resets a freshly summoned NPC
+     * Gives an NPC its Easy NPC look ({@link #look}). Easy NPC resets a freshly summoned NPC
      * to its default variant (Steve) when it finishes spawning, which wipes the look passed to /summon, so the
      * look is merged into the entity again a moment later. Also used for NPCs already standing in a loaded chunk,
-     * so a changed look in town-npcs.yml shows without moving them.
+     * so a changed look shows without moving them.
      */
     private void applyLookLater(Entity e, NpcData data) {
-        if (data.type() != NpcType.TOWN_NPC || !modded(e.getType())) return;
-        String look = plugin.townNpcs().extraNbt(data);
+        if (!modded(e.getType())) return;
+        String look = look(data);
         if (look.isEmpty()) return;
         String cmd = "data merge entity " + e.getUniqueId() + " {" + look.substring(1) + "}";
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
             if (e.isValid()) plugin.getServer().dispatchCommand(plugin.getServer().getConsoleSender(), cmd);
         }, 5L);
+    }
+
+    /** /summon NBT of an NPC's Easy NPC look: town NPCs from town-npcs.yml, the others from config.yml npcs.skins. */
+    private String look(NpcData data) {
+        if (data.type() == NpcType.TOWN_NPC) return plugin.townNpcs().extraNbt(data);
+        String path = "npcs.skins." + data.type().name();
+        var cfg = plugin.configs().main();
+        return skinNbt(cfg.getString(path + ".type", ""), cfg.getString(path + ".value", ""), "config.yml " + path);
+    }
+
+    /** /summon NBT of an own skin (type URL or PLAYER), "" = none, or a player's skin that is still being looked up. */
+    public String skinNbt(String type, String value, String where) {
+        String url = skinUrl(type, value.trim(), where).replaceFirst("^http:", "https:").replace("\\", "").replace("\"", "");
+        if (url.isEmpty()) return "";
+        // Easy NPC shows its default look for a skin without an id; it derives the id from the address like this
+        UUID id = UUID.nameUUIDFromBytes(url.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        long hi = id.getMostSignificantBits(), lo = id.getLeastSignificantBits();
+        return ",SkinData:{Type:\"SECURE_REMOTE_URL\",URL:\"" + url + "\",UUID:[I;" + (int) (hi >> 32) + "," + (int) hi + ","
+                + (int) (lo >> 32) + "," + (int) lo + "]}";
+    }
+
+    private String skinUrl(String type, String value, String where) {
+        if (type.equalsIgnoreCase("URL") || value.isEmpty()) return value;
+        if (!type.equalsIgnoreCase("PLAYER")) return "";
+        String known = playerSkins.putIfAbsent(value, "");
+        if (known != null) return known;
+        plugin.getServer().createPlayerProfile(value).update().whenComplete((profile, error) ->
+                plugin.getServer().getScheduler().runTask(plugin, () -> {
+                    java.net.URL skin = error == null ? profile.getTextures().getSkin() : null;
+                    if (skin == null) {
+                        plugin.getLogger().warning(where + ": no skin found for the player '" + value + "'.");
+                        return;
+                    }
+                    playerSkins.put(value, skin.toString());
+                    spawnAllLoaded(); // the NPCs already standing get it now
+                }));
+        return "";
+    }
+
+    /** After /dt reload: changed looks show at once, player skins are looked up again. */
+    public void refreshLooks() {
+        playerSkins.clear();
+        spawnAllLoaded();
     }
 
     /** Called for every loaded chunk on startup. */
@@ -278,7 +323,7 @@ public final class NpcManager {
                 present.remove(id);
             } else {
                 e.setCustomName(Text.color(known.name()));
-                applyLookLater(e, known); // town NPCs placed before the look was applied (or with a changed look)
+                applyLookLater(e, known); // NPCs placed before the look was applied (or with a changed look)
             }
         }
         for (NpcData n : npcs.values()) {

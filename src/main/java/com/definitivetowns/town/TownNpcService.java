@@ -57,8 +57,6 @@ public final class TownNpcService {
 
     private final DefinitiveTowns plugin;
     private final Map<String, Def> defs = new LinkedHashMap<>();
-    /** Player name -> address of their skin ("" while it is looked up), for skins of type PLAYER. */
-    private final Map<String, String> playerSkins = new java.util.HashMap<>();
 
     public TownNpcService(DefinitiveTowns plugin) {
         this.plugin = plugin;
@@ -66,7 +64,6 @@ public final class TownNpcService {
 
     public void load() {
         defs.clear();
-        playerSkins.clear();
         ConfigurationSection root = plugin.configs().get("town-npcs.yml").getConfigurationSection("npcs");
         if (root == null) return;
         for (String id : root.getKeys(false)) {
@@ -271,39 +268,12 @@ public final class TownNpcService {
         return et == null ? EntityType.VILLAGER : et;
     }
 
-    /** Address of the NPC's own skin (town-npcs.yml skin), "" = none, or a player's skin that is still being looked up. */
-    private String skinUrl(Def d) {
-        String value = d.skinValue().trim();
-        if (value.isEmpty()) return "";
-        if (d.skinType().equalsIgnoreCase("URL")) return value;
-        if (!d.skinType().equalsIgnoreCase("PLAYER")) return "";
-        String known = playerSkins.putIfAbsent(value, "");
-        if (known != null) return known;
-        plugin.getServer().createPlayerProfile(value).update().whenComplete((profile, error) ->
-                plugin.getServer().getScheduler().runTask(plugin, () -> {
-                    java.net.URL skin = error == null ? profile.getTextures().getSkin() : null;
-                    if (skin == null) {
-                        plugin.getLogger().warning("town-npcs.yml " + d.id() + ": no skin found for the player '" + value + "'.");
-                        return;
-                    }
-                    playerSkins.put(value, skin.toString().replaceFirst("^http:", "https:"));
-                    plugin.npcs().spawnAllLoaded(); // the NPCs already standing get it now
-                }));
-        return "";
-    }
-
     /** Extra /summon NBT giving the NPC its Easy NPC look (built-in variant, player skin or skin URL). */
     public String extraNbt(NpcData npc) {
         Def d = defOf(npc);
         if (d == null) return "";
-        String url = skinUrl(d).replace("\\", "").replace("\"", "");
-        if (!url.isEmpty()) {
-            // Easy NPC shows its default look for a skin without an id; it derives the id from the address like this
-            java.util.UUID id = java.util.UUID.nameUUIDFromBytes(url.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            long hi = id.getMostSignificantBits(), lo = id.getLeastSignificantBits();
-            return ",SkinData:{Type:\"SECURE_REMOTE_URL\",URL:\"" + url + "\",UUID:[I;" + (int) (hi >> 32) + "," + (int) hi + ","
-                    + (int) (lo >> 32) + "," + (int) lo + "]}";
-        }
+        String skin = plugin.npcs().skinNbt(d.skinType(), d.skinValue(), "town-npcs.yml " + d.id());
+        if (!skin.isEmpty()) return skin;
         if (!d.variant().isEmpty()) return ",VariantType:\"" + d.variant().toUpperCase(Locale.ROOT) + "\",SkinData:{Type:\"DEFAULT\"}";
         return "";
     }
