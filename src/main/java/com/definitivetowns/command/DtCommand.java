@@ -477,6 +477,27 @@ public final class DtCommand implements TabExecutor {
                     "player", target.getName());
             return;
         }
+        if (a.length > 0 && a[0].equalsIgnoreCase("gear")) {
+            // /dt admin gear <id> [base] [rarity] [player] - elemental gear for testing
+            if (!perm(s, "definitivetowns.admin.level")) return;
+            var gear = plugin.gear();
+            var bases = gear.bases();
+            var def = a.length > 1 ? gear.get(a[1].toLowerCase(Locale.ROOT)) : null;
+            String base = a.length > 2 ? a[2].toLowerCase(Locale.ROOT) : bases.isEmpty() ? "" : bases.get(0);
+            int rarity = com.definitivetowns.forge.ForgeService.RARITIES.indexOf(a.length > 3 ? a[3].toLowerCase(Locale.ROOT) : "legendary");
+            var item = def == null || rarity < 0 || !bases.contains(base) ? null : gear.create(def, base, rarity);
+            if (item == null) {
+                plugin.messages().send(s, "admin.gear-list", "bases", String.join("|", bases), "gear",
+                        String.join(", ", gear.all().stream().map(g -> g.id()).toList()));
+                return;
+            }
+            Player target = a.length > 4 ? Bukkit.getPlayerExact(a[4]) : (s instanceof Player self ? self : null);
+            if (target == null) { plugin.messages().send(s, "player-not-found", "player", a.length > 4 ? a[4] : "?"); return; }
+            target.getInventory().addItem(item).values()
+                    .forEach(rest -> target.getWorld().dropItemNaturally(target.getLocation(), rest));
+            plugin.messages().send(s, "admin.gear-given", "gear", gear.name(def), "player", target.getName());
+            return;
+        }
         if (a.length > 0 && a[0].equalsIgnoreCase("stars")) {
             // /dt admin stars [amount] [player] - Ascension Stars for testing the forge
             if (!perm(s, "definitivetowns.admin.level")) return;
@@ -712,7 +733,7 @@ public final class DtCommand implements TabExecutor {
                 case "plot" -> options.addAll(List.of("info", "buy", "sell", "unsell"));
                 case "cash" -> options.addAll(List.of("withdraw", "deposit", "townwithdraw", "towndeposit"));
                 case "item" -> options.addAll(List.of("list", "give"));
-                case "admin" -> options.addAll(List.of("setlevel", "givexp", "addpoints", "cheat", "crops", "mob", "resetclass", "stars", "gem", "balance", "markettest"));
+                case "admin" -> options.addAll(List.of("setlevel", "givexp", "addpoints", "cheat", "crops", "mob", "resetclass", "stars", "gem", "gear", "balance", "markettest"));
                 case "npc" -> options.addAll(List.of("create", "remove", "list", "clearforeign"));
                 default -> { }
             }
@@ -726,11 +747,17 @@ public final class DtCommand implements TabExecutor {
                 options.addAll(typeNames());
             } else if ((a0.equals("town") || a0.equals("t")) && a1.equals("join")) {
                 plugin.towns().all().forEach(t -> options.add(t.name()));
+            } else if (a0.equals("admin") && a1.equals("gear")) {
+                plugin.gear().all().forEach(g -> options.add(g.id()));
             } else if (a0.equals("item") && a1.equals("give") || a0.equals("admin")
                     || a1.equals("invite") || a1.equals("kick") || a1.equals("trust") || a1.equals("untrust")
                     || a1.equals("promote") || a1.equals("demote") || a1.equals("transfer")) {
                 Bukkit.getOnlinePlayers().forEach(pl -> options.add(pl.getName()));
             }
+        } else if (args.length > 3 && args.length < 7 && args[0].equalsIgnoreCase("admin") && args[1].equalsIgnoreCase("gear")) {
+            if (args.length == 4) options.addAll(plugin.gear().bases());
+            else if (args.length == 5) options.addAll(List.of("legendary", "mythical"));
+            else Bukkit.getOnlinePlayers().forEach(pl -> options.add(pl.getName()));
         } else if (args.length == 4 && args[0].equalsIgnoreCase("admin") && args[1].equalsIgnoreCase("balance")) {
             options.addAll(List.of("add", "remove", "set"));
         } else if (args.length == 6 && args[0].equalsIgnoreCase("admin") && args[1].equalsIgnoreCase("balance")) {

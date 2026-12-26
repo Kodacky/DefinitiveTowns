@@ -75,6 +75,34 @@ public final class VersionAdapter {
         return m == null ? java.util.Set.of() : java.util.Set.of(m);
     }
 
+    /**
+     * Makes a tool of any look mine like {@code tool} (e.g. a golden pickaxe like a netherite one): vanilla's speed for
+     * its material and the blocks it can harvest (item "tool" component, 1.20.5+).
+     */
+    public void mineLike(org.bukkit.inventory.meta.ItemMeta meta, Material tool) {
+        String name = tool.name().toLowerCase(Locale.ROOT);
+        int split = name.lastIndexOf('_');
+        Float speed = split < 0 ? null : TOOL_SPEED.get(name.substring(0, split));
+        if (speed == null) return;
+        org.bukkit.Tag<Material> mines = blockTag("mineable/" + name.substring(split + 1));
+        org.bukkit.Tag<Material> tooHard = blockTag("incorrect_for_" + name.substring(0, split) + "_tool");
+        if (mines == null) return;
+        var component = meta.getTool();
+        component.setRules(java.util.List.of());
+        component.setDefaultMiningSpeed(1);
+        component.setDamagePerBlock(1);
+        if (tooHard != null) component.addRule(tooHard, null, false);
+        component.addRule(mines, speed, true);
+        meta.setTool(component);
+    }
+
+    /** Vanilla mining speeds; the API doesn't tell them. */
+    private static final Map<String, Float> TOOL_SPEED = Map.of("wooden", 2f, "stone", 4f, "iron", 6f, "golden", 12f, "diamond", 8f, "netherite", 9f);
+
+    private static org.bukkit.Tag<Material> blockTag(String name) {
+        return org.bukkit.Bukkit.getTag(org.bukkit.Tag.REGISTRY_BLOCKS, NamespacedKey.minecraft(name), Material.class);
+    }
+
     /** Coloured dust particle: "DUST" since 1.20.5, "REDSTONE" before. */
     public org.bukkit.Particle dustParticle() {
         for (String n : new String[]{"DUST", "REDSTONE"}) {

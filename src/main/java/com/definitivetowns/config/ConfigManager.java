@@ -38,13 +38,14 @@ public final class ConfigManager {
     public static final String GEMS = "gems.yml";
     public static final String FLEA_MARKET = "flea-market.yml";
     public static final String LAWS = "laws.yml";
+    public static final String ELEMENTAL_GEAR = "elemental-gear.yml";
 
     /**
      * Files whose missing values are filled from the bundled copy (so new settings and new values of the
      * shipped townsfolk / village upgrades reach servers that keep an older file).
      */
-    private static final Set<String> SETTINGS = Set.of(MAIN, MESSAGES, LEVELS, MOBS, TOWN_NPCS, VILLAGE_UPGRADES, CROPS, CLASSES, COMBAT, STAFFS, NPC_SHOP, FORGE, DROPS, GEMS, FLEA_MARKET, LAWS);
-    private static final String[] ALL = {MAIN, MESSAGES, LEVELS, MOBS, ITEMS, QUESTS, TIERS, TOWN_NPCS, VILLAGE_UPGRADES, NPC_QUESTS, CROPS, CLASSES, COMBAT, STAFFS, DROPS, NPC_SHOP, FORGE, GEMS, FLEA_MARKET, LAWS};
+    private static final Set<String> SETTINGS = Set.of(MAIN, MESSAGES, LEVELS, MOBS, TOWN_NPCS, VILLAGE_UPGRADES, CROPS, CLASSES, COMBAT, STAFFS, NPC_SHOP, FORGE, DROPS, GEMS, FLEA_MARKET, LAWS, ELEMENTAL_GEAR);
+    private static final String[] ALL = {MAIN, MESSAGES, LEVELS, MOBS, ITEMS, QUESTS, TIERS, TOWN_NPCS, VILLAGE_UPGRADES, NPC_QUESTS, CROPS, CLASSES, COMBAT, STAFFS, DROPS, NPC_SHOP, FORGE, GEMS, FLEA_MARKET, LAWS, ELEMENTAL_GEAR};
 
     private final JavaPlugin plugin;
     private final Map<String, YamlConfiguration> configs = new HashMap<>();
@@ -68,7 +69,7 @@ public final class ConfigManager {
                     // version (missing from the server's file) would silently read the fallback. Fill every
                     // missing value from the bundled file in memory (the server's file is not rewritten).
                     for (String key : defaults.getKeys(true)) {
-                        if (!defaults.isConfigurationSection(key) && !cfg.isSet(key)) cfg.set(key, defaults.get(key));
+                        if (!defaults.isConfigurationSection(key) && !cfg.isSet(key) && !replaced(cfg, key)) cfg.set(key, defaults.get(key));
                     }
                     renameManager(cfg);
                     migrate(name, cfg, defaults);
@@ -76,6 +77,15 @@ public final class ConfigManager {
             }
             configs.put(name, cfg);
         }
+    }
+
+    /** Whether the server's file has a plain value where the bundled one has a section ("diamond: 5" instead of one value per rarity). */
+    private static boolean replaced(YamlConfiguration cfg, String key) {
+        for (int dot = key.lastIndexOf('.'); dot > 0; dot = key.lastIndexOf('.', dot - 1)) {
+            String parent = key.substring(0, dot);
+            if (cfg.isSet(parent)) return !cfg.isConfigurationSection(parent);
+        }
+        return false;
     }
 
     /**

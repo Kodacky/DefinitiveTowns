@@ -16,6 +16,7 @@ custom gear, distance-scaled mobs, mod auto-detection and a player-run stock mar
 | levels.yml | XP formula, stats, vanilla-XP handling, XP sources |
 | mobs.yml | mob level scaling |
 | items.yml | custom armours / weapons / tools |
+| elemental-gear.yml | elemental weapons, armour, tools and staffs: recipes, looks, effects |
 | tiers.yml | settlement tiers, their limits and perks |
 | village-upgrades.yml | Village Upgrades (Claim Size, Crop Growth) |
 | laws.yml | the Laws of a Town: order, prices, community votes, effects, visit boost |
@@ -26,7 +27,7 @@ custom gear, distance-scaled mobs, mod auto-detection and a player-run stock mar
 `menu` · `town <create|invite|join|leave|kick|promote|demote|transfer|deposit|withdraw|info|list|bank|disband>` ·
 `claim [menu|remove|trust|untrust|flag|list]` · `unclaim` · `stats [add <stat> [n]]` ·
 `cash <withdraw|deposit|townwithdraw|towndeposit>` · `market` (the Flea Market) ·
-`quests [group]` · admin: `npc <create|remove|list>`, `item <list|give>`, `admin <setlevel|givexp|addpoints>`, `mods`, `reload`
+`quests [group]` · admin: `npc <create|remove|list>`, `item <list|give>`, `admin <setlevel|givexp|addpoints|gear>`, `mods`, `reload`
 
 ## Placeholders (PlaceholderAPI, `%dtowns_<id>%`)
 Town: `town`, `town_role`, `town_mayor`, `town_members`, `town_member_limit`, `town_claims`, `town_balance`,

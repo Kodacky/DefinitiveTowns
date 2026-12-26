@@ -1,0 +1,113 @@
+# ============================================================================
+#  Elemental gear (modules.elemental-gear): special weapons, armour, tools and staffs crafted from forged items.
+#  The item must be made of one of the `bases` and forged to at least `min-rarity` (forge.yml). It keeps its rarity,
+#  gems, enchantments, durability and all numbers - only its name, look and effect change. Further forging still works.
+#  Names and texts: messages.yml elemental-gear.  For testing: /dt admin gear <id> [base] [rarity] [player]
+#
+#  Per item:
+#    type:    SWORD, AXE, PICKAXE, SHOVEL, HELMET, CHESTPLATE, LEGGINGS, BOOTS or STAFF (staffs.yml ids are the bases)
+#    look:    GOLDEN / DIAMOND... = shown as that material (stats stay those of the base); leave out to keep the look
+#    effect:  one of `effects` below
+#    recipe:  with: [items] - the forged item plus these, anywhere in the grid
+#             shape + keys  - a fixed pattern, X = the forged item (used instead of `with` when both are there)
+#             Items: materials, modded ids or item tags ("#minecraft:saplings")
+#    color:   the bolt of a staff (hex)
+#    enabled: false = this item can't be made (removed entries come back on the next start)
+# ============================================================================
+min-rarity: legendary
+bases: [diamond, netherite]
+
+gear:
+  # --- fire
+  flaming_sword: {type: SWORD, look: GOLDEN, effect: burn, recipe: {with: [BLAZE_ROD]}}
+  axe_of_flame: {type: AXE, look: GOLDEN, effect: burn, recipe: {with: [BLAZE_ROD]}}
+  fire_staff: {type: STAFF, effect: burn, color: "FF7A1A", recipe: {with: [BLAZE_ROD]}}
+  burned_helmet: {type: HELMET, look: GOLDEN, effect: burned-set, recipe: {with: [BLAZE_ROD]}}
+  burned_chestplate: {type: CHESTPLATE, look: GOLDEN, effect: burned-set, recipe: {with: [BLAZE_ROD]}}
+  burned_leggings: {type: LEGGINGS, look: GOLDEN, effect: burned-set, recipe: {with: [BLAZE_ROD]}}
+  burned_boots: {type: BOOTS, look: GOLDEN, effect: burned-set, recipe: {with: [BLAZE_ROD]}}
+  blaze_pickaxe: {type: PICKAXE, look: GOLDEN, effect: burning-vein, recipe: {with: [BLAZE_ROD]}}
+  # an axe and a blaze rod alone make the Axe of Flame, so this one needs a furnace too
+  smelter_axe: {type: AXE, look: GOLDEN, effect: smelt-logs, recipe: {with: [BLAZE_ROD, FURNACE]}}
+  glass_shovel: {type: SHOVEL, look: GOLDEN, effect: smelt-sand, recipe: {with: [BLAZE_ROD]}}
+  # --- ice
+  icicle: {type: SWORD, look: DIAMOND, effect: freeze, recipe: {with: [BLUE_ICE]}}
+  freezing_axe: {type: AXE, look: DIAMOND, effect: freeze, recipe: {with: [BLUE_ICE]}}
+  icy_staff: {type: STAFF, effect: freeze, color: "8FE3FF", recipe: {with: [BLUE_ICE]}}
+  frozen_helmet: {type: HELMET, look: DIAMOND, effect: frozen-set, recipe: {with: [BLUE_ICE]}}
+  frozen_chestplate: {type: CHESTPLATE, look: DIAMOND, effect: frozen-set, recipe: {with: [BLUE_ICE]}}
+  frozen_leggings: {type: LEGGINGS, look: DIAMOND, effect: frozen-set, recipe: {with: [BLUE_ICE]}}
+  frozen_boots: {type: BOOTS, look: DIAMOND, effect: frozen-set, recipe: {with: [BLUE_ICE]}}
+  iced_pickaxe: {type: PICKAXE, look: DIAMOND, effect: ice-mining, recipe: {with: [BLUE_ICE]}}
+  # --- poison
+  poison_dagger: {type: SWORD, effect: poison, recipe: {with: [FERMENTED_SPIDER_EYE]}}
+  corroded_axe: {type: AXE, effect: poison, recipe: {with: [FERMENTED_SPIDER_EYE]}}
+  # --- nature and treasure
+  treecapitator:
+    type: AXE
+    effect: tree-felling
+    recipe:
+      shape: ["DDD", "DXD", "DSD"]
+      keys: {D: DIAMOND, S: "#minecraft:saplings"}
+  treasure_shovel:
+    type: SHOVEL
+    effect: treasure
+    recipe:
+      shape: [" D ", "EXI", " G "]
+      keys: {D: DIAMOND_BLOCK, G: GOLD_BLOCK, I: IRON_BLOCK, E: EMERALD_BLOCK}
+
+# Values can be one number, one per base (diamond: 10) or one per base and rarity (diamond: {legendary: 3, mythical: 7}).
+effects:
+  # Weapon hits and staff bolts set the enemy on fire. Another hit starts the count again, it never adds up.
+  burn:
+    ticks: 5
+    tick-seconds: 1
+    # % of the enemy's full health per tick (armour doesn't help, the Burned set and fire resistance do)
+    percent:
+      diamond: {legendary: 3, mythical: 7}
+      netherite: {legendary: 5, mythical: 10}
+  # Poison ignores armour; the damage grows with the attacker's Strength. Another hit starts the count again.
+  poison:
+    ticks: {diamond: 3, netherite: 5}
+    tick-seconds: 1
+    damage: {diamond: 10, netherite: 15}
+  # A frozen enemy can't move, attack or shoot.
+  freeze:
+    chance: {diamond: 15, netherite: 25}
+    seconds: 1
+  # Armour sets: all four pieces worn.
+  burned-set:
+    fire-resistance-percent: 50
+  frozen-set:
+    avoid-freeze-percent: 100
+  # Mining a block sets connected blocks of the same kind on fire; they break (and drop) after burn-ticks (20 = 1 second).
+  # Blocks that already burn are left alone, and mining one of them spreads no further.
+  burning-vein:
+    max-blocks: 26
+    burn-ticks: 10
+    sneak-to-skip: true       # sneaking = mine only this block
+  # What a mined block drops instead (block: item).
+  smelt-logs:
+    converts: {"#minecraft:logs": CHARCOAL}
+  smelt-sand:
+    converts: {SAND: GLASS, RED_SAND: GLASS}
+  # Left-click takes a water source away and gives ice.
+  ice-mining:
+    reach: 5
+    drop: ICE
+  # Breaks the whole tree with its leaves. Logs placed by players never count, and without natural leaves
+  # (player-placed leaves don't count) it is no tree - log houses are safe.
+  tree-felling:
+    max-logs: 256
+    max-leaves: 1500
+    min-leaves: 4
+    blocks-per-tick: 40
+    sneak-to-skip: true
+  # Finds while digging; every line rolls on its own (chance in percent).
+  treasure:
+    blocks: ["#minecraft:sand", "#minecraft:dirt"]
+    finds:
+      - {item: IRON_INGOT, chance: 0.5}
+      - {item: GOLD_INGOT, chance: 0.3}
+      - {item: EMERALD, chance: 0.2}
+      - {item: DIAMOND, chance: 0.1}

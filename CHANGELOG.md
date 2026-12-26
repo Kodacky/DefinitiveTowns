@@ -2,6 +2,21 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.22 — Elemental weapons, armour, tools and staffs
+- **22 new pieces of gear** (`elemental-gear.yml`, `modules.elemental-gear`), crafted from a diamond or netherite item
+  forged to Legendary or higher. The item keeps its rarity, gems, enchantments, durability and numbers and can be forged
+  further; recipes are in the recipe book.
+- **Fire** (blaze rod): Flaming Sword, Axe of Flame, Fire Staff (burn for % of the enemy's health), Burned armour (full
+  set: 50% less fire damage), Blaze Pickaxe (connected blocks burn and break), Smelter Axe (also needs a furnace; logs
+  drop charcoal), Glass Shovel (sand drops glass).
+- **Ice** (blue ice): Icicle, Freezing Axe, Icy Staff (chance to freeze), Frozen armour (full set: no freezing), Iced
+  Pickaxe (mines water as ice).
+- **Poison** (fermented spider eye): Poison Dagger, Corroded Axe (damage over time past armour, grows with Strength).
+- **Treecapitator** (diamonds and a sapling) fells whole trees, never logs placed by players from this version on;
+  **Treasure Shovel** (four blocks) finds ingots and gems in sand and dirt.
+- `/dt admin gear <id> [diamond|netherite] [rarity] [player]` for testing.
+- One plain value in a server's config file is no longer overwritten when the bundled file has several there.
+
 ## 0.28.21 — tweak
 - **The Mayor is the leader now:** the NPC that runs a Village or Town is called "Mayor" plus the name of the player who
   leads it and wears that player's skin, in a Kingdom "King" plus the name (messages.yml `npc.leader-names`). From the

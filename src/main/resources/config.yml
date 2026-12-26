@@ -1,6 +1,6 @@
 # ============================================================================
 #  Definitive Towns - main configuration
-#  Other files: messages.yml, levels.yml, mobs.yml, combat.yml, items.yml, quests.yml, tiers.yml, flea-market.yml...
+#  Other files: messages.yml, levels.yml, mobs.yml, combat.yml, items.yml, elemental-gear.yml, quests.yml, tiers.yml, flea-market.yml...
 #  /dt reload reloads all files. Changing "modules" needs a server restart.
 # ============================================================================
 
@@ -36,6 +36,8 @@ modules:
   magic: true
   # Rarity upgrades at a townsfolk's forge and Ascension Stars (forge.yml).
   forge: true
+  # Special weapons, armour, tools and staffs crafted from forged Legendary items (elemental-gear.yml; needs forge).
+  elemental-gear: true
   claims: true
   treasury: true
   cash: true

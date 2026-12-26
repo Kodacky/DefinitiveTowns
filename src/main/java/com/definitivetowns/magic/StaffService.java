@@ -131,7 +131,9 @@ public final class StaffService {
         if (meta == null) return;
         var msg = plugin.messages();
         String rarity = plugin.forge().rarityId(it);
-        meta.setDisplayName(msg.get("staffs.rarity-color." + rarity) + msg.raw("staffs." + s.id() + ".name"));
+        var special = plugin.gear().of(it); // Fire Staff... keep their own name
+        meta.setDisplayName(special != null ? plugin.gear().name(special)
+                : msg.get("staffs.rarity-color." + rarity) + msg.raw("staffs." + s.id() + ".name"));
         meta.setLore(lore(s, rarity, it));
         it.setItemMeta(meta);
     }
@@ -144,12 +146,14 @@ public final class StaffService {
         lore.add(plugin.forge().damageLine("staffs.damage", s.min(), s.max(), it));
         lore.add(msg.get("staffs.speed", "speed", Text.num(s.attacksPerSecond())));
         lore.add(msg.get("staffs.range", "range", Text.num(s.range())));
+        lore.addAll(plugin.gear().effectLines(it));
         List<String> sockets = plugin.forge().socketLines(it);
         if (!sockets.isEmpty()) {
             lore.add("");
             lore.addAll(sockets);
         }
-        List<String> flavor = msg.list("staffs." + s.id() + ".flavor");
+        var special = plugin.gear().of(it);
+        List<String> flavor = msg.list(special != null ? "elemental-gear.items." + special.id() + ".flavor" : "staffs." + s.id() + ".flavor");
         if (!flavor.isEmpty()) {
             lore.add("");
             lore.addAll(flavor);
@@ -165,6 +169,7 @@ public final class StaffService {
 
     /** Fires a bolt when the staff is ready (holding right-click calls this every few ticks). */
     public void cast(Player p, Staff s) {
+        if (plugin.statuses().frozen(p)) return;
         long now = p.getWorld().getGameTime();
         Long at = ready.get(p.getUniqueId());
         if (at != null && now < at) return;
@@ -172,7 +177,7 @@ public final class StaffService {
         ready.put(p.getUniqueId(), now + cooldown);
         p.setCooldown(s.material(), (int) cooldown);
         p.getWorld().playSound(p.getLocation(), Sound.ENTITY_ILLUSIONER_CAST_SPELL, 0.5f, 1.6f);
-        fly(p, s, plugin.forge().damageMultiplier(p.getInventory().getItemInMainHand()));
+        fly(p, s, p.getInventory().getItemInMainHand().clone());
     }
 
     public void forget(UUID id) {
@@ -180,10 +185,10 @@ public final class StaffService {
     }
 
     /** The bolt: flies `speed` blocks a tick up to `range`, drawn with dust, stops at a block or the first creature. */
-    private void fly(Player caster, Staff s, double rarity) {
+    private void fly(Player caster, Staff s, ItemStack item) {
         Location start = caster.getEyeLocation();
         Vector dir = start.getDirection().normalize();
-        Particle.DustOptions dust = new Particle.DustOptions(s.color(), 1.1f);
+        Particle.DustOptions dust = new Particle.DustOptions(plugin.gear().color(item, s.color()), 1.1f);
         new BukkitRunnable() {
             Location pos = start.clone().add(dir.clone().multiply(0.6));
             double travelled = 0;
@@ -205,7 +210,7 @@ public final class StaffService {
                     world.spawnParticle(Particle.DUST, pos.clone().add(dir.clone().multiply(d)), 1, 0, 0, 0, 0, dust);
                 }
                 if (hit != null && hit.getHitEntity() instanceof LivingEntity target) {
-                    strike(caster, s, target, rarity);
+                    strike(caster, s, target, item);
                     cancel();
                     return;
                 }
@@ -221,12 +226,12 @@ public final class StaffService {
     }
 
     /** Magic damage: the roll x spell power, then armour (DamageService), with vanilla's knockback and hit flash. */
-    private void strike(Player caster, Staff s, LivingEntity target, double rarity) {
+    private void strike(Player caster, Staff s, LivingEntity target, ItemStack item) {
         double roll = s.min() + ThreadLocalRandom.current().nextInt(s.max() - s.min() + 1);
-        double damage = roll * rarity * plugin.stats().magicDamageMultiplier(caster);
+        double damage = roll * plugin.forge().damageMultiplier(item) * plugin.stats().magicDamageMultiplier(caster);
         target.getWorld().spawnParticle(Particle.DUST, target.getLocation().add(0, target.getHeight() / 2, 0), 12,
-                target.getWidth() / 2, target.getHeight() / 3, target.getWidth() / 2, 0, new Particle.DustOptions(s.color(), 1.4f));
+                target.getWidth() / 2, target.getHeight() / 3, target.getWidth() / 2, 0, new Particle.DustOptions(plugin.gear().color(item, s.color()), 1.4f));
         target.setNoDamageTicks(0); // a bolt always lands
-        plugin.damage().magicHit(caster, target, damage);
+        plugin.damage().magicHit(caster, target, damage, item);
     }
 }

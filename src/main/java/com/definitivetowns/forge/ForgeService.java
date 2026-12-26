@@ -409,14 +409,19 @@ public final class ForgeService {
         if (money > 0 && !plugin.economy().has(p, money)) return Result.fail("forge.not-enough-money", "money", plugin.economy().format(money));
         if (money > 0 && !plugin.economy().withdraw(p, money)) return Result.fail("forge.not-enough-money", "money", plugin.economy().format(money));
         takeStars(p, stars);
-        ItemMeta meta = it.getItemMeta();
-        meta.getPersistentDataContainer().set(rarityKey, PersistentDataType.INTEGER, to);
-        it.setItemMeta(meta);
-        refresh(it);
+        setRarity(it, to);
         p.playSound(p.getLocation(), org.bukkit.Sound.BLOCK_ANVIL_USE, 0.8f, 1.1f);
         return Result.ok(isArmor(it) ? "forge.upgraded-armor" : "forge.upgraded", "item", name(it),
                 "rarity", plugin.messages().get("forge.rarity-names." + RARITIES.get(to)),
                 "percent", com.definitivetowns.util.Text.num(stepPercent(it, to)));
+    }
+
+    /** Writes a rarity (index) on an item and updates its tooltip. */
+    public void setRarity(ItemStack it, int rarity) {
+        ItemMeta meta = it.getItemMeta();
+        meta.getPersistentDataContainer().set(rarityKey, PersistentDataType.INTEGER, rarity);
+        it.setItemMeta(meta);
+        refresh(it);
     }
 
     /** Rebuilds an item's tooltip after its rarity or gems changed. */
@@ -437,10 +442,7 @@ public final class ForgeService {
         int rarity = rarity(it);
         if (rarity >= RARITIES.size() - 1) return null;
         ItemStack copy = it.clone();
-        ItemMeta meta = copy.getItemMeta();
-        meta.getPersistentDataContainer().set(rarityKey, PersistentDataType.INTEGER, rarity + 1);
-        copy.setItemMeta(meta);
-        refresh(copy);
+        setRarity(copy, rarity + 1);
         return copy;
     }
 }

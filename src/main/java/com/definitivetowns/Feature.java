@@ -17,6 +17,7 @@ public enum Feature {
     TIMED_CROPS("timed-crops"),
     MAGIC("magic"),
     FORGE("forge"),
+    ELEMENTAL_GEAR("elemental-gear"),
     CLAIMS("claims"),
     TREASURY("treasury"),
     CASH("cash"),

@@ -39,6 +39,10 @@ public final class DamageService {
     private boolean lastCritical;
     /** Damage of the magic bolt being applied right now (-1 = none), see {@link #magicHit}. */
     private double pendingMagic = -1;
+    /** The staff that shot the bolt being applied right now. */
+    private ItemStack pendingStaff;
+    /** Last tick of burning / poison being applied right now (-1 = none), see {@link #overTime}. */
+    private double pendingTick = -1;
     final NamespacedKey shotWeapon;
     final NamespacedKey shotPower;
     /** forge damage multiplier of the bow / crossbow that shot */
@@ -93,6 +97,7 @@ public final class DamageService {
 
     public double compute(EntityDamageEvent e, LivingEntity victim) {
         lastCritical = false;
+        if (pendingTick >= 0) return pendingTick;
         if (e.isApplicable(EntityDamageEvent.DamageModifier.BLOCKING)
                 && -e.getDamage(EntityDamageEvent.DamageModifier.BLOCKING) >= e.getDamage(EntityDamageEvent.DamageModifier.BASE) - 1e-6) {
             return 0; // shield took it all
@@ -128,16 +133,60 @@ public final class DamageService {
      * A magic hit (staff bolt) from a player: goes through the normal damage event (claims, PvP rules, knockback,
      * the hit flash) with this damage; armour blocks it like a physical hit.
      */
-    public void magicHit(Player caster, LivingEntity target, double damage) {
-        if (!plugin.health().tracks(target)) {
-            target.damage(Math.max(0.5, damage / 5.0), caster); // no custom HP (e.g. a Pokemon): a vanilla-sized hit
-            return;
-        }
+    public void magicHit(Player caster, LivingEntity target, double damage, ItemStack staff) {
         pendingMagic = damage;
+        pendingStaff = staff;
         try {
-            target.damage(1, caster);
+            // no custom HP (e.g. a Pokemon): a vanilla-sized hit
+            target.damage(plugin.health().tracks(target) ? 1 : Math.max(0.5, damage / 5.0), caster);
         } finally {
             pendingMagic = -1;
+            pendingStaff = null;
+        }
+    }
+
+    /** Whether the hit being applied right now is a bolt, burning or poison: started earlier, not swung now. */
+    public boolean startedEarlier() {
+        return pendingMagic >= 0 || pendingTick >= 0;
+    }
+
+    /** The weapon a player's hit was made with: the staff of a bolt or the item swung; null for sweeps, arrows, burning... */
+    public ItemStack weapon(EntityDamageByEntityEvent e) {
+        if (pendingTick >= 0 || !(e.getDamager() instanceof Player p)) return null;
+        if (pendingMagic >= 0) return pendingStaff;
+        ItemStack hand = p.getInventory().getItemInMainHand();
+        // hitting with a staff itself is no spell
+        return e.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK && plugin.staffs().of(hand) == null ? hand : null;
+    }
+
+    /**
+     * One tick of burning or poison: takes HP past armour, without knockback or invulnerability. The tick that kills
+     * is a real hit by {@code owner} (when online), so XP, money, drops and quests count.
+     */
+    public void overTime(Player owner, LivingEntity target, double damage) {
+        if (damage <= 0) return;
+        var health = plugin.health();
+        boolean tracked = health.tracks(target);
+        double hp = tracked ? health.hp(target) : target.getHealth();
+        if (damage < hp) {
+            if (tracked) {
+                health.set(target, hp - damage);
+                plugin.mobs().refreshName(target, hp - damage);
+                plugin.indicators().show(target, -damage, false);
+            } else {
+                target.setHealth(hp - damage);
+            }
+            target.playHurtAnimation(0);
+            return;
+        }
+        pendingTick = damage;
+        try {
+            target.setNoDamageTicks(0);
+            double vanilla = tracked ? 1 : hp * 100; // untracked: vanilla armour must not save it
+            if (owner == null) target.damage(vanilla);
+            else target.damage(vanilla, owner);
+        } finally {
+            pendingTick = -1;
         }
     }
 
@@ -190,7 +239,7 @@ public final class DamageService {
     /** Min-max of the item in hand (combat.yml weapons); unlisted items: vanilla attack damage x 5 +/- 20%. */
     public int[] meleeRange(Player p, ItemStack hand) {
         // a staff is no club: hitting with it deals fist damage
-        String key = hand == null || hand.getType().isAir() || plugin.staffs().of(hand) != null ? "HAND" : hand.getType().name();
+        String key = hand == null || hand.getType().isAir() || plugin.staffs().of(hand) != null ? "HAND" : plugin.gear().statsName(hand);
         if (cfg().isList("weapons." + key)) return range("weapons." + key, 4, 6);
         if (!plugin.compat().key(hand.getType()).startsWith("minecraft:") || plugin.items().of(hand) != null) {
             Attribute a = plugin.compat().attribute("attack_damage");
@@ -220,7 +269,7 @@ public final class DamageService {
         if (eq == null) return 0;
         double d = 0;
         for (ItemStack it : eq.getArmorContents()) {
-            if (it != null && !it.getType().isAir()) d += cfg().getDouble("armor." + it.getType().name(), 0) * plugin.forge().armorMultiplier(it);
+            if (it != null && !it.getType().isAir()) d += cfg().getDouble("armor." + plugin.gear().statsName(it), 0) * plugin.forge().armorMultiplier(it);
         }
         if (e instanceof Player p) d *= 1 + plugin.stats().armorBonus(p);
         return d;

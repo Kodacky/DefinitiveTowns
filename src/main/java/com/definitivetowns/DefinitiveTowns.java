@@ -93,6 +93,8 @@ public final class DefinitiveTowns extends JavaPlugin {
     private DiplomacyService diplomacy;
     private TownNpcService townNpcs;
     private com.definitivetowns.forge.ForgeService forge;
+    private com.definitivetowns.gear.ElementalGearService gear;
+    private com.definitivetowns.gear.ElementalStatusService statuses;
     private com.definitivetowns.combat.ItemLoreListener itemLore;
     private com.definitivetowns.town.NpcShopService npcShop;
     private DividendService dividends;
@@ -169,6 +171,8 @@ public final class DefinitiveTowns extends JavaPlugin {
         diplomacy = new DiplomacyService(this);
         townNpcs = new TownNpcService(this);
         forge = new com.definitivetowns.forge.ForgeService(this);
+        gear = new com.definitivetowns.gear.ElementalGearService(this);
+        statuses = new com.definitivetowns.gear.ElementalStatusService(this);
         npcShop = new com.definitivetowns.town.NpcShopService(this);
         dividends = new DividendService(this);
         bank = new BankService(this);
@@ -229,6 +233,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         if (signInput != null) signInput.clearAll(); // no input sign may stay in the world
         if (nameplates != null) nameplates.stop();
         if (staffs != null) staffs.unload();
+        if (gear != null) gear.unload();
         if (journeyMap != null) journeyMap.shutdown();
         if (profiles != null) {
             for (Player p : Bukkit.getOnlinePlayers()) profiles.handleQuit(p, false);
@@ -246,6 +251,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         classes.load();
         if (isEnabled(Feature.MAGIC)) staffs.load();
         forge.load();
+        gear.load(); // after the staffs: some are made from them
         tiers.load();
         villageUpgrades.load();
         laws.load();
@@ -310,6 +316,11 @@ public final class DefinitiveTowns extends JavaPlugin {
         if (isEnabled(Feature.LEVELS)) register(new com.definitivetowns.player.ChatPrefixListener(this));
         if (isEnabled(Feature.MAGIC)) register(new com.definitivetowns.magic.StaffListener(this));
         if (isEnabled(Feature.FORGE)) register(new com.definitivetowns.forge.ForgeListener(this));
+        if (isEnabled(Feature.ELEMENTAL_GEAR)) {
+            register(new com.definitivetowns.gear.GearCraftListener(this));
+            register(new com.definitivetowns.gear.GearCombatListener(this));
+            register(new com.definitivetowns.gear.GearToolListener(this));
+        }
         if (isEnabled(Feature.QUESTS)) register(new QuestListener(this));
         if (isEnabled(Feature.TOWN_FOUNDING)) register(new FoundingListener(this));
     }
@@ -395,6 +406,9 @@ public final class DefinitiveTowns extends JavaPlugin {
     public DiplomacyService diplomacy() { return diplomacy; }
     public TownNpcService townNpcs() { return townNpcs; }
     public com.definitivetowns.forge.ForgeService forge() { return forge; }
+    public com.definitivetowns.gear.ElementalGearService gear() { return gear; }
+    /** Burning, poison and freezing from elemental gear. */
+    public com.definitivetowns.gear.ElementalStatusService statuses() { return statuses; }
     /** null without custom health */
     public com.definitivetowns.combat.ItemLoreListener itemLore() { return itemLore; }
     public com.definitivetowns.town.NpcShopService npcShop() { return npcShop; }

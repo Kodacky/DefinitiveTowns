@@ -127,7 +127,8 @@ public final class ItemLoreListener implements Listener {
      * Vanilla items are always Common; the rarity line is ready for our own items.
      */
     private List<String> lines(ItemStack item) {
-        Material type = item.getType();
+        Material type = plugin.gear().statsType(item); // elemental gear may look like gold, its numbers stay
+        var special = plugin.gear().of(item);
         // forge upgrades (forge.yml): the rarity raises the damage
         var forge = plugin.forge();
         String rarity = forge.rarityId(item);
@@ -153,12 +154,13 @@ public final class ItemLoreListener implements Listener {
         out.add(msg.get("item-tooltip.kind", "kind", msg.get("item-tooltip.kinds." + kind.toLowerCase(java.util.Locale.ROOT))));
         out.add("");
         out.addAll(stats);
+        out.addAll(plugin.gear().effectLines(item));
         List<String> sockets = forge.socketLines(item);
         if (!sockets.isEmpty()) {
             out.add("");
             out.addAll(sockets);
         }
-        List<String> flavor = msg.list("item-tooltip.flavor." + name.toLowerCase(java.util.Locale.ROOT));
+        List<String> flavor = msg.list(special != null ? "elemental-gear.items." + special.id() + ".flavor" : "item-tooltip.flavor." + name.toLowerCase(java.util.Locale.ROOT));
         if (flavor.isEmpty() && tier != null) flavor = msg.list("item-tooltip.flavor." + tier.toLowerCase(java.util.Locale.ROOT) + "-" + (armor > 0 ? "armor" : "weapon"));
         if (!flavor.isEmpty()) {
             out.add("");
