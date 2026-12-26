@@ -2,6 +2,10 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.18 — bugfix
+- **Every townsfolk has the regular buttons again:** Training, Tasks and Sell Goods were missing on the General, Armorer
+  and Wizard. While there is nothing behind a button yet, it says so instead of opening an empty menu.
+
 ## 0.28.17 — tweak
 - Movement speed from Agility is no longer capped: every point gives its 5% (levels.yml `max-speed-percent` is gone).
 

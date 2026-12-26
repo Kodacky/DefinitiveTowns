@@ -403,7 +403,7 @@ class-menu:
   upgrades: {slot: 24, material: NETHERITE_UPGRADE_SMITHING_TEMPLATE, custom-model-data: 0}
   # quests (Quests menu)
   quests: {slot: 31, material: BOOK, custom-model-data: 0}
-  # sell goods to the NPC (npc-shop.yml; only NPCs that buy something)
+  # sell goods to the NPC (npc-shop.yml)
   sell: {slot: 40, material: HOPPER, custom-model-data: 0}
   # managers take the NPC back as its egg; others can't move it
   move: {slot: 49, material: ENDER_PEARL, custom-model-data: 0}

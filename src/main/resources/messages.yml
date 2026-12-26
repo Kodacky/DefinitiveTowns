@@ -1502,6 +1502,11 @@ gui:
       - "%npc%&7."
       - ""
       - "&eClick to view the tasks"
+    # training, tasks or selling of a townsfolk that has none yet
+    not-ready-lore:
+      - "&7%npc% &7is still unpacking."
+      - ""
+      - "&8Not available yet"
     move-name: "&d&lRelocate %npc%"
     move-lore:
       - "&7They pack up and hand you their egg."

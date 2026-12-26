@@ -448,18 +448,14 @@ public final class Menus {
                     if (plugin().isEnabled(Feature.FORGE)) forge(p, npc, -1);
                     else msg().send(p, "gui.village-upgrades-menu.coming-soon", "upgrade", msg().get(mt + "tools-name"));
                 });
-        // training and tasks only for townsfolk that have tiers / quests
-        if (tn.tierCount(d) > 1) {
-            gui.set(cfgSlot(base + "upgrades", 24), cfgIcon(base + "upgrades", Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE)
-                            .name(msg().get(mt + "upgrades-name")).lore(msg().list(mt + "upgrades-lore", "tier", tier, "max", max)).build(),
-                    e -> npcUpgrades(p, town, d));
-        }
-        if (!plugin().quests().inGroup(d.id()).isEmpty()) {
-            gui.set(cfgSlot(base + "quests", 31), cfgIcon(base + "quests", Material.BOOK)
-                            .name(msg().get(mt + "quests-name")).lore(msg().list(mt + "quests-lore", "npc", tn.name(d))).build(),
-                    e -> npcQuests(p, npc, 0));
-        }
-        sellButton(gui, p, npc, d, base);
+        // every townsfolk has the same buttons; what has no content yet (tiers, quests, buy list) says so
+        npcButton(gui, p, d, cfgSlot(base + "upgrades", 24), cfgIcon(base + "upgrades", Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
+                msg().get(mt + "upgrades-name"), msg().list(mt + "upgrades-lore", "tier", tier, "max", max),
+                tn.tierCount(d) > 1, () -> npcUpgrades(p, town, d));
+        npcButton(gui, p, d, cfgSlot(base + "quests", 31), cfgIcon(base + "quests", Material.BOOK),
+                msg().get(mt + "quests-name"), msg().list(mt + "quests-lore", "npc", tn.name(d)),
+                !plugin().quests().inGroup(d.id()).isEmpty(), () -> npcQuests(p, npc, 0));
+        sellButton(gui, p, npc, d, base + "sell");
         gui.set(cfgSlot(base + "move", 49), cfgIcon(base + "move", Material.ENDER_PEARL)
                         .name(msg().get(mt + "move-name", "npc", tn.name(d))).lore(msg().list(mt + "move-lore")).build(),
                 e -> {
@@ -587,7 +583,7 @@ public final class Menus {
                     .name(msg().get(mt + "market-name")).lore(msg().list(mt + "market-lore")).build(),
                     e -> FleaMarketMenus.market(p, 0, () -> banker(p, npc)));
         }
-        sellButton(gui, p, npc, d, base + "gold-exchange", base);
+        sellButton(gui, p, npc, d, base + "gold-exchange");
         if (cfg.getBoolean(base + "move-button", false)) {
             gui.set(cfgSlot(base + "move", 49), cfgIcon(base + "move", Material.ENDER_PEARL)
                             .name(msg().get(mt + "move-name")).lore(msg().list(mt + "move-lore")).build(),
@@ -605,23 +601,28 @@ public final class Menus {
         new ForgeMenu(p, npc).open();
     }
 
-    /** Hopper under the quest book: the NPC's sell menu (only NPCs that buy something, npc-shop.yml). */
-    private static void sellButton(Gui gui, Player p, com.definitivetowns.npc.NpcData npc, com.definitivetowns.town.TownNpcService.Def d, String base) {
-        sellButton(gui, p, npc, d, base + "sell", base);
+    /** A button of a townsfolk's menu; not {@code ready} = there is nothing behind it yet, which it says itself. */
+    private static void npcButton(Gui gui, Player p, com.definitivetowns.town.TownNpcService.Def d, int slot, ItemBuilder icon,
+                                  String name, List<String> lore, boolean ready, Runnable open) {
+        gui.set(slot, icon.name(name).lore(ready ? lore
+                        : msg().list("gui.class-menu.not-ready-lore", "npc", plugin().townNpcs().name(d))).build(),
+                ready ? e -> open.run() : e -> msg().send(p, "gui.village-upgrades-menu.coming-soon", "upgrade", name));
     }
 
-    /** @param path config.yml path of the button (slot / material) */
+    /**
+     * Hopper under the quest book: the NPC's sell menu (what it buys: npc-shop.yml).
+     *
+     * @param path config.yml path of the button (slot / material)
+     */
     private static void sellButton(Gui gui, Player p, com.definitivetowns.npc.NpcData npc, com.definitivetowns.town.TownNpcService.Def d,
-                                   String path, String base) {
-        if (!plugin().npcShop().hasShop(d)) return;
+                                   String path) {
         String name = plugin().townNpcs().name(d);
-        gui.set(cfgSlot(path, 40), cfgIcon(path, Material.HOPPER)
-                        .name(msg().has("gui.npc-sell-menu.button-name-" + d.id()) ? msg().get("gui.npc-sell-menu.button-name-" + d.id())
-                                : msg().get("gui.npc-sell-menu.button-name"))
-                        .lore(msg().list("gui.npc-sell-menu.button-lore-" + d.id(), "npc", name).isEmpty()
-                                ? msg().list("gui.npc-sell-menu.button-lore", "npc", name)
-                                : msg().list("gui.npc-sell-menu.button-lore-" + d.id(), "npc", name)).build(),
-                e -> npcSell(p, npc));
+        List<String> own = msg().list("gui.npc-sell-menu.button-lore-" + d.id(), "npc", name);
+        npcButton(gui, p, d, cfgSlot(path, 40), cfgIcon(path, Material.HOPPER),
+                msg().has("gui.npc-sell-menu.button-name-" + d.id()) ? msg().get("gui.npc-sell-menu.button-name-" + d.id())
+                        : msg().get("gui.npc-sell-menu.button-name"),
+                own.isEmpty() ? msg().list("gui.npc-sell-menu.button-lore", "npc", name) : own,
+                plugin().npcShop().hasShop(d), () -> npcSell(p, npc));
     }
 
     /**
