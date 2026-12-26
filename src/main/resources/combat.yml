@@ -109,3 +109,9 @@ mob-damage-levels:
 # Falling, fire, lava, drowning, starving...: vanilla damage x (max HP / 20), so it feels like vanilla at any HP
 # (falling for 5 vanilla damage takes a quarter of your health).
 environment-percent-of-max-hp: true
+# Any fire on mobs - burning weapons, Fire Aspect, lava, sunlight - goes through their armour (mobs.yml armor-levels) and
+# only this much of it hurts Elites and Bosses. Fire takes a share of the full health, so with 33% / 10% it does about the
+# same damage to them as to an ordinary mob (they have 3x / 10x the health).
+fire-on-mobs:
+  elite-percent: 33
+  boss-percent: 10

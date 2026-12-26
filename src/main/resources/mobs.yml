@@ -40,11 +40,16 @@ scale-modded-mobs: false
 # Only hostile mobs (zombies, skeletons, ...). false = every living entity except players / NPCs.
 hostile-only: true
 excluded-types: [ENDER_DRAGON, WITHER, WARDEN]
+# They have no level or rank, but fire (combat.yml fire-on-mobs) and freezing (elemental-gear.yml) treat them as Bosses.
+boss-types: [ENDER_DRAGON, WITHER, WARDEN]
 ignored-spawn-reasons: [SPAWNER_EGG, CUSTOM, COMMAND]
 
-# Max HP = base-hp x (vanilla max health / 20) x the hp-levels multiplier x rank hp
-# hp-levels: "level: multiplier" points; between two points HP grows by the same percent every level.
+# Toughness = base-hp x (vanilla max health / 20) x the hp-levels multiplier x rank hp: the damage it takes to kill the
+# mob. Its armour (armor-levels) stops a share of every hit and its HP is lower by the same share, so changing the
+# armour never changes the difficulty - only how much is worth what skips armour (poison).
+# hp-levels: "level: multiplier" points; between two points toughness grows by the same percent every level.
 #   zombie: level 1 = 100, 5 = 120, 10 = 150, 20 = 260, 25 = 340, 30 = 550, 35 = 900, 50 = 2,200, 100 = 17,700
+#   HP seen: level 1 = 95,         10 = 135, 20 = 208, 25 = 255, 30 = 374, 35 = 540, 50 = 1,100, 100 = 6,195
 #   Hits to kill a same-level mob with matching gear (stone -> iron -> diamond -> netherite, half the points in
 #   Strength): 4 at level 1-10, 6 at 20, 8 at 25, 11 at 30, 17 at 35, 38 at 50 - the wall is level 30-35.
 # (hp-curve growth / power is the old formula, only used when hp-levels is missing.)
@@ -62,6 +67,18 @@ hp-levels:
   50: 22.0
   75: 70.0
   100: 177.0
+# Armour of every mob: the percent of a hit it stops, same "level: value" points. Worn armour comes on top. Mobs without
+# a level (animals, spawn eggs, boss-types) have the level 1 value. Fire is stopped too, poison is not.
+armor-levels:
+  1: 5
+  10: 10
+  20: 20
+  25: 25
+  30: 32
+  35: 40
+  50: 50
+  75: 60
+  100: 65
 
 # Elites and Bosses: their multipliers and looks (the spawn chance is rank-limits below).
 # scale-min / scale-max: how much bigger (0.25 = +25%, a random size between the two); glowing: outline seen

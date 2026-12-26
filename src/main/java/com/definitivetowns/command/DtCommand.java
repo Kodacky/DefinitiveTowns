@@ -584,7 +584,7 @@ public final class DtCommand implements TabExecutor {
                     "health", com.definitivetowns.util.Text.num(Math.ceil(hs.tracks(le) ? hs.hp(le) : le.getHealth())),
                     "max_health", com.definitivetowns.util.Text.num(Math.ceil(hs.tracks(le) ? hs.max(le) : le.getMaxHealth())),
                     "damage", com.definitivetowns.util.Text.one(plugin.mobs().meleeDamage(le)),
-                    "defense", com.definitivetowns.util.Text.one(plugin.damage().defense(le)),
+                    "stopped", com.definitivetowns.util.Text.one(plugin.damage().reduction(le, plugin.profiles().get(p).level()) * 100),
                     "taken", com.definitivetowns.util.Text.one(plugin.damage().reduction(p, Math.max(1, plugin.mobs().level(le))) * 100));
             return;
         }

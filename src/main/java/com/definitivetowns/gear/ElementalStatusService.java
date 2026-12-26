@@ -11,6 +11,9 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.entity.SmallFireball;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -32,6 +35,7 @@ public final class ElementalStatusService {
         UUID owner;
         int secondsLeft;
         double amount;
+        int ownerLevel;
     }
 
     /** Game ticks between particles; the damage comes once a second. */
@@ -47,7 +51,7 @@ public final class ElementalStatusService {
         this.plugin = plugin;
     }
 
-    /** Burning: every second takes {@code percent} of the target's full health. */
+    /** Burning: every second takes {@code percent} of the target's full health, less what its armour stops. */
     public void burn(Player owner, LivingEntity target, double percent, int seconds) {
         apply(owner, target, Kind.BURN, percent, seconds);
     }
@@ -66,6 +70,7 @@ public final class ElementalStatusService {
         r.owner = owner.getUniqueId();
         r.secondsLeft = seconds;
         r.amount = amount;
+        r.ownerLevel = plugin.profiles().get(owner).level();
         if (!fresh) return;
         Running state = r;
         new BukkitRunnable() {
@@ -80,7 +85,7 @@ public final class ElementalStatusService {
                 particles(target, kind);
                 if (++steps % (20 / STEP) != 0) return;
                 state.secondsLeft--;
-                plugin.damage().overTime(Bukkit.getPlayer(state.owner), target, damage(target, kind, state.amount));
+                plugin.damage().overTime(Bukkit.getPlayer(state.owner), target, damage(target, kind, state));
                 if (state.secondsLeft <= 0) stop();
             }
 
@@ -91,10 +96,12 @@ public final class ElementalStatusService {
         }.runTaskTimer(plugin, STEP, STEP);
     }
 
-    private double damage(LivingEntity target, Kind kind, double amount) {
-        if (kind == Kind.POISON) return plugin.health().tracks(target) ? amount : amount / 5; // vanilla-sized HP (a Pokemon)
-        double max = plugin.health().tracks(target) ? plugin.health().max(target) : plugin.health().vanillaMax(target);
-        return max * amount / 100.0 * fireFactor(target);
+    private double damage(LivingEntity target, Kind kind, Running r) {
+        boolean tracked = plugin.health().tracks(target);
+        if (kind == Kind.POISON) return tracked ? r.amount : r.amount / 5; // vanilla-sized HP (a Pokemon)
+        double max = tracked ? plugin.health().max(target) : plugin.health().vanillaMax(target);
+        return max * r.amount / 100.0 * fireFactor(target) * plugin.damage().fireShare(target)
+                * (1 - plugin.damage().reduction(target, r.ownerLevel));
     }
 
     private static boolean protectedNow(LivingEntity target, Kind kind) {
@@ -109,10 +116,24 @@ public final class ElementalStatusService {
         else t.getWorld().spawnParticle(Particle.DUST, at, 5, w, h, w, 0, POISON_DUST);
     }
 
-    /** Share of fire damage that gets through: less with the full Burned set. */
+    /** What fire does to a creature: less with the full Burned set, more while it is frozen. */
     public double fireFactor(LivingEntity e) {
-        if (!plugin.gear().fullSet(e, "burned-set")) return 1;
-        return Math.max(0, 1 - plugin.gear().effect("burned-set").getDouble("fire-resistance-percent", 50) / 100.0);
+        double factor = frozenBonus(e);
+        if (!plugin.gear().fullSet(e, "burned-set")) return factor;
+        return factor * Math.max(0, 1 - plugin.gear().effect("burned-set").getDouble("fire-resistance-percent", 50) / 100.0);
+    }
+
+    /** Fire attacks - burning weapons and staffs, flaming arrows, blaze fireballs - hit the frozen harder. */
+    public double hitFactor(LivingEntity victim, EntityDamageByEntityEvent e) {
+        if (!frozen(victim)) return 1;
+        Entity by = e.getDamager();
+        boolean fire = by instanceof Projectile ? by instanceof SmallFireball || by.getFireTicks() > 0
+                : plugin.gear().has(plugin.damage().weapon(e), "burn");
+        return fire ? frozenBonus(victim) : 1;
+    }
+
+    private double frozenBonus(LivingEntity e) {
+        return frozen(e) ? 1 + plugin.gear().effect("freeze").getDouble("fire-bonus-percent", 50) / 100.0 : 1;
     }
 
     // ------------------------------------------------------------------ freezing
@@ -121,9 +142,17 @@ public final class ElementalStatusService {
         return e != null && frozen.containsKey(e.getUniqueId());
     }
 
-    /** Holds a creature in place: no walking, jumping, hitting or shooting ({@link GearCombatListener}). */
+    /**
+     * Holds a creature in place: no walking, jumping, hitting or shooting ({@link GearCombatListener}). Elites and Bosses
+     * thaw sooner (elemental-gear.yml effects.freeze elite-percent / boss-percent).
+     */
     public void freeze(LivingEntity target, double seconds) {
-        int ticks = (int) Math.round(seconds * 20);
+        double percent = switch (plugin.mobs().standing(target)) {
+            case NORMAL -> 100;
+            case ELITE -> plugin.gear().effect("freeze").getDouble("elite-percent", 100);
+            case BOSS -> plugin.gear().effect("freeze").getDouble("boss-percent", 50);
+        };
+        int ticks = (int) Math.round(seconds * 20 * percent / 100.0);
         if (ticks <= 0) return;
         boolean fresh = !frozen.containsKey(target.getUniqueId());
         frozen.put(target.getUniqueId(), (long) ticks);

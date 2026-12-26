@@ -1,6 +1,7 @@
 package com.definitivetowns.gear;
 
 import com.definitivetowns.DefinitiveTowns;
+import com.definitivetowns.combat.DamageService;
 import org.bukkit.Location;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
@@ -11,19 +12,17 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.EntitySpellCastEvent;
+import org.bukkit.event.entity.EntityTeleportEvent;
 import org.bukkit.event.entity.ExplosionPrimeEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** Elemental weapons, armour sets and what frozen creatures can't do. */
 public final class GearCombatListener implements Listener {
-    /** Damage the Burned set holds off (names: CAMPFIRE is newer than some servers). */
-    private static final Set<String> FIRE = Set.of("FIRE", "FIRE_TICK", "LAVA", "HOT_FLOOR", "CAMPFIRE");
-
     private final DefinitiveTowns plugin;
 
     public GearCombatListener(DefinitiveTowns plugin) {
@@ -62,16 +61,24 @@ public final class GearCombatListener implements Listener {
         return plugin.gear().fullSet(e, "frozen-set") && chance(plugin.gear().effect("frozen-set").getDouble("avoid-freeze-percent", 100));
     }
 
-    /** Armour sets against the world's fire and powder snow; before HealthListener turns the damage into HP. */
+    /** Fire hurts the frozen more; armour sets against the world's fire and powder snow. Before HealthListener turns the damage into HP. */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onElement(EntityDamageEvent e) {
         if (!(e.getEntity() instanceof LivingEntity living)) return;
         if (e.getCause() == EntityDamageEvent.DamageCause.FREEZE) {
             if (avoidsFreeze(living)) e.setCancelled(true);
-        } else if (FIRE.contains(e.getCause().name())) {
+        } else if (DamageService.fire(e.getCause())) {
             double factor = plugin.statuses().fireFactor(living);
-            if (factor < 1) e.setDamage(e.getDamage() * factor);
+            if (factor != 1) e.setDamage(e.getDamage() * factor);
         }
+    }
+
+    /** Fire attacks on a frozen creature without our HP (a Pokemon, or custom health off); the rest: DamageService. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onFireAttack(EntityDamageByEntityEvent e) {
+        if (!(e.getEntity() instanceof LivingEntity living) || plugin.health().tracks(living)) return;
+        double factor = plugin.statuses().hitFactor(living, e);
+        if (factor != 1) e.setDamage(e.getDamage() * factor);
     }
 
     // ------------------------------------------------------------------ frozen
@@ -92,6 +99,18 @@ public final class GearCombatListener implements Listener {
     /** A frozen creeper can't go off. */
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onFrozenBlast(ExplosionPrimeEvent e) {
+        if (plugin.statuses().frozen(e.getEntity())) e.setCancelled(true);
+    }
+
+    /** No escape for endermen and shulkers. */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onFrozenTeleport(EntityTeleportEvent e) {
+        if (plugin.statuses().frozen(e.getEntity())) e.setCancelled(true);
+    }
+
+    /** Evokers and illusioners. */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onFrozenSpell(EntitySpellCastEvent e) {
         if (plugin.statuses().frozen(e.getEntity())) e.setCancelled(true);
     }
 

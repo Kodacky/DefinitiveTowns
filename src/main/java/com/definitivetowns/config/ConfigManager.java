@@ -198,6 +198,13 @@ public final class ConfigManager {
             {MESSAGES, "elemental-gear.effects.burn", "[&6☄ &7Burns for &f%percent%% &7health, &7  %ticks% times, every &f%seconds%s]"},
             {MESSAGES, "elemental-gear.effects.poison",
                     "[&2☠ &7Poisons for &f%damage% &7damage &8(+ Strength), &7  %ticks% times, ignores armour]"},
+            // 0.28.24: mobs have armour, fire goes through it and hurts frozen enemies more
+            {MESSAGES, "elemental-gear.effects.burn",
+                    "[&6☄ &7Burns for &f%percent%% &7health per second, &7  for &f%seconds% &7seconds]"},
+            {MESSAGES, "elemental-gear.effects.freeze", "[&b❄ &f%chance%% &7chance to freeze, &7  the enemy for &f%seconds%s]"},
+            {MESSAGES, "admin.mob-info",
+                    "%prefix%&e%mob% &7Lv.&f%level% &7%rank% &8| &c❤ %health%/%max_health% &8| &7hits for &f%damage% &7before "
+                            + "armour &8| &7its armour &f%defense% &8| &7your armour stops &f%taken%%"},
     };
 
     /** The Town Manager became the Mayor (0.28.16): older files, edited texts included, follow in memory. */

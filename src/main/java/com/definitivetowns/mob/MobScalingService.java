@@ -146,11 +146,34 @@ public final class MobScalingService {
         return rankValue(e, "damage", 1);
     }
 
+    /** The rank fire and freezing go by: vanilla's own bosses (mobs.yml boss-types) have no rank but count as one. */
+    public Rank standing(Entity e) {
+        Rank rank = rank(e);
+        if (rank != Rank.NORMAL || e instanceof Player) return rank;
+        for (String type : cfg().getStringList("boss-types")) if (plugin.compat().matches(type, e.getType())) return Rank.BOSS;
+        return Rank.NORMAL;
+    }
+
+    /** Percent of a hit the armour of a mob of this level stops (mobs.yml armor-levels). */
+    public double armorOfLevel(int level) {
+        return Math.max(0, Math.min(95, levelCurve(cfg().getConfigurationSection("armor-levels"), level)));
+    }
+
     /**
-     * Max HP of a mob: hp-curve.base-hp x (vanilla max health / 20) x the hp-levels multiplier x rank:
+     * Percent of a hit this mob's own armour stops. It was fixed together with its HP when it spawned; mobs from before
+     * 0.28.24 still have their full HP and no armour. Mobs without a level: the level 1 value.
+     */
+    public double armor(LivingEntity e) {
+        if (e instanceof Player || modded(e) || !plugin.health().enabled()) return 0;
+        Double v = e.getPersistentDataContainer().get(plugin.keys().key("mob_armor"), PersistentDataType.DOUBLE);
+        return v != null ? v : level(e) > 0 ? 0 : armorOfLevel(1);
+    }
+
+    /**
+     * Toughness of a mob, the damage it takes to kill it (its HP before {@link #armor} takes its share): hp-curve.base-hp x (vanilla max health / 20) x the hp-levels multiplier x rank:
      * a level 1 zombie has 100, level 10 150, 20 260, 30 550, 35 900, 50 2,200, 100 17,700 (spiders 80%, endermen 200%...).
      */
-    public double maxHp(LivingEntity e, int level, Rank rank) {
+    private double toughness(LivingEntity e, int level, Rank rank) {
         YamlConfiguration c = cfg();
         Attribute a = plugin.compat().attribute("max_health");
         AttributeInstance inst = a == null ? null : e.getAttribute(a);
@@ -177,8 +200,11 @@ public final class MobScalingService {
         var pdc = e.getPersistentDataContainer();
         pdc.set(plugin.keys().mobLevel, PersistentDataType.INTEGER, level);
         pdc.set(plugin.keys().key("mob_rank"), PersistentDataType.STRING, rank.name());
-        double hp = maxHp(e, level, rank);
+        double hp = toughness(e, level, rank);
         if (plugin.health().enabled()) {
+            double armor = armorOfLevel(level);
+            hp *= 1 - armor / 100.0; // what the armour stops is not needed as HP: the same number of hits kills it
+            pdc.set(plugin.keys().key("mob_armor"), PersistentDataType.DOUBLE, armor);
             pdc.set(plugin.keys().key("mob_max_hp"), PersistentDataType.DOUBLE, hp);
         } else {
             // without custom health the vanilla max health carries it (/5)

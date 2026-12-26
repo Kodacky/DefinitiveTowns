@@ -66,12 +66,13 @@ public final class HealthService {
 
     /**
      * Max HP. Players: (config.yml health.player-base-hp (100) + Strength HP + class HP) x class HP %; their hearts
-     * stay at 10 and only show the share left. Mobs: vanilla max health (with level bonuses) x hp-per-vanilla-point.
+     * stay at 10 and only show the share left. Mobs: vanilla max health (with level bonuses) x hp-per-vanilla-point,
+     * less the share their armour stops.
      */
     public double max(LivingEntity e) {
         if (e instanceof org.bukkit.entity.Player p) return plugin.stats().maxHealth(p);
         double stored = plugin.mobs().storedMaxHp(e); // scaled mobs (level, rank)
-        return stored > 0 ? stored : vanillaMax(e) * scale("hp-per-vanilla-point");
+        return stored > 0 ? stored : vanillaMax(e) * scale("hp-per-vanilla-point") * (1 - plugin.mobs().armor(e) / 100.0);
     }
 
     /** Healing, from a vanilla heal amount. */

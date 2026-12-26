@@ -61,7 +61,8 @@ effects:
   # Weapon hits and staff bolts set the enemy on fire. Another hit starts the time again, it never adds up.
   burn:
     seconds: 5
-    # % of the enemy's full health per second (armour doesn't help, the Burned set and fire resistance do)
+    # % of the enemy's full health per second; armour, the Burned set and fire resistance lower it, and Elites and Bosses
+    # take less (combat.yml fire-on-mobs)
     percent:
       diamond: {legendary: 3, mythical: 7}
       netherite: {legendary: 5, mythical: 10}
@@ -70,10 +71,15 @@ effects:
     seconds: {diamond: 3, netherite: 5}
     # damage per second
     damage: {diamond: 10, netherite: 15}
-  # A frozen enemy can't move, attack or shoot.
+  # A frozen enemy can't move, attack or shoot. It still takes damage from everything, and more from fire: burning, lava
+  # and hits with burning weapons.
   freeze:
     chance: {diamond: 15, netherite: 25}
     seconds: 1
+    fire-bonus-percent: 50
+    # how long Elites and Bosses stay frozen, in percent of that time
+    elite-percent: 100
+    boss-percent: 50
   # Armour sets: all four pieces worn.
   burned-set:
     fire-resistance-percent: 50

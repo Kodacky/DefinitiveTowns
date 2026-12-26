@@ -2,6 +2,19 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.24 — Armour for mobs, fire and ice balance
+- **Every vanilla mob has armour** (`mobs.yml armor-levels`): it stops 5% of a hit at level 1, 20% at 20, 40% at 35, 50% at
+  50 and 65% at 100. Their HP is lower by the same share, so killing one takes exactly as many hits as before; a level 35
+  zombie shows 540 HP instead of 900. Mobs that already stand in the world keep their old HP and have no armour.
+- **Fire goes through armour, poison skips it.** That is burning weapons on everyone, and any fire on mobs (lava, Fire
+  Aspect, sunlight).
+- **Elites and Bosses take less from fire:** 33% and 10% of it (`combat.yml fire-on-mobs`). The Wither, Ender Dragon and
+  Warden count as Bosses (`mobs.yml boss-types`).
+- **Freezing:** Bosses thaw in half the time (`elemental-gear.yml effects.freeze boss-percent`). Frozen enemies still take
+  damage from everything and 50% more from fire: burning, lava, hits with burning weapons, flaming arrows. They can't
+  teleport or cast spells either.
+- `/dt admin mob info` tells how much of your hits the mob's armour stops.
+
 ## 0.28.23 — tweak
 - **Burning and poison are damage per second**, in the tooltips and in `elemental-gear.yml`: one `seconds` value replaces
   `ticks` and `tick-seconds`. The damage itself is the same (it already came once a second).

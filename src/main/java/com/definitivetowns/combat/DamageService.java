@@ -117,16 +117,37 @@ public final class DamageService {
             attackerLevel = Math.max(1, plugin.mobs().level(mob));
             damage = mobDamage(mob, vanilla, attackerLevel);
         } else {
-            return environment(victim, vanilla);
+            return environment(e, victim, vanilla);
         }
+        if (e instanceof EntityDamageByEntityEvent by) damage *= plugin.statuses().hitFactor(victim, by);
         damage *= 1 - reduction(victim, attackerLevel);
         damage *= resistance(victim);
         return Math.max(0, damage);
     }
 
-    private double environment(LivingEntity victim, double vanilla) {
+    /** Fire, lava and the like (names: CAMPFIRE is newer than some servers). */
+    public static boolean fire(EntityDamageEvent.DamageCause cause) {
+        return FIRE.contains(cause.name());
+    }
+
+    private static final java.util.Set<String> FIRE = java.util.Set.of("FIRE", "FIRE_TICK", "LAVA", "HOT_FLOOR", "CAMPFIRE");
+
+    /** Share of fire that hurts: less for Elites and Bosses (combat.yml fire-on-mobs), whose health it takes a share of. */
+    public double fireShare(LivingEntity e) {
+        return switch (plugin.mobs().standing(e)) {
+            case NORMAL -> 1;
+            case ELITE -> cfg().getDouble("fire-on-mobs.elite-percent", 33) / 100.0;
+            case BOSS -> cfg().getDouble("fire-on-mobs.boss-percent", 10) / 100.0;
+        };
+    }
+
+    private double environment(EntityDamageEvent e, LivingEntity victim, double vanilla) {
         if (!cfg().getBoolean("environment-percent-of-max-hp", true)) return vanilla * plugin.configs().main().getDouble("health.hp-per-vanilla-point", 5);
-        return vanilla * plugin.health().max(victim) / 20.0 * resistance(victim);
+        double damage = vanilla * plugin.health().max(victim) / 20.0 * resistance(victim);
+        if (!(victim instanceof Player) && fire(e.getCause())) {
+            damage *= fireShare(victim) * (1 - reduction(victim, Math.max(1, plugin.mobs().level(victim))));
+        }
+        return damage;
     }
 
     /**
@@ -160,7 +181,7 @@ public final class DamageService {
     }
 
     /**
-     * One tick of burning or poison: takes HP past armour, without knockback or invulnerability. The tick that kills
+     * One tick of burning or poison: takes exactly this much HP (armour is the caller's business), without knockback or invulnerability. The tick that kills
      * is a real hit by {@code owner} (when online), so XP, money, drops and quests count.
      */
     public void overTime(Player owner, LivingEntity target, double damage) {
@@ -264,7 +285,7 @@ public final class DamageService {
     // ------------------------------------------------------------------ defence
 
     /** Armour points of the worn pieces (combat.yml armor), +class bonus for players. */
-    public double defense(LivingEntity e) {
+    private double defense(LivingEntity e) {
         EntityEquipment eq = e.getEquipment();
         if (eq == null) return 0;
         double d = 0;
@@ -275,12 +296,15 @@ public final class DamageService {
         return d;
     }
 
-    /** Hyperbolic: D / (D + K), K grows with the attacker's level. */
+    /**
+     * Share of a hit that armour stops. Worn pieces are hyperbolic: D / (D + K), K grows with the attacker's level. A
+     * mob's own armour (mobs.yml armor-levels) is a layer of its own that stops the same share from everyone.
+     */
     public double reduction(LivingEntity victim, int attackerLevel) {
         double d = defense(victim);
-        if (d <= 0) return 0;
         double k = cfg().getDouble("defense.base-k", 100) + cfg().getDouble("defense.k-per-level", 8) * (attackerLevel - 1);
-        return d / (d + Math.max(1, k));
+        double worn = d <= 0 ? 0 : d / (d + Math.max(1, k));
+        return 1 - (1 - worn) * (1 - plugin.mobs().armor(victim) / 100.0);
     }
 
     /** Resistance potion: -20% per level, like vanilla. */

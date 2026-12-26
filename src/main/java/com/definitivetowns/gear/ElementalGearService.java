@@ -285,7 +285,8 @@ public final class ElementalGearService {
         List<String> out = new ArrayList<>();
         out.add("");
         out.addAll(plugin.messages().list("elemental-gear.effects." + e, "percent", percent, "chance", num(it, e, "chance"),
-                "damage", num(it, e, "damage"), "seconds", num(it, e, "seconds")));
+                "damage", num(it, e, "damage"), "seconds", num(it, e, "seconds"),
+                "fire", num(it, e, "fire-bonus-percent")));
         return out;
     }
 
