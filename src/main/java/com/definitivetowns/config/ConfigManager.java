@@ -141,6 +141,47 @@ public final class ConfigManager {
             {MESSAGES, "gui.settings-menu.hint-toggle", "&eClick to change this law"},
             {MESSAGES, "gui.settings-menu.hint-no-permission", "&7Only the leader and assistants may change laws"},
             {LEVELS, "stats.agility.speed-percent-per-point", 1},
+            // 0.28.19: townsfolk have their own upgrades instead of tiers
+            {MAIN, "village-npc-menu.townsfolk",
+                    "[{npc=miner, slot=11, material=WOODEN_PICKAXE, price=250}, {npc=lumberjack, slot=13, material=W"
+                            + "OODEN_AXE, price=250}, {npc=banker, slot=15, material=GOLD_BLOCK, price=250}, {npc=general, slo"
+                            + "t=20, material=NETHERITE_SWORD, price=250}, {npc=armorer, slot=22, material=NETHERITE_CHESTPLAT"
+                            + "E, price=250}, {npc=wizard, slot=24, material=BREEZE_ROD, price=250}]"},
+            {MESSAGES, "laws.counting_house.lore",
+                    "[&7Your Banker may be trained again., &8» &fUnlocks the Banker upgrades]"},
+            {MESSAGES, "town-npcs.no-permission-upgrade",
+                    "%prefix%&cOnly the leader and assistants may train the townsfolk."},
+            {MESSAGES, "gui.town-menu.npcs-lore",
+                    "[&7The folk who keep your town alive:, &7hire them, call them to their posts, &7and train them."
+                            + ", , &eClick to manage your townsfolk]"},
+            {MESSAGES, "gui.village-upgrades-menu.npcs-lore",
+                    "[&7Train and equip the folk who serve, &7your village., , &eClick to view the townsfolk upgrade"
+                            + "s]"},
+            {MESSAGES, "gui.npc-upgrade-menu.title", "&8Training of %npc%"},
+            {MESSAGES, "gui.npc-upgrade-menu.mastered", "&6✦ Fully trained"},
+            {MESSAGES, "gui.npc-upgrade-menu.status-owned", "&a✔ Trained"},
+            {MESSAGES, "gui.npc-upgrade-menu.status-buy", "&eClick to train"},
+            {MESSAGES, "gui.npc-upgrade-menu.status-locked", "&7Train the tier before first"},
+            {MESSAGES, "gui.npc-upgrade-menu.status-no-permission",
+                    "&7Only the leader and assistants may train townsfolk"},
+            {MESSAGES, "gui.npc-upgrade-menu.locked-click",
+                    "%prefix%&cTrain %npc% &cto Tier %tier% &cfirst - the tiers go in order."},
+            {MESSAGES, "gui.class-menu.upgrades-name", "&b&lTraining"},
+            {MESSAGES, "gui.class-menu.upgrades-lore",
+                    "[&7Raise this townsfolk's rank and strength., &7Tier: &e%tier%&7/&e%max%, , &eClick to view the"
+                            + " upgrades]"},
+            {MESSAGES, "gui.npc-sell-menu.sign-bonus", "&aTier bonus: &f+%bonus%% &7on every price"},
+            {MESSAGES, "gui.banker-menu.sign-lore",
+                    "[&7\"Gold sleeps safest behind my counter., &7Deposit, withdraw, and should you prove, &7worthy,"
+                            + " I'll have work for you too.\", , &7Tier: &e%tier%&7/&e%max%, &7Health: &c%health% ❤]"},
+            {MESSAGES, "gui.banker-menu.upgrades-lore",
+                    "[&7Raise the banker's rank and strength., &7Tier: &e%tier%&7/&e%max%, , &eClick to view the upg"
+                            + "rades]"},
+            {MESSAGES, "gui.banker-menu.upgrades-lore-locked",
+                    "[&7Raise the banker's rank and strength., &7Tier: &e%tier%&7/&e%max%, , &c&lLocked &8- needs a "
+                            + "law of your Town]"},
+            {TOWN_NPCS, "npcs.banker.icon", "EMERALD"},
+            {TOWN_NPCS, "npcs.banker.health", "[100000, 125000, 150000, 250000, 500000]"},
     };
 
     /** The Town Manager became the Mayor (0.28.16): older files, edited texts included, follow in memory. */

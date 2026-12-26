@@ -64,6 +64,7 @@ public final class TownManager {
                 }
                 ConfigurationSection ups = s.getConfigurationSection("upgrades");
                 if (ups != null) for (String u : ups.getKeys(false)) t.setUpgradeLevel(u, ups.getInt(u));
+                plugin.townNpcs().migrateTiers(t);
                 t.setTier(s.getInt("tier", 1));
                 ConfigurationSection td = s.getConfigurationSection("tier-delivered");
                 if (td != null) for (String m : td.getKeys(false)) t.addTierDelivered(m, td.getInt(m));

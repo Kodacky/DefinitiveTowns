@@ -12,8 +12,8 @@
 #                available: false  = shown as "not available yet", blocks nothing
 #
 #  effects:
-#    banker-upgrades: 1     the Banker can be trained (until then a Town's Banker can't; Villages are not affected)
-#    banker-levels          more levels for every Banker upgrade (on top of town-npcs.yml banker max-tier)
+#    banker-upgrades: 1     opens the Banker's upgrades (until then a Town can't buy them; Villages are not affected)
+#    banker-levels          more levels for every Banker upgrade (on top of its max-level, town-npcs.yml)
 #    politics: 1            opens Diplomacy (the settlement's tier needs the politics perk too, tiers.yml)
 #    claim-size             side of the town's land around the Mayor in chunks
 #    forge-rarity           rarities the town's forges reach above forge.yml max-rarity

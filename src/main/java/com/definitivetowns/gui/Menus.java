@@ -323,35 +323,43 @@ public final class Menus {
             var d = tn.get(String.valueOf(entry.get("npc")));
             if (d == null || !(entry.get("slot") instanceof Number slotNum)) continue;
             double price = entry.get("price") instanceof Number n ? n.doubleValue() : d.price();
-            Material icon = plugin().compat().material(String.valueOf(entry.get("material")), d.icon());
             boolean bought = tn.bought(town, d);
             boolean placed = tn.hired(town, d) != null;
             List<String> lore = new ArrayList<>(msg().list("town-npcs." + d.id() + ".lore"));
             lore.add("");
             if (bought) {
-                if (tn.tierCount(d) > 1) lore.add(msg().get(mt + "tier", "tier", tn.tier(town, d), "max", tn.maxTier(town, d)));
+                lore.addAll(npcLevels(town, d));
                 lore.add(msg().get(placed ? mt + "status-placed" : mt + "status-egg"));
             } else {
                 lore.add(msg().get(mt + "price", "price", money(price)));
                 lore.add(msg().get(manage ? mt + "hint-buy" : mt + "hint-no-permission"));
             }
-            // a bought NPC shows its tier's tool (wood ... netherite), enchanted at its last tier
-            if (bought) icon = tn.tierIcon(d, tn.tier(town, d));
-            boolean mastered = bought && tn.tierCount(d) > 1 && tn.tier(town, d) >= tn.tierCount(d);
-            gui.set(slotNum.intValue(), new ItemBuilder(icon).name(tn.name(d)).lore(lore).glow(mastered)
+            // enchanted once every upgrade is bought
+            gui.set(slotNum.intValue(), new ItemBuilder(d.icon()).name(tn.name(d)).lore(lore).glow(bought && tn.mastered(town, d))
                             .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
-                    placed ? tn.tierCount(d) > 1 ? e -> npcUpgrades(p, town, d) : null
+                    placed ? !d.upgrades().isEmpty() ? e -> npcUpgrades(p, town, d) : null
                             : e -> after(p, tn.buy(p, town, d, price), () -> villageNpcMenu(p)));
         }
         gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }
 
+    /** One line per upgrade of an NPC: its name and level x/y. */
+    private static List<String> npcLevels(Town town, com.definitivetowns.town.TownNpcService.Def d) {
+        var tn = plugin().townNpcs();
+        List<String> out = new ArrayList<>();
+        for (var u : d.upgrades()) {
+            out.add(msg().get("gui.npc-upgrade-menu.level-line", "upgrade", tn.upgradeName(d, u), "level", tn.level(town, d, u),
+                    "max", tn.maxLevel(town, d, u)));
+        }
+        return out;
+    }
+
     /**
      * NPC upgrade menu (design 2026-12-05; smithing template in an NPC's menu, or a placed NPC in the Village NPC
-     * menu). A single chest, layout in config.yml {@code npc-upgrade-menu}: the NPC's tool on top, its material
-     * following the NPC's tier (town-npcs.yml upgrade-icons: wood, stone, iron, diamond, netherite), the smithing
-     * template with tier x/y and HP, and one pane per upgrade (tier 2, 3...): red until bought, then green.
-     * Clicking the next red pane buys that tier.
+     * menu), layout in config.yml {@code npc-upgrade-menu}: the NPC's icon on top (enchanted once everything is
+     * bought) and one row per upgrade of the NPC (town-npcs.yml upgrades): its icon and one pane per level, red until
+     * bought, then green. Clicking the next red pane buys that level. The layout is written for one upgrade; every
+     * further one repeats the middle row and moves the bottom row down (up to 4 fit).
      */
     public static void npcUpgrades(Player p, Town town, com.definitivetowns.town.TownNpcService.Def d) {
         if (!guard(p, Feature.NPCS)) return;
@@ -359,68 +367,75 @@ public final class Menus {
         String base = "npc-upgrade-menu.";
         String mt = "gui.npc-upgrade-menu.";
         var cfg = plugin().configs().main();
-        int tier = tn.tier(town, d);
-        int max = tn.maxTier(town, d);
+        var upgrades = d.upgrades().subList(0, Math.min(4, d.upgrades().size()));
         boolean manage = town.role(p.getUniqueId()).canManage() || plugin().cheat(p);
-        Gui gui = new Gui(Math.max(1, cfg.getInt(base + "rows", 3)), msg().get(mt + "title", "npc", tn.name(d)));
+        boolean locked = tn.upgradesLocked(town, d);
+        Gui gui = new Gui(2 + Math.max(1, upgrades.size()), msg().get(mt + "title", "npc", tn.name(d)));
         ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
-        for (int slot : cfg.getIntegerList(base + "corner.slots")) gui.set(slot, corner);
+        for (int slot : cfg.getIntegerList(base + "corner.slots")) frame(gui, slot, upgrades.size(), corner);
         ItemStack accent = accentPane(base);
-        for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
+        for (int slot : cfg.getIntegerList(base + "accent.slots")) frame(gui, slot, upgrades.size(), accent);
 
-        String health = tn.health(town, d) > 0 ? Text.num(tn.health(town, d)) : msg().get(mt + "health-unknown");
-        List<String> toolLore = new ArrayList<>(msg().list("town-npcs." + d.id() + ".upgrade-lore"));
-        if (!toolLore.isEmpty()) toolLore.add("");
-        toolLore.addAll(msg().list(mt + "tool-lore", "tier", tier, "max", max, "health", health, "max_health", health));
-        if (tier >= tn.tierCount(d)) toolLore.add(msg().get(mt + "mastered"));
-        else {
-            toolLore.add(msg().get(mt + "next", "tier", tier + 1, "price", money(Math.max(0, tn.upgradePrice(d, tier + 1)))));
-            for (String line : msg().list("town-npcs." + d.id() + ".tier-" + (tier + 1))) toolLore.add("  " + line);
-        }
-        gui.set(cfgSlot(base + "tool", 4), new ItemBuilder(tn.tierIcon(d, tier)).name(tn.name(d))
-                .lore(toolLore).glow(tn.tierCount(d) > 1 && tier >= tn.tierCount(d))
+        List<String> toolLore = new ArrayList<>(msg().list("town-npcs." + d.id() + ".lore"));
+        toolLore.add("");
+        toolLore.addAll(npcLevels(town, d));
+        if (tn.mastered(town, d)) toolLore.add(msg().get(mt + "mastered"));
+        gui.set(cfgSlot(base + "tool", 4), new ItemBuilder(d.icon()).name(tn.name(d)).lore(toolLore).glow(tn.mastered(town, d))
                 .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build());
-        gui.set(cfgSlot(base + "info", 11), cfgIcon(base + "info", Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE)
-                .name(msg().get(mt + "info-name", "npc", tn.name(d)))
-                .lore(msg().list(mt + "info-lore", "tier", tier, "max", max, "health", health, "max_health", health)).build());
 
-        List<Integer> bar = cfg.getIntegerList(base + "bar");
-        for (int i = 0; i < bar.size(); i++) {
-            int toTier = i + 2;
-            if (toTier > tn.tierCount(d)) break;
-            boolean owned = tier >= toTier;
-            double price = Math.max(0, tn.upgradePrice(d, toTier));
-            List<String> lore = new ArrayList<>(msg().list("town-npcs." + d.id() + ".tier-" + toTier));
-            if (lore.isEmpty()) lore = new ArrayList<>(msg().list(mt + "tier-lore", "tier", toTier));
-            lore.add("");
-            if (owned) lore.add(msg().get(mt + "status-owned"));
-            else {
-                int needed = tn.questsNeeded(d, toTier);
-                if (needed > 0) {
-                    int done = tn.questsDone(town, d);
-                    lore.add(msg().get(done >= needed ? mt + "quests-met" : mt + "quests-missing", "done", Math.min(done, needed), "needed", needed));
+        List<Integer> bar = cfg.getIntegerList(base + "level-bar");
+        for (int row = 0; row < upgrades.size(); row++) {
+            var u = upgrades.get(row);
+            int level = tn.level(town, d, u);
+            int max = tn.maxLevel(town, d, u);
+            List<String> info = new ArrayList<>(msg().list("town-npcs." + d.id() + ".upgrades." + u.id() + ".lore"));
+            info.add("");
+            info.add(msg().get(mt + "level", "level", level, "max", max));
+            if (level > 0) info.add(tn.levelText(d, u, level));
+            gui.set(cfgSlot(base + "upgrade", 11) + row * 9, new ItemBuilder(u.icon()).name(tn.upgradeName(d, u)).lore(info)
+                    .glow(level >= u.levels().size()).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build());
+
+            for (int i = 0; i < bar.size() && i < u.levels().size(); i++) {
+                int to = i + 1;
+                var step = u.levels().get(i);
+                boolean owned = level >= to;
+                List<String> lore = new ArrayList<>();
+                lore.add(tn.levelText(d, u, to));
+                lore.add("");
+                if (owned) lore.add(msg().get(mt + "status-owned"));
+                else {
+                    if (step.quests() > 0) {
+                        int done = tn.questsDone(town, d);
+                        lore.add(msg().get(done >= step.quests() ? mt + "quests-met" : mt + "quests-missing",
+                                "done", Math.min(done, step.quests()), "needed", step.quests()));
+                    }
+                    lore.add(msg().get(mt + "price", "price", money(step.price())));
+                    lore.add(msg().get(locked || to > max ? mt + "status-law"
+                            : to != level + 1 ? mt + "status-locked"
+                            : manage ? mt + "status-buy" : mt + "status-no-permission"));
                 }
-                lore.add(msg().get(mt + "price", "price", money(price)));
-                lore.add(msg().get(tn.trainingLocked(town, d) ? mt + "status-law"
-                        : toTier > max ? mt + "status-capped"
-                        : toTier != tier + 1 ? mt + "status-locked"
-                        : manage ? mt + "status-buy" : mt + "status-no-permission"));
+                gui.set(bar.get(i) + row * 9, cfgIcon(base + (owned ? "bar-owned" : "bar-open"),
+                                owned ? Material.GREEN_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE)
+                                .name(msg().get(mt + "level-name", "level", to)).lore(lore).build(),
+                        owned ? null : to == level + 1 ? e -> after(p, tn.buyUpgrade(p, town, d, u), () -> npcUpgrades(p, town, d))
+                                : e -> msg().send(p, mt + "locked-click", "upgrade", tn.upgradeName(d, u), "level", level + 1));
             }
-            gui.set(bar.get(i), cfgIcon(base + (owned ? "bar-owned" : "bar-open"),
-                            owned ? Material.GREEN_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE)
-                            .name(msg().get(mt + "tier-name", "tier", toTier)).lore(lore).build(),
-                    owned ? null : toTier == tier + 1 ? e -> after(p, tn.upgradeTier(p, town, d), () -> npcUpgrades(p, town, d))
-                            : toTier > max ? e -> msg().send(p, "town-npcs.tier-capped", "npc", tn.name(d), "tier", max)
-                            : e -> msg().send(p, mt + "locked-click", "npc", tn.name(d), "tier", tier + 1));
         }
         gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }
 
+    /** Puts a frame icon of a three-row layout into a menu whose middle row is repeated {@code middle} times. */
+    private static void frame(Gui gui, int slot, int middle, ItemStack icon) {
+        if (slot < 9) gui.set(slot, icon);
+        else if (slot >= 18) gui.set(slot + 9 * (Math.max(1, middle) - 1), icon);
+        else for (int row = 0; row < Math.max(1, middle); row++) gui.set(slot + 9 * row, icon);
+    }
+
     /**
      * Classes menu (design 2026-12-05; right-click a Miner, Lumberjack or another class NPC), layout in config.yml
-     * {@code class-menu}: the NPC's tool on top (material follows its tier, enchanted at the last one) with its
-     * tier and HP, anvil = tool upgrades of the class (later), smithing template = the NPC upgrade menu, book =
-     * quests (later), ender pearl = managers take the NPC back as its egg.
+     * {@code class-menu}: the NPC's icon on top (enchanted once all its upgrades are bought) with its HP,
+     * anvil = the forge, smithing template = the NPC upgrade menu, book = quests, hopper = selling to the NPC, ender
+     * pearl = managers take the NPC back as its egg.
      */
     public static void classNpc(Player p, com.definitivetowns.npc.NpcData npc) {
         var tn = plugin().townNpcs();
@@ -430,28 +445,26 @@ public final class Menus {
         String base = "class-menu.";
         String mt = "gui.class-menu.";
         var cfg = plugin().configs().main();
-        int tier = tn.tier(town, d);
-        int max = tn.maxTier(town, d);
-        String health = tn.health(town, d) > 0 ? Text.num(tn.health(town, d)) : msg().get("gui.npc-upgrade-menu.health-unknown");
         Gui gui = new Gui(msg().get(mt + "title", "npc", tn.name(d), "town", town.name()));
         ItemStack corner = cfgIcon(base + "corner", Material.NETHER_STAR).name(" ").build();
         for (int slot : cfg.getIntegerList(base + "corner.slots")) gui.set(slot, corner);
         ItemStack accent = accentPane(base);
         for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
 
-        gui.set(cfgSlot(base + "tool", 4), new ItemBuilder(tn.tierIcon(d, tier)).name(tn.name(d))
-                .lore(msg().list(mt + "tool-lore", "npc", tn.name(d), "tier", tier, "max", max, "health", health, "max_health", health))
-                .glow(tn.tierCount(d) > 1 && tier >= tn.tierCount(d)).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build());
+        List<String> about = new ArrayList<>(msg().list("town-npcs." + d.id() + ".lore"));
+        if (d.health() > 0) about.addAll(msg().list(mt + "health-lore", "health", Text.num(d.health())));
+        gui.set(cfgSlot(base + "tool", 4), new ItemBuilder(d.icon()).name(tn.name(d)).lore(about)
+                .glow(tn.mastered(town, d)).flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build());
         gui.set(cfgSlot(base + "tools", 20), cfgIcon(base + "tools", Material.ANVIL)
                         .name(msg().get(mt + "tools-name")).lore(msg().list(mt + "tools-lore", "npc", tn.name(d))).build(),
                 e -> {
                     if (plugin().isEnabled(Feature.FORGE)) forge(p, npc, -1);
                     else msg().send(p, "gui.village-upgrades-menu.coming-soon", "upgrade", msg().get(mt + "tools-name"));
                 });
-        // every townsfolk has the same buttons; what has no content yet (tiers, quests, buy list) says so
+        // every townsfolk has the same buttons; what has no content yet (upgrades, quests, buy list) says so
         npcButton(gui, p, d, cfgSlot(base + "upgrades", 24), cfgIcon(base + "upgrades", Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
-                msg().get(mt + "upgrades-name"), msg().list(mt + "upgrades-lore", "tier", tier, "max", max),
-                tn.tierCount(d) > 1, () -> npcUpgrades(p, town, d));
+                msg().get(mt + "upgrades-name"), upgradesLore(town, d, mt + "upgrades-lore"),
+                !d.upgrades().isEmpty(), () -> npcUpgrades(p, town, d));
         npcButton(gui, p, d, cfgSlot(base + "quests", 31), cfgIcon(base + "quests", Material.BOOK),
                 msg().get(mt + "quests-name"), msg().list(mt + "quests-lore", "npc", tn.name(d)),
                 !plugin().quests().inGroup(d.id()).isEmpty(), () -> npcQuests(p, npc, 0));
@@ -565,15 +578,14 @@ public final class Menus {
         for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
         gui.set(cfgSlot(base + "sign", 4), cfgIcon(base + "sign", Material.OAK_HANGING_SIGN)
                 .name(msg().get(mt + "sign-name", "npc", tn.name(d)))
-                .lore(msg().list(mt + "sign-lore", "npc", tn.name(d), "town", town.name(), "tier", tn.tier(town, d),
-                        "max", tn.maxTier(town, d), "health", Text.num(tn.health(town, d)))).build());
+                .lore(msg().list(mt + "sign-lore", "npc", tn.name(d), "town", town.name(),
+                        "health", Text.num(d.health()))).build());
         gui.set(cfgSlot(base + "bank", 20), cfgIcon(base + "bank", Material.GOLD_BLOCK)
                 .name(msg().get(mt + "bank-name")).lore(msg().list(mt + "bank-lore")).build(), e -> treasury(p));
-        boolean locked = tn.trainingLocked(town, d); // a Town has to pass a law first
+        boolean locked = tn.upgradesLocked(town, d); // a Town has to pass a law first
         gui.set(cfgSlot(base + "upgrades", 24), cfgIcon(base + "upgrades", Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE)
-                        .name(msg().get(mt + "upgrades-name")).lore(msg().list(mt + (locked ? "upgrades-lore-locked" : "upgrades-lore"),
-                                "tier", tn.tier(town, d), "max", tn.maxTier(town, d))).build(),
-                locked ? e -> msg().send(p, "town-npcs.training-locked", "npc", tn.name(d)) : e -> npcUpgrades(p, town, d));
+                        .name(msg().get(mt + "upgrades-name")).lore(upgradesLore(town, d, mt + (locked ? "upgrades-lore-locked" : "upgrades-lore"))).build(),
+                locked ? e -> msg().send(p, "town-npcs.upgrades-locked", "npc", tn.name(d)) : e -> npcUpgrades(p, town, d));
         gui.set(cfgSlot(base + "quests", 31), cfgIcon(base + "quests", Material.BOOK)
                         .name(msg().get(mt + "quests-name")).lore(msg().list(mt + "quests-lore")).build(),
                 e -> npcQuests(p, npc, 0));
@@ -599,6 +611,13 @@ public final class Menus {
     public static void forge(Player p, com.definitivetowns.npc.NpcData npc, int slot) {
         if (!guard(p, Feature.FORGE)) return;
         new ForgeMenu(p, npc).open();
+    }
+
+    /** Lore of the upgrades button: the NPC's upgrades with their levels, then the text. */
+    private static List<String> upgradesLore(Town town, com.definitivetowns.town.TownNpcService.Def d, String key) {
+        List<String> lore = npcLevels(town, d);
+        lore.addAll(msg().list(key));
+        return lore;
     }
 
     /** A button of a townsfolk's menu; not {@code ready} = there is nothing behind it yet, which it says itself. */

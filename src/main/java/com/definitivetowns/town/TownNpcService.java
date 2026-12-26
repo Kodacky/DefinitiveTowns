@@ -28,27 +28,37 @@ import java.util.Map;
 /**
  * Town NPCs (town-npcs.yml): townsfolk a Town hires once each (Banker, Real Estate Manager, Miner, Lumberjack,
  * Wizard, General, Armorer). They are Easy NPC entities with their own look and stand on the town's land.
- * Only residents with land (and the managers) may use them. What they offer - item upgrades, quests,
- * buying items of their trade - is listed under {@code services} and gets its GUIs later; {@link #open}
- * is the single entry point for that.
+ * Only residents with land (and the managers) may use them; {@link #open} opens their menu.
  *
  * <p>An NPC's link (stored in its NpcData quest-group field) is "townId|npcId".</p>
  *
  * <p>Villages buy townsfolk in the Village NPC menu (config.yml {@code village-npc-menu}): paying gives the buyer
- * an NPC egg that is placed on the village's land. A bought NPC has a tier (1 at first, raised by its own
- * upgrades later), stored in the town's upgrade map as {@code npc_tier_<id>}; its HP comes from {@code health}
- * per tier and the settlement tier caps the NPC tier ({@code max-tier}).</p>
+ * an NPC egg that is placed on the village's land. Every NPC has its own upgrades ({@link Upgrade}), each with its
+ * own levels. The town's upgrade map holds {@code npc_hired_<id>} once it is paid for and the level of each upgrade as
+ * {@code npc_upgrade_<id>_<upgrade>}.</p>
  */
 public final class TownNpcService {
     public record Def(String id, Material icon, double price, String entity,
                       String variant, String skinType, String skinValue,
-                      List<Double> health, Map<Integer, Integer> maxTier, List<Double> upgradePrices,
-                      List<String> upgradeIcons, List<Integer> upgradeQuests, Map<String, List<Double>> effects,
-                      List<String> forge) {
+                      double health, List<Upgrade> upgrades, List<String> forge) {
+    }
+
+    /** One upgrade of an NPC; {@code maxLevel}: levels open without the help of a town law. */
+    public record Upgrade(String id, Material icon, String effect, int maxLevel, List<Level> levels) {
+        /** Value at a level (0 = not bought). */
+        double value(int level) {
+            return level <= 0 || levels.isEmpty() ? 0 : levels.get(Math.min(level, levels.size()) - 1).value();
+        }
+    }
+
+    /** What a level gives, costs and how many of the NPC's quests the town must have done for it. */
+    public record Level(double value, double price, int quests) {
     }
 
     private final DefinitiveTowns plugin;
     private final Map<String, Def> defs = new LinkedHashMap<>();
+    /** Player name -> address of their skin ("" while it is looked up), for skins of type PLAYER. */
+    private final Map<String, String> playerSkins = new java.util.HashMap<>();
 
     public TownNpcService(DefinitiveTowns plugin) {
         this.plugin = plugin;
@@ -56,38 +66,32 @@ public final class TownNpcService {
 
     public void load() {
         defs.clear();
+        playerSkins.clear();
         ConfigurationSection root = plugin.configs().get("town-npcs.yml").getConfigurationSection("npcs");
         if (root == null) return;
         for (String id : root.getKeys(false)) {
             ConfigurationSection s = root.getConfigurationSection(id);
             if (s == null) continue;
-            Map<Integer, Integer> maxTier = new LinkedHashMap<>();
-            ConfigurationSection mt = s.getConfigurationSection("max-tier");
-            if (mt != null) {
-                for (String k : mt.getKeys(false)) {
-                    try {
-                        maxTier.put(Integer.parseInt(k), mt.getInt(k));
-                    } catch (NumberFormatException ignored) {
-                        plugin.getLogger().warning("town-npcs.yml " + id + ".max-tier: keys must be settlement tiers (numbers)");
-                    }
+            List<Upgrade> upgrades = new ArrayList<>();
+            ConfigurationSection us = s.getConfigurationSection("upgrades");
+            if (us != null) for (String key : us.getKeys(false)) {
+                List<Level> levels = new ArrayList<>();
+                for (Map<?, ?> m : us.getMapList(key + ".levels")) {
+                    levels.add(new Level(number(m, "value"), Math.max(0, number(m, "price")), (int) number(m, "quests")));
                 }
+                upgrades.add(new Upgrade(key, plugin.compat().material(us.getString(key + ".icon"), Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
+                        us.getString(key + ".effect", ""), us.getInt(key + ".max-level", levels.size()), List.copyOf(levels)));
             }
-            Map<String, List<Double>> effects = new LinkedHashMap<>();
-            ConfigurationSection ef = s.getConfigurationSection("effects");
-            if (ef != null) for (String k : ef.getKeys(false)) effects.put(k, ef.getDoubleList(k));
             defs.put(id, new Def(id, plugin.compat().material(s.getString("icon"), Material.EMERALD),
                     s.getDouble("price", 50000), s.getString("entity", "easy_npc:humanoid"),
                     s.getString("variant", ""), s.getString("skin.type", ""), s.getString("skin.value", ""),
-                    s.getDoubleList("health"), maxTier,
-                    s.getDoubleList("upgrade-prices"), s.getStringList("upgrade-icons"), s.getIntegerList("upgrade-quests"),
-                    effects, s.getStringList("forge")));
+                    s.getDouble("health"), List.copyOf(upgrades), s.getStringList("forge")));
         }
         plugin.getLogger().info("Loaded " + defs.size() + " town NPCs.");
-        for (Def d : defs.values()) {
-            if (d.upgradePrices().isEmpty() && !d.health().isEmpty()) {
-                plugin.getLogger().warning("town-npcs.yml " + d.id() + " has no upgrade-prices: its upgrade menu has no tiers to buy.");
-            }
-        }
+    }
+
+    private static double number(Map<?, ?> m, String key) {
+        return m.get(key) instanceof Number n ? n.doubleValue() : 0;
     }
 
     public List<Def> all() {
@@ -135,44 +139,64 @@ public final class TownNpcService {
         return null;
     }
 
-    // ------------------------------------------------------------------ tiers / health
+    // ------------------------------------------------------------------ upgrades
 
-    private static String tierKey(Def d) {
-        return "npc_tier_" + d.id();
+    private static String hiredKey(Def d) {
+        return "npc_hired_" + d.id();
+    }
+
+    private static String levelKey(Def d, Upgrade u) {
+        return "npc_upgrade_" + d.id() + "_" + u.id();
     }
 
     /** The town paid for this NPC (Village NPC menu); it may still be an egg. */
     public boolean bought(Town town, Def d) {
-        return town.upgradeLevel(tierKey(d)) > 0 || hired(town, d) != null;
+        return town.upgradeLevel(hiredKey(d)) > 0 || hired(town, d) != null;
     }
 
-    /** NPC tier: 1 once bought, raised by the NPC's own upgrades (later). */
-    public int tier(Town town, Def d) {
-        return Math.max(1, town.upgradeLevel(tierKey(d)));
+    /**
+     * Until 0.28.18 an NPC had tiers ({@code npc_tier_<id>}: 1 = hired, more = trained). A town saved back then keeps
+     * what it paid for: each tier above the first is a level of the NPC's first upgrade.
+     */
+    void migrateTiers(Town town) {
+        for (Def d : defs.values()) {
+            int tier = town.upgradeLevel("npc_tier_" + d.id());
+            if (tier <= 0) continue;
+            town.setUpgradeLevel("npc_tier_" + d.id(), 0);
+            town.setUpgradeLevel(hiredKey(d), 1);
+            if (tier > 1 && !d.upgrades().isEmpty()) town.setUpgradeLevel(levelKey(d, d.upgrades().get(0)), tier - 1);
+        }
     }
 
-    /** Highest NPC tier the settlement's tier allows (town-npcs.yml max-tier, for the Banker plus the town's laws), else every step. */
-    public int maxTier(Town town, Def d) {
-        int steps = tierCount(d);
-        int cap = d.maxTier().getOrDefault(town.tier(), steps);
-        if (d.id().equals("banker")) cap += (int) plugin.laws().effect(town, "banker-levels");
-        return Math.min(steps, cap);
+    /** Level of an NPC's upgrade, 0 = not bought. */
+    public int level(Town town, Def d, Upgrade u) {
+        return Math.min(u.levels().size(), town.upgradeLevel(levelKey(d, u)));
     }
 
-    /** A Town must pass a law (laws.yml banker-upgrades) before its Banker can be trained. */
-    public boolean trainingLocked(Town town, Def d) {
+    /** Highest level the town can buy: the upgrade's max-level, for the Banker plus the town's laws. */
+    public int maxLevel(Town town, Def d, Upgrade u) {
+        int extra = d.id().equals("banker") ? (int) plugin.laws().effect(town, "banker-levels") : 0;
+        return Math.min(u.levels().size(), u.maxLevel() + extra);
+    }
+
+    /** The NPC has upgrades and every level of them is bought. */
+    public boolean mastered(Town town, Def d) {
+        return !d.upgrades().isEmpty() && d.upgrades().stream().allMatch(u -> level(town, d, u) >= u.levels().size());
+    }
+
+    /** A Town must pass a law (laws.yml banker-upgrades) before it can buy the Banker's upgrades. */
+    public boolean upgradesLocked(Town town, Def d) {
         return d.id().equals("banker") && !plugin.laws().unlocked(town, "banker-upgrades");
     }
 
-    /** Every tier the NPC has (tier 1 plus one per upgrade price). */
-    public int tierCount(Def d) {
-        return Math.max(1, Math.max(d.health().size(), d.upgradePrices().size() + 1));
+    public String upgradeName(Def d, Upgrade u) {
+        return plugin.messages().get("town-npcs." + d.id() + ".upgrades." + u.id() + ".name");
     }
 
-    /** Quests of this NPC the town must have completed before buying {@code toTier} (0 = none). */
-    public int questsNeeded(Def d, int toTier) {
-        int i = toTier - 2;
-        return i < 0 || i >= d.upgradeQuests().size() ? 0 : d.upgradeQuests().get(i);
+    /** What a level gives, e.g. "Sell price: +5%". */
+    public String levelText(Def d, Upgrade u, int level) {
+        return plugin.messages().get("town-npcs." + d.id() + ".upgrades." + u.id() + ".level",
+                "value", com.definitivetowns.util.Text.num(u.value(level)), "money", plugin.economy().format(u.value(level)));
     }
 
     private static String questKey(Def d) {
@@ -194,68 +218,47 @@ public final class TownNpcService {
     }
 
     /**
-     * Best value of a townsfolk effect over the town's bought NPCs at their tier (town-npcs.yml effects, one
-     * value per tier), never below {@code def}. Effects: treasury-limit (Banker), sell-bonus-percent (Miner,
-     * Lumberjack; used by NPC trading later).
+     * Best value of an effect over the upgrades of the town's hired NPCs, never below {@code def}.
+     * Effects: treasury-limit, sell-bonus-percent (see {@link #effect(Town, Def, String)}).
      */
     public double effect(Town town, String key, double def) {
         double best = def;
-        for (Def d : defs.values()) {
-            List<Double> values = d.effects().get(key);
-            if (values == null || values.isEmpty() || !bought(town, d)) continue;
-            double v = values.get(Math.min(tier(town, d), values.size()) - 1);
-            if (v > best) best = v;
-        }
+        for (Def d : defs.values()) if (bought(town, d)) best = Math.max(best, effect(town, d, key));
         return best;
     }
 
-    /** Price of reaching {@code toTier} (2 = the first upgrade); -1 when it has no price. */
-    public double upgradePrice(Def d, int toTier) {
-        int i = toTier - 2;
-        return i < 0 || i >= d.upgradePrices().size() ? -1 : d.upgradePrices().get(i);
+    /** Best value of an effect over one NPC's own upgrades, 0 = none bought. */
+    public double effect(Town town, Def d, String key) {
+        double best = 0;
+        for (Upgrade u : d.upgrades()) if (u.effect().equals(key)) best = Math.max(best, u.value(level(town, d, u)));
+        return best;
     }
 
-    /** The tool shown for a tier (town-npcs.yml upgrade-icons, tier 1 first), else the NPC's icon. */
-    public Material tierIcon(Def d, int tier) {
-        if (d.upgradeIcons().isEmpty()) return d.icon();
-        if (tier < 1) tier = 1;
-        return plugin.compat().material(d.upgradeIcons().get(Math.min(tier, d.upgradeIcons().size()) - 1), d.icon());
-    }
-
-    /**
-     * Buys the NPC's next tier (managers only; treasury, then personal account, then wallet). The settlement's
-     * tier caps how far an NPC can rise (max-tier). Its bonuses per tier come later.
-     */
-    public Result upgradeTier(Player p, Town town, Def d) {
+    /** Buys the next level of an NPC's upgrade (managers only; treasury, then personal account, then wallet). */
+    public Result buyUpgrade(Player p, Town town, Def d, Upgrade u) {
         if (!plugin.isEnabled(Feature.NPCS)) return Result.fail("module-disabled");
         boolean cheat = plugin.cheat(p);
         if (!cheat && !town.role(p.getUniqueId()).canManage()) return Result.fail("town-npcs.no-permission-upgrade");
         if (!bought(town, d)) return Result.fail("town-npcs.not-hired", "npc", name(d));
-        if (trainingLocked(town, d)) return Result.fail("town-npcs.training-locked", "npc", name(d));
-        int next = tier(town, d) + 1;
-        if (next > maxTier(town, d)) {
-            return Result.fail(next > tierCount(d) ? "town-npcs.tier-max" : "town-npcs.tier-capped", "npc", name(d),
-                    "tier", tier(town, d));
-        }
-        double price = Math.max(0, upgradePrice(d, next));
-        int needed = questsNeeded(d, next);
-        if (!cheat && questsDone(town, d) < needed) {
-            return Result.fail("town-npcs.tier-quests", "npc", name(d), "done", questsDone(town, d), "needed", needed, "tier", next);
+        if (upgradesLocked(town, d)) return Result.fail("town-npcs.upgrades-locked", "npc", name(d));
+        int next = level(town, d, u) + 1;
+        String upgrade = upgradeName(d, u);
+        if (next > u.levels().size()) return Result.fail("town-npcs.upgrade-max", "upgrade", upgrade);
+        if (next > maxLevel(town, d, u)) return Result.fail("town-npcs.upgrade-capped", "upgrade", upgrade, "level", next);
+        Level step = u.levels().get(next - 1);
+        if (!cheat && questsDone(town, d) < step.quests()) {
+            return Result.fail("town-npcs.upgrade-quests", "npc", name(d), "upgrade", upgrade, "level", next,
+                    "done", questsDone(town, d), "needed", step.quests());
         }
         if (!cheat) {
-            Result paid = plugin.townUpgrades().charge(p, town, price);
+            Result paid = plugin.townUpgrades().charge(p, town, step.price());
             if (!paid.success()) return paid;
         }
-        town.setUpgradeLevel(tierKey(d), next);
+        town.setUpgradeLevel(levelKey(d, u), next);
         plugin.towns().save(true);
-        plugin.towns().broadcast(town, "town-npcs.tier-broadcast", "player", p.getName(), "npc", name(d), "tier", next);
-        return Result.ok("town-npcs.tier-bought", "npc", name(d), "tier", next, "price", plugin.economy().format(price));
-    }
-
-    /** The NPC's HP at its tier (town-npcs.yml health, one value per tier); 0 when not configured. */
-    public double health(Town town, Def d) {
-        if (d.health().isEmpty()) return 0;
-        return d.health().get(Math.min(tier(town, d), d.health().size()) - 1);
+        plugin.towns().broadcast(town, "town-npcs.upgrade-broadcast", "player", p.getName(), "npc", name(d), "upgrade", upgrade, "level", next);
+        return Result.ok("town-npcs.upgrade-bought", "npc", name(d), "upgrade", upgrade, "level", next,
+                "price", plugin.economy().format(cheat ? 0 : step.price()));
     }
 
     // ------------------------------------------------------------------ entity / look
@@ -268,21 +271,46 @@ public final class TownNpcService {
         return et == null ? EntityType.VILLAGER : et;
     }
 
+    /** Address of the NPC's own skin (town-npcs.yml skin), "" = none, or a player's skin that is still being looked up. */
+    private String skinUrl(Def d) {
+        String value = d.skinValue().trim();
+        if (value.isEmpty()) return "";
+        if (d.skinType().equalsIgnoreCase("URL")) return value;
+        if (!d.skinType().equalsIgnoreCase("PLAYER")) return "";
+        String known = playerSkins.putIfAbsent(value, "");
+        if (known != null) return known;
+        plugin.getServer().createPlayerProfile(value).update().whenComplete((profile, error) ->
+                plugin.getServer().getScheduler().runTask(plugin, () -> {
+                    java.net.URL skin = error == null ? profile.getTextures().getSkin() : null;
+                    if (skin == null) {
+                        plugin.getLogger().warning("town-npcs.yml " + d.id() + ": no skin found for the player '" + value + "'.");
+                        return;
+                    }
+                    playerSkins.put(value, skin.toString().replaceFirst("^http:", "https:"));
+                    plugin.npcs().spawnAllLoaded(); // the NPCs already standing get it now
+                }));
+        return "";
+    }
+
     /** Extra /summon NBT giving the NPC its Easy NPC look (built-in variant, player skin or skin URL). */
     public String extraNbt(NpcData npc) {
         Def d = defOf(npc);
         if (d == null) return "";
-        String type = d.skinType().toUpperCase(Locale.ROOT);
-        String value = d.skinValue().replace("\\", "").replace("\"", "");
-        if (type.equals("PLAYER") && !value.isEmpty()) return ",SkinData:{Type:\"PLAYER_SKIN\",Name:\"" + value + "\"}";
-        if (type.equals("URL") && !value.isEmpty()) return ",SkinData:{Type:\"SECURE_REMOTE_URL\",URL:\"" + value + "\"}";
+        String url = skinUrl(d).replace("\\", "").replace("\"", "");
+        if (!url.isEmpty()) {
+            // Easy NPC shows its default look for a skin without an id; it derives the id from the address like this
+            java.util.UUID id = java.util.UUID.nameUUIDFromBytes(url.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            long hi = id.getMostSignificantBits(), lo = id.getLeastSignificantBits();
+            return ",SkinData:{Type:\"SECURE_REMOTE_URL\",URL:\"" + url + "\",UUID:[I;" + (int) (hi >> 32) + "," + (int) hi + ","
+                    + (int) (lo >> 32) + "," + (int) lo + "]}";
+        }
         if (!d.variant().isEmpty()) return ",VariantType:\"" + d.variant().toUpperCase(Locale.ROOT) + "\",SkinData:{Type:\"DEFAULT\"}";
         return "";
     }
 
     // ------------------------------------------------------------------ actions
 
-    /** Right-click on a town NPC: its services (GUIs come later). Only residents with land and managers. */
+    /** Right-click on a town NPC: its menu. Only residents with land and managers. */
     public void open(Player p, NpcData npc) {
         Town town = townOf(npc);
         Def d = defOf(npc);
@@ -331,7 +359,7 @@ public final class TownNpcService {
             Result paid = plugin.townUpgrades().charge(p, town, price);
             if (!paid.success()) return paid;
         }
-        town.setUpgradeLevel(tierKey(d), 1);
+        town.setUpgradeLevel(hiredKey(d), 1);
         plugin.towns().save(true);
         giveEgg(p, town, d);
         plugin.towns().broadcast(town, "town-npcs.bought-broadcast", "player", p.getName(), "npc", name(d));
@@ -339,14 +367,14 @@ public final class TownNpcService {
     }
 
     /**
-     * Ender pearl in an NPC's menu: a manager takes the NPC back as its egg (it keeps its tier) to place it
+     * Ender pearl in an NPC's menu: a manager takes the NPC back as its egg (it keeps its upgrades) to place it
      * elsewhere. Everyone else is told they can't move it.
      */
     public Result pickUp(Player p, Town town, Def d) {
         if (!town.role(p.getUniqueId()).canManage() && !plugin.cheat(p)) return Result.fail("town-npcs.cannot-move", "npc", name(d));
         NpcData npc = hired(town, d);
         if (npc == null) return Result.fail("town-npcs.not-hired", "npc", name(d));
-        if (town.upgradeLevel(tierKey(d)) <= 0) town.setUpgradeLevel(tierKey(d), 1);
+        if (town.upgradeLevel(hiredKey(d)) <= 0) town.setUpgradeLevel(hiredKey(d), 1);
         plugin.towns().save(true);
         plugin.npcs().remove(npc.id());
         giveEgg(p, town, d);
@@ -401,7 +429,7 @@ public final class TownNpcService {
         }
         Claim c = plugin.claims().at(loc);
         if (c == null || !c.townLand() || !town.id().equals(c.townId())) return Result.fail("town-npcs.not-on-town-land");
-        if (town.upgradeLevel(tierKey(d)) <= 0) town.setUpgradeLevel(tierKey(d), 1);
+        if (town.upgradeLevel(hiredKey(d)) <= 0) town.setUpgradeLevel(hiredKey(d), 1);
         plugin.towns().save(true);
         plugin.npcs().create(NpcType.TOWN_NPC, loc, name(d), link(town, d));
         consume(p, hand);

@@ -1,7 +1,7 @@
 # ============================================================================
 #  What townsfolk buy (hopper in an NPC's menu). Prices are per item and deliberately low: selling to an NPC
 #  is a small income before towns, the market and diplomacy, never a way to get rich.
-#  The NPC's sell-bonus-percent (town-npcs.yml effects, by its tier) is added on top.
+#  The NPC's upgrade (town-npcs.yml effect sell-bonus-percent) is added on top.
 #
 #  buy-lists.<npc id from town-npcs.yml>:
 #    <item>: {price: <money per item>, sell-all: <true = the confirm menu offers "sell all" (common goods)>}
@@ -48,7 +48,7 @@ buy-lists:
     STICK: {price: 0.01, sell-all: true}
     CHARCOAL: {price: 0.5, sell-all: true}
     APPLE: {price: 0.5, sell-all: false}
-  # the Banker only buys gold, and pays more than a Miner at its highest tier (+25%: gold ingot 3.75)
+  # the Banker only buys gold, and pays more than a fully upgraded Miner (+25%: gold ingot 3.75)
   banker:
     GOLD_NUGGET: {price: 0.45, sell-all: true}
     RAW_GOLD: {price: 3, sell-all: false}

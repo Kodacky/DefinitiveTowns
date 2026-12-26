@@ -241,7 +241,7 @@ laws:
   counting_house:
     name: "&6&lThe Counting House"
     lore:
-      - "&7Your Banker may be trained again."
+      - "&7The counting house opens its books."
       - "&8» &fUnlocks the Banker upgrades"
   swift_roads:
     name: "&a&lSwift Roads"
@@ -334,13 +334,13 @@ town-npcs:
   placed: "%prefix%&a%npc% &ahas arrived and takes up their post."
   egg-invalid: "%prefix%&cThis egg has lost its magic (its village or townsfolk no longer exists)."
   egg-not-yours: "%prefix%&cOnly the leaders of &e%town% &ccan call this townsfolk."
-  no-permission-upgrade: "%prefix%&cOnly the leader and assistants may train the townsfolk."
-  tier-bought: "%prefix%&a%npc% &ahas grown stronger: &eTier %tier%&a! &7(%price%)"
-  tier-broadcast: "%prefix%&e%player% &7has trained %npc% &7to &eTier %tier%&7!"
-  tier-max: "%prefix%&7%npc% &7has mastered every tier."
-  training-locked: "%prefix%&c%npc% &ccan't be trained yet - your Town has to pass a law for it first &7(Mayor > Laws)&c."
-  tier-quests: "%prefix%&c%npc% &cwon't train to Tier %tier% yet: complete their tasks first &7(%done%/%needed% quests)&c."
-  tier-capped: "%prefix%&c%npc% &ccan't rise above Tier %tier% until your settlement grows."
+  no-permission-upgrade: "%prefix%&cOnly the leader and assistants may buy upgrades for the townsfolk."
+  upgrade-bought: "%prefix%&a%npc% &ahas grown stronger: %upgrade% &elevel %level%&a! &7(%price%)"
+  upgrade-broadcast: "%prefix%&e%player% &7has upgraded %npc%&7: %upgrade% &elevel %level%&7!"
+  upgrade-max: "%prefix%&7%upgrade% &7is already fully mastered."
+  upgrade-capped: "%prefix%&cA law of your Town has to open level %level% of %upgrade% &cfirst."
+  upgrade-quests: "%prefix%&c%npc% &cwants help before %upgrade% &clevel %level%: complete their tasks first &7(%done%/%needed% quests)&c."
+  upgrades-locked: "%prefix%&cThe upgrades of %npc% &care locked - your Town has to pass a law for them first &7(Mayor > Laws)&c."
   cannot-move: "%prefix%&c%npc% &cwon't leave their post on your word. Only the leader and assistants may move them."
   picked-up: "%prefix%&7%npc% &7packs up and hands you their egg. Place it on your land to call them back."
   egg-name: "&6%npc% &7Egg"
@@ -353,14 +353,13 @@ town-npcs:
   banker:
     name: "&a&lMordecai &7the Banker"
     title: "&8Mordecai the Banker"
-    upgrade-lore:
-      - "&7Train the banker to guard a greater"
-      - "&7hoard for your settlement."
-      - "&8» &fRaises the town treasury limit"
-    tier-2: ["&7Town treasury limit: &a$15,000"]
-    tier-3: ["&7Town treasury limit: &a$20,000"]
-    tier-4: ["&7Town treasury limit: &a$30,000"]
-    tier-5: ["&7Town treasury limit: &a$50,000"]
+    upgrades:
+      vault:
+        name: "&6&lGreater Vault"
+        lore:
+          - "&7A deeper vault for the hoard"
+          - "&7of your settlement."
+        level: "&7Town treasury limit: &a%money%"
     lore:
       - "&7Counts every coin twice and trusts"
       - "&7no one who counts them only once."
@@ -375,15 +374,13 @@ town-npcs:
     name: "&8&lJerry &7the Miner"
     title: "&8Jerry the Miner"
     forge-items: "&fpickaxes and shovels"
-    upgrade-lore:
-      - "&7Train the miner in deeper veins and"
-      - "&7sharper bargains."
-      - "&8» &fBetter prices when selling ore"
-      - "&8  &fand stone to the miner"
-    tier-2: ["&7Sell price: &a+5%"]
-    tier-3: ["&7Sell price: &a+10%"]
-    tier-4: ["&7Sell price: &a+15%"]
-    tier-5: ["&7Sell price: &a+25%"]
+    upgrades:
+      bargains:
+        name: "&a&lSharper Bargains"
+        lore:
+          - "&7Better prices for the ore and stone"
+          - "&7you sell to them."
+        level: "&7Sell price: &a+%value%%"
     lore:
       - "&7Spent more years underground than"
       - "&7under the sun. Smells of coal."
@@ -391,15 +388,13 @@ town-npcs:
     name: "&2&lJohn &7the Lumberjack"
     title: "&8John the Lumberjack"
     forge-items: "&faxes"
-    upgrade-lore:
-      - "&7Train the lumberjack to fell the"
-      - "&7finest timber."
-      - "&8» &fBetter prices when selling wood"
-      - "&8  &fto the lumberjack"
-    tier-2: ["&7Sell price: &a+5%"]
-    tier-3: ["&7Sell price: &a+10%"]
-    tier-4: ["&7Sell price: &a+15%"]
-    tier-5: ["&7Sell price: &a+25%"]
+    upgrades:
+      bargains:
+        name: "&a&lSharper Bargains"
+        lore:
+          - "&7Better prices for the wood"
+          - "&7you sell to them."
+        level: "&7Sell price: &a+%value%%"
     lore:
       - "&7Fells an oak with three swings and"
       - "&7plants two saplings for every tree."
@@ -1207,7 +1202,7 @@ gui:
     npcs-lore:
       - "&7The folk who keep your town alive:"
       - "&7hire them, call them to their posts"
-      - "&7and train them."
+      - "&7and buy their upgrades."
       - ""
       - "&eClick to manage your townsfolk"
     diplomacy-name: "&cPolitics"
@@ -1418,7 +1413,7 @@ gui:
       - "&7richer harvests."
     npcs-name: "&d&lTownsfolk"
     npcs-lore:
-      - "&7Train and equip the folk who serve"
+      - "&7Hire and upgrade the folk who serve"
       - "&7your village."
       - ""
       - "&eClick to view the townsfolk upgrades"
@@ -1440,7 +1435,6 @@ gui:
     price: "&7Price: &6%price% &8(treasury, then account, then purse)"
     hint-buy: "&eClick to hire and receive their egg"
     hint-no-permission: "&7Only the leader and assistants may hire townsfolk"
-    tier: "&7Tier: &e%tier%&7/&e%max%"
     status-placed: "&a✔ Serving your village"
     status-egg: "&eClick for a replacement egg &7(not placed yet)"
   village-path-menu:
@@ -1455,45 +1449,35 @@ gui:
     step-lore: "%upgrade%"
     status-buy: "&eClick to buy"
     locked-click: "%prefix%&cBuy %upgrade% &cfirst - the steps go in order."
+  # also used by the Crop Growth / Claim Size menus (price and status texts)
   npc-upgrade-menu:
-    title: "&8Training of %npc%"
-    tool-lore:
-      - "&7Tier: &e%tier%&7/&e%max%"
-    next: "&7Next: &eTier %tier% &8(%price%)"
-    mastered: "&6✦ Fully trained"
-    info-name: "&b&l%npc%"
-    info-lore:
-      - "&7Tier: &e%tier%&7/&e%max%"
-      - "&7Health: &c%health%&7/&c%max_health% ❤"
-    health-unknown: "-"
-    tier-name: "&eTier %tier%"
-    tier-lore:
-      - "&7Train them to tier &e%tier%&7."
+    title: "&8Upgrades of %npc%"
+    level-line: "%upgrade%&7: &e%level%&7/&e%max%"
+    mastered: "&6✦ Everything mastered"
+    level: "&7Level: &e%level%&7/&e%max%"
+    level-name: "&eLevel %level%"
     price: "&7Price: &6%price% &8(treasury, then account, then purse)"
-    status-owned: "&a✔ Trained"
+    status-owned: "&a✔ Bought"
     quests-met: "&a✔ Quests: %done%/%needed%"
     quests-missing: "&c✘ Quests: %done%/%needed%"
-    status-buy: "&eClick to train"
-    status-locked: "&7Train the tier before first"
+    status-buy: "&eClick to buy"
+    status-locked: "&7Buy the one before first"
     status-law: "&cYour Town has to pass a law for this first"
-    status-capped: "&cYour settlement must grow before this tier"
-    status-no-permission: "&7Only the leader and assistants may train townsfolk"
-    locked-click: "%prefix%&cTrain %npc% &cto Tier %tier% &cfirst - the tiers go in order."
+    status-no-permission: "&7Only the leader and assistants may buy upgrades"
+    locked-click: "%prefix%&cBuy level %level% of %upgrade% &cfirst - the levels go in order."
   class-menu:
     title: "&8%npc%"
-    tool-lore:
-      - "&7Tier: &e%tier%&7/&e%max%"
-      - "&7Health: &c%health%&7/&c%max_health% ❤"
+    health-lore:
+      - ""
+      - "&7Health: &c%health% ❤"
     tools-name: "&6&lForge of the Trade"
     tools-lore:
       - "&7Have %npc% &7temper and improve"
       - "&7the tools of their craft."
       - ""
       - "&eClick to upgrade your tools"
-    upgrades-name: "&b&lTraining"
+    upgrades-name: "&b&lUpgrades"
     upgrades-lore:
-      - "&7Raise this townsfolk's rank and strength."
-      - "&7Tier: &e%tier%&7/&e%max%"
       - ""
       - "&eClick to view the upgrades"
     quests-name: "&a&lTasks"
@@ -1502,7 +1486,7 @@ gui:
       - "%npc%&7."
       - ""
       - "&eClick to view the tasks"
-    # training, tasks or selling of a townsfolk that has none yet
+    # upgrades, tasks or selling of a townsfolk that has none yet
     not-ready-lore:
       - "&7%npc% &7is still unpacking."
       - ""
@@ -1886,7 +1870,7 @@ gui:
       - "&7\"Gold, the only honest currency."
       - "&7Nuggets, ingots, blocks - I pay"
       - "&7better than any miner.\""
-    sign-bonus: "&aTier bonus: &f+%bonus%% &7on every price"
+    sign-bonus: "&aUpgrade bonus: &f+%bonus%% &7on every price"
     nothing: "&cYou carry nothing I'd buy."
     item-lore:
       - "&7In your bags: &f%amount%"
@@ -1923,7 +1907,6 @@ gui:
       - "&7Deposit, withdraw, and should you prove"
       - "&7worthy, I'll have work for you too.\""
       - ""
-      - "&7Tier: &e%tier%&7/&e%max%"
       - "&7Health: &c%health% ❤"
     market-name: "&6&lThe Flea Market"
     market-lore:
@@ -1940,13 +1923,9 @@ gui:
       - "&eClick to open the vault"
     upgrades-name: "&b&lBanker Upgrades"
     upgrades-lore:
-      - "&7Raise the banker's rank and strength."
-      - "&7Tier: &e%tier%&7/&e%max%"
       - ""
       - "&eClick to view the upgrades"
     upgrades-lore-locked:
-      - "&7Raise the banker's rank and strength."
-      - "&7Tier: &e%tier%&7/&e%max%"
       - ""
       - "&c&lLocked &8- needs a law of your Town"
     quests-name: "&a&lBanker's Tasks"

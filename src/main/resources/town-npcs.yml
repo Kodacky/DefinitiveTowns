@@ -9,22 +9,24 @@
 #    price              cost when village-npc-menu (config.yml) sets none
 #    entity             Easy NPC entity: easy_npc:humanoid or easy_npc:humanoid_slim (falls back to a villager
 #                       when Easy NPC is not installed)
-#    variant            Easy NPC built-in look: humanoid STEVE, ALEX, ARI, EFE, KAI, MAKENA, NOOR, SUNNY, ZURI,
-#                       JAYJASONBO, FARMER_01, KNIGHT_01, KNIGHT_02, PROFESSOR_01, SECURITY_01;
-#                       humanoid_slim also KAWORRU, MAGE_01
-#    skin               optional own skin instead of the variant:
-#                         {type: PLAYER, value: "<Minecraft player name>"}  or  {type: URL, value: "https://...png"}
-#    health             HP per NPC tier (tier 1 first). NPCs start at tier 1; their upgrades raise it (later).
-#                       NPCs can't be hurt yet: the HP is kept for the war system.
-#    max-tier           highest NPC tier per settlement tier, e.g. {1: 5} = a Village's NPC reaches tier 5
-#    upgrade-prices     price of each upgrade: tier 2, tier 3, ... (NPC upgrade menu; paid from the treasury,
-#                       then the buyer's personal account, then their wallet). Bonuses per tier come later.
-#    upgrade-icons      the NPC's tool in its upgrade menu per tier (tier 1 first)
-#    upgrade-quests     quests of this NPC (quests.yml group = the NPC id, e.g. "banker") the town's members must
-#                       have completed before each upgrade: tier 2, tier 3, ...
-#    effects            what each tier gives (tier 1 first):
-#                         treasury-limit       town treasury limit (Banker)
-#                         sell-bonus-percent   better price when selling to the NPC (Miner, Lumberjack)
+#    variant            Easy NPC built-in look (7.6): STEVE, ALEX, ARI, EFE, KAI, MAKENA, NOOR, SUNNY, ZURI;
+#                       humanoid also JAYJASONBO, KNIGHT_01, KNIGHT_02, PROFESSOR_01, SECURITY_01;
+#                       humanoid_slim also KAWORRU
+#    skin               optional own skin instead of the variant (/dt reload shows a changed one):
+#                         {type: URL, value: "https://..."}   straight to the skin's PNG image, not to its web page
+#                         {type: PLAYER, value: "<Minecraft player name>"}   that player's current skin
+#                       Skins with thin arms belong on humanoid_slim, the others on humanoid.
+#    health             HP of the NPC. NPCs can't be hurt yet: the HP is kept for the war system.
+#    upgrades           the NPC's own upgrades (NPC upgrade menu, one row each, up to 4). Per upgrade:
+#                         icon       item shown for it
+#                         effect     what it raises (each level's "value"):
+#                                      treasury-limit       town treasury limit
+#                                      sell-bonus-percent   better price when selling to this NPC
+#                         max-level  levels a town can buy (missing = all). Levels above it need a law
+#                                    (laws.yml effect banker-levels, Banker only)
+#                         levels     per level: value, price (treasury, then the buyer's personal account, then their
+#                                    wallet), quests = quests of this NPC (npc-quests.yml) the town must have done
+#                       Names and texts: messages.yml town-npcs.<id>.upgrades.<upgrade>
 #    forge              what the NPC works at their forge (anvil in their menu): materials, modded keys, #tags,
 #                       patterns like "*_PICKAXE", or "staffs". No list = they forge nothing.
 #                       What it says in their forge: messages.yml town-npcs.<id>.forge-items
@@ -32,19 +34,20 @@
 # ============================================================================
 npcs:
   banker:
-    icon: EMERALD
+    icon: GOLD_BLOCK
     price: 50000
     entity: "easy_npc:humanoid"
-    variant: PROFESSOR_01
-    health: [100000, 125000, 150000, 250000, 500000]
-    # a Town's laws can raise it (laws.yml effect banker-levels)
-    max-tier: {1: 5, 2: 5}
-    upgrade-prices: [10000, 15000, 20000, 30000]
-    upgrade-quests: [5, 10, 15, 15]
-    # one icon = the same at every tier
-    upgrade-icons: [GOLD_BLOCK]
-    effects:
-      treasury-limit: [10000, 15000, 20000, 30000, 50000]
+    skin: {type: URL, value: "https://www.minecraftskins.com/uploads/skins/2025/11/11/banker-1-23637578.png?v982"}
+    health: 100000
+    upgrades:
+      vault:
+        icon: CHEST
+        effect: treasury-limit
+        levels:
+          - {value: 15000, price: 10000, quests: 5}
+          - {value: 20000, price: 15000, quests: 10}
+          - {value: 30000, price: 20000, quests: 15}
+          - {value: 50000, price: 30000, quests: 15}
   real_estate:
     icon: OAK_FENCE
     price: 50000
@@ -55,31 +58,37 @@ npcs:
     forge: ["*_PICKAXE", "*_SHOVEL"]
     price: 50000
     entity: "easy_npc:humanoid"
-    variant: KAI
-    max-tier: {1: 5}
-    upgrade-prices: [10000, 15000, 25000, 50000]
-    upgrade-quests: [5, 10, 15, 25]
-    effects:
-      sell-bonus-percent: [0, 5, 10, 15, 25]
-    upgrade-icons: [WOODEN_PICKAXE, STONE_PICKAXE, IRON_PICKAXE, DIAMOND_PICKAXE, NETHERITE_PICKAXE]
+    skin: {type: URL, value: "https://www.minecraftskins.com/uploads/skins/2026/12/05/mining-hiker-steve--no-helmet--24490082.png?v982"}
+    upgrades:
+      bargains:
+        icon: EMERALD
+        effect: sell-bonus-percent
+        levels:
+          - {value: 5, price: 10000, quests: 5}
+          - {value: 10, price: 15000, quests: 10}
+          - {value: 15, price: 25000, quests: 15}
+          - {value: 25, price: 50000, quests: 25}
   lumberjack:
     icon: NETHERITE_AXE
     forge: ["*_AXE"]
     price: 50000
     entity: "easy_npc:humanoid"
-    variant: FARMER_01
-    max-tier: {1: 5}
-    upgrade-prices: [10000, 15000, 25000, 50000]
-    upgrade-quests: [5, 10, 15, 25]
-    effects:
-      sell-bonus-percent: [0, 5, 10, 15, 25]
-    upgrade-icons: [WOODEN_AXE, STONE_AXE, IRON_AXE, DIAMOND_AXE, NETHERITE_AXE]
+    skin: {type: URL, value: "https://www.minecraftskins.com/uploads/skins/2026/11/17/steve-lumberjack-24462445.png?v982"}
+    upgrades:
+      bargains:
+        icon: EMERALD
+        effect: sell-bonus-percent
+        levels:
+          - {value: 5, price: 10000, quests: 5}
+          - {value: 10, price: 15000, quests: 10}
+          - {value: 15, price: 25000, quests: 15}
+          - {value: 25, price: 50000, quests: 25}
   wizard:
     icon: BREEZE_ROD
     forge: [staffs]
     price: 50000
     entity: "easy_npc:humanoid_slim"
-    variant: MAGE_01
+    skin: {type: URL, value: "https://www.minecraftskins.com/uploads/skins/2020/05/31/xardas-14485062.png?v982"}
   general:
     icon: NETHERITE_SWORD
     forge: ["*_SWORD", BOW, CROSSBOW, TRIDENT, MACE]

@@ -10,13 +10,12 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 /**
  * Townsfolk buying resources (npc-shop.yml, hopper in an NPC's menu): every NPC buys its own goods for a small
  * price - the Miner stone and ores, the Lumberjack wood. Only plain items (no names, enchantments or custom items)
- * from the player's bags. The NPC's sell-bonus-percent (town-npcs.yml effects, by its tier) raises the price.
+ * from the player's bags. The NPC's upgrades (town-npcs.yml effect sell-bonus-percent) raise the price.
  */
 public final class NpcShopService {
     /** What an NPC pays for a material; sellAll = the "sell all" hopper is offered (common goods). */
@@ -55,12 +54,9 @@ public final class NpcShopService {
         return null;
     }
 
-    /** The NPC's own sell bonus at its tier, in percent. */
+    /** The sell bonus from the NPC's own upgrades, in percent. */
     public double bonusPercent(Town town, TownNpcService.Def d) {
-        List<Double> values = d.effects().get("sell-bonus-percent");
-        if (values == null || values.isEmpty()) return 0;
-        int tier = Math.max(1, plugin.townNpcs().tier(town, d));
-        return values.get(Math.min(tier, values.size()) - 1);
+        return plugin.townNpcs().effect(town, d, "sell-bonus-percent");
     }
 
     /** Price of one item with the NPC's bonus. */

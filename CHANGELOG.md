@@ -2,6 +2,16 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.19 — Townsfolk upgrades instead of tiers, skins
+- **Townsfolk have no tiers any more.** Each one has its own upgrades with their own levels (`town-npcs.yml` `upgrades`):
+  the Banker's Greater Vault (treasury limit), the Miner's and Lumberjack's Sharper Bargains (sell prices) - same
+  values, prices and required quests as before. The upgrade menu has one row per upgrade, up to four.
+- Tiers already paid for become levels of these upgrades. Townsfolk always show their netherite tool.
+- The Royal Mint law raises the maximum level of every Banker upgrade that has more levels than its `max-level`.
+- **Own skins work:** `skin` in `town-npcs.yml` never showed, because Easy NPC needs an id with it. An image address and a
+  player name both work now, and `/dt reload` shows a changed skin without a restart.
+- New skins for Xardas, John, Mordecai and Jerry (Easy NPC 7.6 no longer has the looks Xardas and John used).
+
 ## 0.28.18 — bugfix
 - **Every townsfolk has the regular buttons again:** Training, Tasks and Sell Goods were missing on the General, Armorer
   and Wizard. While there is nothing behind a button yet, it says so instead of opening an empty menu.

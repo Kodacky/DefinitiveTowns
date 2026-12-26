@@ -251,7 +251,7 @@ village-main-menu:
 
 # The Mayor's menu of a Town (design 2026-12-26; tier 2+). Double chest: slots 0-53.
 # Like the village menu, plus: banner = politics (locked until its law is passed), piglin head = townsfolk (buy,
-# place and train NPCs), minecart = the Laws (laws.yml), vote = books and quills to pay for the community vote's
+# place and upgrade NPCs), minecart = the Laws (laws.yml), vote = books and quills to pay for the community vote's
 # projects (accent panes while no vote is running).
 town-main-menu:
   corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
@@ -349,7 +349,7 @@ village-upgrades-menu:
   crop-growth: {slot: 15, material: WHEAT, custom-model-data: 0}
 
 # Village NPC menu (piglin head in Village Upgrades). Single chest: slots 0-26.
-# townsfolk: NPCs from town-npcs.yml with their icon, slot and price. Clicking buys it (managers only) and gives
+# townsfolk: NPCs from town-npcs.yml (their icon is set there) with their slot and price. Clicking buys it (managers only) and gives
 # the buyer its egg; the egg is placed on the village's land. Paid like every upgrade: town treasury first,
 # then the buyer's personal account, then their wallet.
 village-npc-menu:
@@ -359,20 +359,19 @@ village-npc-menu:
   # every other empty slot
   filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
   townsfolk:
-    - {npc: miner, slot: 11, material: WOODEN_PICKAXE, price: 250}
-    - {npc: lumberjack, slot: 13, material: WOODEN_AXE, price: 250}
-    - {npc: banker, slot: 15, material: GOLD_BLOCK, price: 250}
-    - {npc: general, slot: 20, material: NETHERITE_SWORD, price: 250}
-    - {npc: armorer, slot: 22, material: NETHERITE_CHESTPLATE, price: 250}
-    - {npc: wizard, slot: 24, material: BREEZE_ROD, price: 250}
+    - {npc: miner, slot: 11, price: 250}
+    - {npc: lumberjack, slot: 13, price: 250}
+    - {npc: banker, slot: 15, price: 250}
+    - {npc: general, slot: 20, price: 250}
+    - {npc: armorer, slot: 22, price: 250}
+    - {npc: wizard, slot: 24, price: 250}
   # the egg handed to the buyer
   egg: {material: VILLAGER_SPAWN_EGG, custom-model-data: 0, glow: true}
 
 # NPC upgrade menu (smithing template in an NPC's menu, or a placed NPC in the Village NPC menu) and the
-# Crop Growth / Claim Size menus. Single chest. The top icon is enchanted at the last tier.
-# tool: the NPC's tool, its material follows the NPC's tier (town-npcs.yml upgrade-icons).
-# info: tier x/y and HP. bar: one pane per upgrade (tier 2, 3, ...) - red until bought, then green;
-# clicking the next red pane buys it (prices: town-npcs.yml upgrade-prices).
+# Crop Growth / Claim Size menus. Single chest. The top icon is enchanted once everything is bought.
+# One row per upgrade of the NPC (town-npcs.yml upgrades): upgrade = its icon, level-bar = one pane per level, red until
+# bought, then green; clicking the next red pane buys it. Written for one upgrade: each further one adds a row.
 npc-upgrade-menu:
   rows: 3
   corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 18, 26]}
@@ -380,8 +379,8 @@ npc-upgrade-menu:
   # every other empty slot
   filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
   tool: {slot: 4}
-  info: {slot: 11, material: NETHERITE_UPGRADE_SMITHING_TEMPLATE, custom-model-data: 0}
-  bar: [12, 13, 14, 15]
+  upgrade: {slot: 11}
+  level-bar: [12, 13, 14, 15, 16]
   bar-open: {material: RED_STAINED_GLASS_PANE, custom-model-data: 0}
   bar-owned: {material: GREEN_STAINED_GLASS_PANE, custom-model-data: 0}
   # Crop Growth / Claim Size (Village Upgrades) use this frame too: these icons on top and one pane per step
@@ -395,9 +394,9 @@ class-menu:
   accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 11, 12, 14, 15, 17, 28, 29, 33, 34, 36, 39, 41, 44, 46, 47, 51, 52]}
   # every other empty slot
   filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
-  # the NPC's tool (town-npcs.yml upgrade-icons per tier) with its tier and health
+  # the NPC's icon (town-npcs.yml) with its health
   tool: {slot: 4}
-  # tool upgrades of the class (menu comes later)
+  # the forge
   tools: {slot: 20, material: ANVIL, custom-model-data: 0}
   # the NPC upgrade menu
   upgrades: {slot: 24, material: NETHERITE_UPGRADE_SMITHING_TEMPLATE, custom-model-data: 0}

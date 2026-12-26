@@ -260,6 +260,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         stopTasks();
         startTasks();
         for (Player p : Bukkit.getOnlinePlayers()) stats.apply(p, true);
+        if (isEnabled(Feature.NPCS)) npcs.spawnAllLoaded(); // changed looks (town-npcs.yml) show at once
     }
 
     public void saveAll(boolean async) {
