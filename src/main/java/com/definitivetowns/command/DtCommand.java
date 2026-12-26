@@ -148,7 +148,7 @@ public final class DtCommand implements TabExecutor {
         }
     }
 
-    /** {@code /dt create [name|cancel]} - founding with a Town Manager, or instant creation when founding is off. */
+    /** {@code /dt create [name|cancel]} - founding with a Mayor, or instant creation when founding is off. */
     private void create(Player p, String[] a) {
         if (!perm(p, "definitivetowns.town.create")) return;
         if (!plugin.isEnabled(com.definitivetowns.Feature.TOWN_FOUNDING)) {

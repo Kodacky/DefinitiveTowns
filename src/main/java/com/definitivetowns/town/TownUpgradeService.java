@@ -1,11 +1,12 @@
 package com.definitivetowns.town;
 
 import com.definitivetowns.DefinitiveTowns;
+import com.definitivetowns.Feature;
 import com.definitivetowns.util.Result;
 import org.bukkit.entity.Player;
 
 /**
- * Paying for settlement upgrades (village upgrades, townsfolk, bought chunks) and the size of the town core.
+ * Paying for settlement upgrades (village upgrades, town laws, townsfolk, bought chunks) and the size of the town core.
  * Money stacks: the town treasury first, then the buyer's personal account, then their wallet.
  */
 public final class TownUpgradeService {
@@ -20,10 +21,29 @@ public final class TownUpgradeService {
         return (claimSide(town) - 1) / 2;
     }
 
-    /** Side of the town core in chunks: the tier's radius, or the Village Claim Size if bigger. */
+    /** Side of the town core in chunks: the tier's radius, or the Village Claim Size / a town law if bigger. */
     public int claimSide(Town town) {
         int radius = plugin.tiers().of(town).claimRadius();
-        return Math.max(radius * 2 + 1, plugin.villageUpgrades().claimSide(town));
+        return Math.max(Math.max(radius * 2 + 1, plugin.villageUpgrades().claimSide(town)), (int) plugin.laws().highest(town, "claim-size"));
+    }
+
+    private boolean grows(Town town, int side) {
+        return side > claimSide(town) && plugin.isEnabled(Feature.CLAIMS) && town.centerWorld() != null;
+    }
+
+    /** Why the town's land can't grow to a square of this side, or null when it can (or is that big already). */
+    public Result growthBlocked(Town town, int side) {
+        if (!grows(town, side)) return null;
+        Result area = plugin.claims().checkTownSquare(town.centerWorld(), town.centerX(), town.centerZ(), -(side - 1) / 2, side / 2,
+                town.mayor(), town.id());
+        return area.success() ? null : area;
+    }
+
+    /** Claims the bigger square; call it before the new size is stored. */
+    public void grow(Town town, int side) {
+        if (grows(town, side)) {
+            plugin.claims().claimTownSquare(town, town.centerWorld(), town.centerX(), town.centerZ(), -(side - 1) / 2, side / 2);
+        }
     }
 
     /**

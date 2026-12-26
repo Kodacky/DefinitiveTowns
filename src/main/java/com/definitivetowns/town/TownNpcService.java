@@ -151,10 +151,17 @@ public final class TownNpcService {
         return Math.max(1, town.upgradeLevel(tierKey(d)));
     }
 
-    /** Highest NPC tier the settlement's tier allows (town-npcs.yml max-tier), else every health step. */
+    /** Highest NPC tier the settlement's tier allows (town-npcs.yml max-tier, for the Banker plus the town's laws), else every step. */
     public int maxTier(Town town, Def d) {
-        int steps = Math.max(1, Math.max(d.health().size(), d.upgradePrices().size() + 1));
-        return Math.min(steps, d.maxTier().getOrDefault(town.tier(), steps));
+        int steps = tierCount(d);
+        int cap = d.maxTier().getOrDefault(town.tier(), steps);
+        if (d.id().equals("banker")) cap += (int) plugin.laws().effect(town, "banker-levels");
+        return Math.min(steps, cap);
+    }
+
+    /** A Town must pass a law (laws.yml banker-upgrades) before its Banker can be trained. */
+    public boolean trainingLocked(Town town, Def d) {
+        return d.id().equals("banker") && !plugin.laws().unlocked(town, "banker-upgrades");
     }
 
     /** Every tier the NPC has (tier 1 plus one per upgrade price). */
@@ -224,6 +231,7 @@ public final class TownNpcService {
         boolean cheat = plugin.cheat(p);
         if (!cheat && !town.role(p.getUniqueId()).canManage()) return Result.fail("town-npcs.no-permission-upgrade");
         if (!bought(town, d)) return Result.fail("town-npcs.not-hired", "npc", name(d));
+        if (trainingLocked(town, d)) return Result.fail("town-npcs.training-locked", "npc", name(d));
         int next = tier(town, d) + 1;
         if (next > maxTier(town, d)) {
             return Result.fail(next > tierCount(d) ? "town-npcs.tier-max" : "town-npcs.tier-capped", "npc", name(d),

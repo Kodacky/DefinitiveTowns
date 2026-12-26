@@ -67,6 +67,14 @@ public final class TownManager {
                 t.setTier(s.getInt("tier", 1));
                 ConfigurationSection td = s.getConfigurationSection("tier-delivered");
                 if (td != null) for (String m : td.getKeys(false)) t.addTierDelivered(m, td.getInt(m));
+                ConfigurationSection funds = s.getConfigurationSection("law-funds");
+                if (funds != null) {
+                    for (String law : funds.getKeys(false)) {
+                        for (Map.Entry<String, Object> e : funds.getConfigurationSection(law).getValues(false).entrySet()) {
+                            t.lawFunds().computeIfAbsent(law, k -> new HashMap<>()).put(UUID.fromString(e.getKey()), ((Number) e.getValue()).doubleValue());
+                        }
+                    }
+                }
                 if (s.isConfigurationSection("core")) {
                     t.setCore(s.getString("core.npc"), s.getString("core.world"), s.getInt("core.x"), s.getInt("core.z"));
                 }
@@ -95,6 +103,7 @@ public final class TownManager {
             for (Map.Entry<String, Integer> e : t.upgrades().entrySet()) cfg.set(p + "upgrades." + e.getKey(), e.getValue());
             cfg.set(p + "tier", t.tier());
             for (Map.Entry<String, Integer> e : t.tierDeliveredMap().entrySet()) cfg.set(p + "tier-delivered." + e.getKey(), e.getValue());
+            t.lawFunds().forEach((law, paid) -> paid.forEach((id, v) -> cfg.set(p + "law-funds." + law + "." + id, v)));
             if (t.centerWorld() != null) {
                 cfg.set(p + "core.npc", t.managerNpc());
                 cfg.set(p + "core.world", t.centerWorld());
@@ -123,7 +132,7 @@ public final class TownManager {
         return id == null ? null : towns.get(id);
     }
 
-    /** The town whose Town Manager NPC has this id, or null. */
+    /** The town whose Mayor NPC has this id, or null. */
     public Town byManagerNpc(String npcId) {
         if (npcId == null) return null;
         for (Town t : towns.values()) if (npcId.equals(t.managerNpc())) return t;
@@ -218,7 +227,9 @@ public final class TownManager {
 
     /** Removes a town with all its claims. Remaining treasury goes to the mayor if configured. */
     public void disbandTown(Town town) {
-        refundPersonalAccounts(town);
+        Map<UUID, Double> votes = plugin.laws().takeFunds(town);
+        refundPersonalAccounts(town, votes);
+        plugin.laws().refund(town, votes); // paid by players who have left since
         plugin.plots().removeTown(town.id());
         plugin.diplomacy().removeTown(town.id());
         plugin.townNpcs().removeTown(town);
@@ -239,8 +250,9 @@ public final class TownManager {
     /**
      * The village's vaults close: every member's personal account is paid into their wallet. Online
      * members get it at once; offline members get a [COLLECT] message in chat when they next join.
+     * Their share of {@code votes} (money given to an undecided community vote) is paid with it and taken out of the map.
      */
-    private void refundPersonalAccounts(Town town) {
+    private void refundPersonalAccounts(Town town, Map<UUID, Double> votes) {
         for (UUID m : town.members()) {
             com.definitivetowns.player.PlayerProfile prof;
             try {
@@ -249,7 +261,8 @@ public final class TownManager {
                 plugin.getLogger().severe("No refund for a member of " + town.name() + ", the savings stay in their file: " + e.getMessage());
                 continue;
             }
-            double amount = prof.bank();
+            double amount = prof.bank() + votes.getOrDefault(m, 0.0);
+            votes.remove(m);
             if (amount <= 0) continue;
             prof.setBank(0);
             Player online = Bukkit.getPlayer(m);

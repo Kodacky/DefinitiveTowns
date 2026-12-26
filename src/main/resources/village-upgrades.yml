@@ -4,7 +4,7 @@
 #  Bought steps stay when the village becomes a Town. Names: messages.yml village-upgrades.
 #
 #  crop-growth   percent: how much less time crops need to grow fully on the settlement's own land
-#  claim-size    size: side of the land around the Town Manager in chunks (an even side such as 10 reaches
+#  claim-size    size: side of the land around the Mayor in chunks (an even side such as 10 reaches
 #                one chunk further east / south)
 #  With modules.timed-crops (default) every timed crop of crops.yml gets the Crop Growth bonus and the three
 #  lists below only matter for mushrooms (spreading) - or for everything when timed crops are switched off.

@@ -22,7 +22,7 @@ import java.util.UUID;
  * <ul>
  *   <li>Strength: +10 HP (custom health) and +10% attack damage per point</li>
  *   <li>Intelligence: +10 mana pool and +10% spell power per point</li>
- *   <li>Agility: +1% movement speed and +0.25% dodge chance per point</li>
+ *   <li>Agility: +5% movement speed and +0.25% dodge chance per point</li>
  *   <li>Health regen: +0.25 HP / s per point; Mana regen: +0.5 mana / s per point</li>
  * </ul>
  * Attack damage and speed are attribute modifiers (scaled); HP is added to the custom health pool, so the
@@ -44,13 +44,18 @@ public final class StatService {
         return (int) cfg(stat, "max", 100);
     }
 
-    /** Allocated points plus bonuses from equipped custom items. */
+    /** Allocated points plus bonuses from equipped custom items and the visit boost of a town. */
     public int effective(Player p, Stat stat) {
         if (!plugin.isEnabled(Feature.LEVELS)) return 0;
-        return plugin.profiles().get(p).stat(stat) + itemBonus(p, stat);
+        return plugin.profiles().get(p).stat(stat) + bonusPoints(p, stat);
     }
 
-    public int itemBonus(Player p, Stat stat) {
+    /** Points on top of the allocated ones: equipped custom items and the visit boost of a town (laws.yml). */
+    public int bonusPoints(Player p, Stat stat) {
+        return itemBonus(p, stat) + plugin.visitBoosts().of(p).points(stat);
+    }
+
+    private int itemBonus(Player p, Stat stat) {
         if (!plugin.isEnabled(Feature.CUSTOM_ITEMS)) return 0;
         int bonus = 0;
         PlayerInventory inv = p.getInventory();
@@ -64,9 +69,10 @@ public final class StatService {
         return plugin.classes().bonus(p, key);
     }
 
-    /** Max HP of a player: (base + Strength + class flat HP) x (1 + class HP %). */
+    /** Max HP of a player: (base + Strength + class flat HP + visit boost) x (1 + class HP %). */
     public double maxHealth(Player p) {
-        double base = plugin.configs().main().getDouble("health.player-base-hp", 100) + bonusHealth(p) + cls(p, "hp-flat");
+        double base = plugin.configs().main().getDouble("health.player-base-hp", 100) + bonusHealth(p) + cls(p, "hp-flat")
+                + plugin.visitBoosts().of(p).health();
         return Math.max(1, base * (1 + cls(p, "hp-percent") / 100.0));
     }
 
@@ -96,7 +102,7 @@ public final class StatService {
     /** Extra movement speed from Agility as a share (0.25 = +25%). */
     public double speedBonus(Player p) {
         return Math.min(cfg(Stat.AGILITY, "max-speed-percent", 100) / 100.0,
-                effective(p, Stat.AGILITY) * cfg(Stat.AGILITY, "speed-percent-per-point", 1) / 100.0) + cls(p, "speed-percent") / 100.0;
+                effective(p, Stat.AGILITY) * cfg(Stat.AGILITY, "speed-percent-per-point", 5) / 100.0) + cls(p, "speed-percent") / 100.0;
     }
 
     /** Dodge chance in percent (0-100). */
@@ -106,7 +112,8 @@ public final class StatService {
 
     public double maxMana(Player p) {
         return (plugin.configs().levels().getDouble("mana.base", 100)
-                + effective(p, Stat.INTELLIGENCE) * cfg(Stat.INTELLIGENCE, "mana-pool-per-point", 10)) * (1 + cls(p, "mana-pool-percent") / 100.0);
+                + effective(p, Stat.INTELLIGENCE) * cfg(Stat.INTELLIGENCE, "mana-pool-per-point", 10)
+                + plugin.visitBoosts().of(p).mana()) * (1 + cls(p, "mana-pool-percent") / 100.0);
     }
 
     /** Multiplier for spell / magic damage (API for future magic content): 1.375 = +37.5%. */
@@ -117,13 +124,13 @@ public final class StatService {
     /** HP per second (custom health points). */
     public double healthRegen(Player p) {
         return (cfg(Stat.HEALTH_REGEN, "base", 0) + effective(p, Stat.HEALTH_REGEN) * cfg(Stat.HEALTH_REGEN, "hp-per-second-per-point", 0.25))
-                * (1 + cls(p, "health-regen-percent") / 100.0);
+                * (1 + (cls(p, "health-regen-percent") + plugin.visitBoosts().of(p).regenPercent()) / 100.0);
     }
 
     /** Mana per second. */
     public double manaRegen(Player p) {
         return (cfg(Stat.MANA_REGEN, "base", 1) + effective(p, Stat.MANA_REGEN) * cfg(Stat.MANA_REGEN, "mana-per-second-per-point", 0.5))
-                * (1 + cls(p, "mana-regen-percent") / 100.0);
+                * (1 + (cls(p, "mana-regen-percent") + plugin.visitBoosts().of(p).regenPercent()) / 100.0);
     }
 
     /** Class extras (share, 0.5 = +50%). */
@@ -146,7 +153,7 @@ public final class StatService {
     public void apply(Player p, boolean force) {
         // with custom health the HP goes to the custom pool: the hearts stay at 10 and show the share left
         boolean custom = plugin.health().tracks(p);
-        double health = custom ? 0 : bonusHealth(p) / Math.max(0.0001, plugin.configs().main().getDouble("health.hp-per-vanilla-point", 5));
+        double health = custom ? 0 : (bonusHealth(p) + plugin.visitBoosts().of(p).health()) / Math.max(0.0001, plugin.configs().main().getDouble("health.hp-per-vanilla-point", 5));
         double damage = attackBonus(p);
         double speed = speedBonus(p);
         double armor = armorBonus(p);

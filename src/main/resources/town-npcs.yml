@@ -37,7 +37,8 @@ npcs:
     entity: "easy_npc:humanoid"
     variant: PROFESSOR_01
     health: [100000, 125000, 150000, 250000, 500000]
-    max-tier: {1: 5}
+    # a Town's laws can raise it (laws.yml effect banker-levels)
+    max-tier: {1: 5, 2: 5}
     upgrade-prices: [10000, 15000, 20000, 30000]
     upgrade-quests: [5, 10, 15, 15]
     # one icon = the same at every tier

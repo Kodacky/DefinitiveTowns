@@ -64,7 +64,7 @@ public final class Menus {
         return op.getName() == null ? uuid.toString().substring(0, 8) : op.getName();
     }
 
-    // ------------------------------------------------------------------ town (Town Manager menu)
+    // ------------------------------------------------------------------ town (the Mayor's menu)
 
     /** The blue accent pane of a menu (config.yml {@code <base>accent}). */
     static ItemStack accentPane(String base) {
@@ -102,12 +102,13 @@ public final class Menus {
     }
 
     /**
-     * Village Management Menu (design 2026-12-05; Town Manager after founding, also {@code /dt menu}).
+     * Village Management Menu (design 2026-12-05; the Mayor after founding, also {@code /dt menu}).
      * Layout in config.yml {@code village-main-menu}: nether-star corners, blue accent panes, black panes on
      * every other empty slot, the welcome sign (4), the lectern = information + settings (22), player head =
      * members (29), smithing template = tier up (33), hopper minecart = village upgrades (40).
-     * Towns (tier 2+) get the Town Management Menu (design 2026-12-12, config.yml {@code town-main-menu}, texts
-     * gui.town-menu): the same plus a piglin head = townsfolk (30) and a banner = diplomacy (32, {@link DiplomacyMenus}).
+     * Towns (tier 2+) have their own layout (design 2026-12-26, config.yml {@code town-main-menu}, texts
+     * gui.town-menu): also a banner = politics (30, {@link DiplomacyMenus}), a piglin head = townsfolk (32), two books
+     * and quills = the running community vote (12, 14) and a minecart = the Laws (40, {@link LawMenus}).
      */
     public static void town(Player p) {
         if (!guard(p, Feature.TOWNS)) return;
@@ -160,8 +161,8 @@ public final class Menus {
         gui.set(cfgSlot(base + "invite", 28), head(p, msg().get(mt + "invite-name"),
                 msg().list(mt + "invite-lore", "members", town.members().size(),
                         "member_limit", plugin().towns().memberLimit(town))), e -> members(p));
-        // hopper minecart: village upgrades
-        if (plugin().isEnabled(Feature.TOWN_TIERS)) {
+        // hopper minecart: village upgrades (Towns pass laws instead)
+        if (!isTown && plugin().isEnabled(Feature.TOWN_TIERS)) {
             Tier next = tiers.next(town);
             String progress = next == null ? msg().get("gui.town.progress-max")
                     : msg().get("gui.town.progress", "percent", tiers.percent(town), "next", tiers.displayName(next));
@@ -177,14 +178,20 @@ public final class Menus {
                 e -> townFounding(p));
 
         if (isTown) {
+            // minecart: the laws; books and quills: the community vote
+            if (plugin().isEnabled(Feature.TOWN_UPGRADES)) {
+                gui.set(cfgSlot(base + "laws", 40), cfgIcon(base + "laws", Material.MINECART)
+                        .name(msg().get(mt + "laws-name")).lore(msg().list(mt + "laws-lore")).build(), e -> LawMenus.open(p));
+            }
+            LawMenus.voteBooks(gui, p, town, base, accent);
             // piglin head: the townsfolk (buy, place, train)
             if (plugin().isEnabled(Feature.NPCS)) {
-                gui.set(cfgSlot(base + "npcs", 30), cfgIcon(base + "npcs", Material.PIGLIN_HEAD)
+                gui.set(cfgSlot(base + "npcs", 32), cfgIcon(base + "npcs", Material.PIGLIN_HEAD)
                         .name(msg().get(mt + "npcs-name")).lore(msg().list(mt + "npcs-lore")).build(), e -> villageNpcMenu(p));
             }
-            // banner: diplomacy (needs the tier perk politics)
+            // banner: politics (opened by a law)
             boolean politics = plugin().diplomacy().hasPolitics(town);
-            gui.set(cfgSlot(base + "diplomacy", 32), cfgIcon(base + "diplomacy", Material.RED_BANNER)
+            gui.set(cfgSlot(base + "diplomacy", 30), cfgIcon(base + "diplomacy", Material.RED_BANNER)
                     .name(msg().get(mt + "diplomacy-name")).lore(msg().list(politics ? mt + "diplomacy-lore" : mt + "diplomacy-locked-lore"))
                     .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
                     e -> DiplomacyMenus.list(p, 0));
@@ -197,8 +204,8 @@ public final class Menus {
     /**
      * Village Upgrades (design 2026-12-05; hopper minecart in the Village Management Menu). A single chest,
      * layout in config.yml {@code village-upgrades-menu}: nether-star corners, blue accents, black panes, the
-     * sign (4) and three upgrade paths whose own menus come later: piglin head = NPC upgrades (11), grass
-     * block = claim size (13), wheat = crop growth speed (15). Towns open {@link #townUpgrades}.
+     * sign (4) and three upgrade paths: piglin head = NPC upgrades (11), grass
+     * block = claim size (13), wheat = crop growth speed (15).
      */
     public static void villageUpgrades(Player p) {
         if (!guard(p, Feature.TOWN_UPGRADES)) return;
@@ -214,18 +221,10 @@ public final class Menus {
         for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
         gui.set(cfgSlot(base + "sign", 4), cfgIcon(base + "sign", Material.OAK_HANGING_SIGN)
                 .name(msg().get(mt + "sign-name", "town", town.name())).lore(msg().list(mt + "sign-lore")).build());
-        // the three upgrade paths: townsfolk (Village NPC menu); land and harvest menus come later
+        // the three upgrade paths
         String[][] paths = {{"npcs", "PIGLIN_HEAD", "11"}, {"claim-size", "GRASS_BLOCK", "13"}, {"crop-growth", "WHEAT", "15"}};
         for (String[] path : paths) {
             String key = path[0];
-            // Crop Growth is the Village's own upgrade: a Town has no use for it
-            if (key.equals("crop-growth") && town.tier() >= 2) {
-                gui.set(cfgSlot(base + key, Integer.parseInt(path[2])), cfgIcon(base + key, Material.valueOf(path[1]))
-                        .name(msg().get(mt + key + "-name")).lore(msg().list(mt + "crop-growth-lore-town"))
-                        .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
-                        e -> msg().send(p, "village-upgrades.village-only"));
-                continue;
-            }
             gui.set(cfgSlot(base + key, Integer.parseInt(path[2])), cfgIcon(base + key, Material.valueOf(path[1]))
                             .name(msg().get(mt + key + "-name")).lore(msg().list(mt + key + "-lore"))
                             .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
@@ -247,10 +246,6 @@ public final class Menus {
         if (!guard(p, Feature.TOWN_UPGRADES) || path == null) return;
         Town town = requireTown(p);
         if (town == null) return;
-        if (path == com.definitivetowns.town.VillageUpgradeService.Path.CROP_GROWTH && town.tier() >= 2) {
-            msg().send(p, "village-upgrades.village-only");
-            return;
-        }
         var vu = plugin().villageUpgrades();
         String base = "npc-upgrade-menu.";
         String mt = "gui.npc-upgrade-menu.";
@@ -406,7 +401,8 @@ public final class Menus {
                     lore.add(msg().get(done >= needed ? mt + "quests-met" : mt + "quests-missing", "done", Math.min(done, needed), "needed", needed));
                 }
                 lore.add(msg().get(mt + "price", "price", money(price)));
-                lore.add(msg().get(toTier > max ? mt + "status-capped"
+                lore.add(msg().get(tn.trainingLocked(town, d) ? mt + "status-law"
+                        : toTier > max ? mt + "status-capped"
                         : toTier != tier + 1 ? mt + "status-locked"
                         : manage ? mt + "status-buy" : mt + "status-no-permission"));
             }
@@ -577,10 +573,11 @@ public final class Menus {
                         "max", tn.maxTier(town, d), "health", Text.num(tn.health(town, d)))).build());
         gui.set(cfgSlot(base + "bank", 20), cfgIcon(base + "bank", Material.GOLD_BLOCK)
                 .name(msg().get(mt + "bank-name")).lore(msg().list(mt + "bank-lore")).build(), e -> treasury(p));
+        boolean locked = tn.trainingLocked(town, d); // a Town has to pass a law first
         gui.set(cfgSlot(base + "upgrades", 24), cfgIcon(base + "upgrades", Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE)
-                        .name(msg().get(mt + "upgrades-name")).lore(msg().list(mt + "upgrades-lore", "tier", tn.tier(town, d),
-                                "max", tn.maxTier(town, d))).build(),
-                e -> npcUpgrades(p, town, d));
+                        .name(msg().get(mt + "upgrades-name")).lore(msg().list(mt + (locked ? "upgrades-lore-locked" : "upgrades-lore"),
+                                "tier", tn.tier(town, d), "max", tn.maxTier(town, d))).build(),
+                locked ? e -> msg().send(p, "town-npcs.training-locked", "npc", tn.name(d)) : e -> npcUpgrades(p, town, d));
         gui.set(cfgSlot(base + "quests", 31), cfgIcon(base + "quests", Material.BOOK)
                         .name(msg().get(mt + "quests-name")).lore(msg().list(mt + "quests-lore")).build(),
                 e -> npcQuests(p, npc, 0));
@@ -1268,14 +1265,14 @@ public final class Menus {
             Object[] per = switch (stat) {
                 case STRENGTH -> new Object[]{"hp", Text.num(st.setting(stat, "hp-per-point", 10)), "damage", Text.num(st.attackPercentPerPoint())};
                 case INTELLIGENCE -> new Object[]{"mana", Text.num(st.setting(stat, "mana-pool-per-point", 10)), "magic", Text.num(st.spellPercentPerPoint())};
-                case AGILITY -> new Object[]{"speed", Text.num(st.setting(stat, "speed-percent-per-point", 1)), "dodge", Text.num(st.setting(stat, "dodge-per-point", 0.25))};
+                case AGILITY -> new Object[]{"speed", Text.num(st.setting(stat, "speed-percent-per-point", 5)), "dodge", Text.num(st.setting(stat, "dodge-per-point", 0.25))};
                 case HEALTH_REGEN -> new Object[]{"regen", Text.num(st.setting(stat, "hp-per-second-per-point", 0.25))};
                 case MANA_REGEN -> new Object[]{"regen", Text.num(st.setting(stat, "mana-per-second-per-point", 0.5))};
             };
             List<String> lore = new ArrayList<>(msg().list(mt + "about-" + stat.key(), per));
             lore.add("");
             lore.addAll(msg().list("gui.stats.stat-lore", "points", prof.stat(stat), "max", st.maxPoints(stat),
-                    "bonus", st.itemBonus(p, stat)));
+                    "bonus", st.bonusPoints(p, stat)));
             lore.add(effect);
             lore.add(msg().get(mt + "unspent", "points", prof.unspentPoints()));
             ItemStack icon = cfgIcon(path, stat.icon()).name(msg().get("gui.stats.stat-name", "stat", msg().get(mt + "name-" + stat.key())))
@@ -1439,7 +1436,7 @@ public final class Menus {
         gui.fill(GuiItems.filler()).open(p);
     }
 
-    // ------------------------------------------------------------------ town founding (Town Manager before the town exists)
+    // ------------------------------------------------------------------ town founding (the Mayor before the town exists)
 
     /** Founding GUI: bar cells per requirement row (columns 3-7), each one is 20%. */
     public static final int FOUNDING_BAR = 5;

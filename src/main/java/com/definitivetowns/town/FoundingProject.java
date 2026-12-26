@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * A town under construction: the chosen name, the placed Town Manager NPC (null until the egg is
+ * A town under construction: the chosen name, the placed Mayor NPC (null until the egg is
  * placed) and the building materials delivered so far.
  */
 public final class FoundingProject {

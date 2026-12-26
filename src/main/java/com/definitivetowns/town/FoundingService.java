@@ -30,8 +30,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Founding a town: {@code /dt create} asks for a name in chat, gives a Town Manager egg, the egg
- * places the Town Manager NPC, and the NPC collects building materials (in any number of batches).
+ * Founding a town: {@code /dt create} asks for a name in chat, gives a Mayor egg, the egg
+ * places the Mayor NPC, and the NPC collects building materials (in any number of batches).
  * Once every material is delivered the town is created with a (2r+1)x(2r+1) chunk core around the NPC.
  */
 public final class FoundingService {
@@ -113,7 +113,7 @@ public final class FoundingService {
         return rows.isEmpty() ? List.of(1, 2, 3, 4) : rows;
     }
 
-    /** Chunks claimed around the Town Manager in every direction: the first tier's claim radius (1 = 3x3). */
+    /** Chunks claimed around the Mayor in every direction: the first tier's claim radius (1 = 3x3). */
     public int radius() {
         return plugin.tiers().tier(1).claimRadius();
     }
@@ -277,7 +277,7 @@ public final class FoundingService {
         }
     }
 
-    /** Places the Town Manager NPC from an egg. */
+    /** Places the Mayor NPC from an egg. */
     public Result placeEgg(Player player, EquipmentSlot hand, ItemStack egg, Location loc) {
         Result off = featureCheck();
         if (off != null) return off;
@@ -322,7 +322,7 @@ public final class FoundingService {
 
     // ------------------------------------------------------------------ step 3: materials
 
-    /** Right-click on a Town Manager NPC. */
+    /** Right-click on a Mayor NPC. */
     public void openManager(Player player, NpcData npc) {
         FoundingProject p = byNpc(npc.id());
         if (p != null) {
@@ -438,7 +438,7 @@ public final class FoundingService {
         if (sound != null && !sound.isBlank()) player.playSound(player.getLocation(), sound.toLowerCase(Locale.ROOT), 1f, 1f);
     }
 
-    /** {@code /dt create cancel}: removes the Town Manager and gives (part of) the materials back. */
+    /** {@code /dt create cancel}: removes the Mayor and gives (part of) the materials back. */
     public Result cancel(Player player) {
         FoundingProject p = projects.remove(player.getUniqueId());
         prompts.remove(player.getUniqueId());

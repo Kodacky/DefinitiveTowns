@@ -44,7 +44,10 @@ public final class NpcManager {
             ConfigurationSection s = root.getConfigurationSection(id);
             if (s == null) continue;
             try {
-                npcs.put(id, new NpcData(id, typeOf(s.getString("type", "TOWN")), s.getString("name", id),
+                NpcType type = typeOf(s.getString("type", "TOWN"));
+                // the Mayor always has the name of config.yml, so a changed name reaches the ones already standing
+                String name = type == NpcType.TOWN_MANAGER ? defaultName(type) : s.getString("name", id);
+                npcs.put(id, new NpcData(id, type, name,
                         s.getString("world"), s.getDouble("x"), s.getDouble("y"), s.getDouble("z"),
                         (float) s.getDouble("yaw"), (float) s.getDouble("pitch"),
                         entityTypeOr(s.getString("entity", "VILLAGER")), s.getString("quest-group", "default")));
@@ -90,11 +93,14 @@ public final class NpcManager {
         return e != null && e.getPersistentDataContainer().has(plugin.keys().npcId, PersistentDataType.STRING);
     }
 
+    private String defaultName(NpcType type) {
+        return plugin.configs().main().getString("npcs.default-names." + type.name(), Text.pretty(type.name()));
+    }
+
     public NpcData create(NpcType type, Location loc, String name, String questGroup) {
         String id = type.name().toLowerCase(Locale.ROOT) + "_" + UUID.randomUUID().toString().substring(0, 8);
-        var cfg = plugin.configs().main();
         EntityType et = type == NpcType.TOWN_NPC ? plugin.townNpcs().entityType(questGroup) : desiredType(type);
-        String display = name != null ? name : cfg.getString("npcs.default-names." + type.name(), Text.pretty(type.name()));
+        String display = name != null ? name : defaultName(type);
         NpcData data = new NpcData(id, type, display, loc.getWorld().getName(), loc.getX(), loc.getY(), loc.getZ(),
                 loc.getYaw(), loc.getPitch(), et, questGroup == null ? "default" : questGroup);
         npcs.put(id, data);
@@ -271,6 +277,7 @@ public final class NpcManager {
                 e.remove(); // entity type changed in config (e.g. villager -> Easy NPC): respawn below
                 present.remove(id);
             } else {
+                e.setCustomName(Text.color(known.name()));
                 applyLookLater(e, known); // town NPCs placed before the look was applied (or with a changed look)
             }
         }

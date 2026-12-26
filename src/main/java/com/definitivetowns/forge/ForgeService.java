@@ -17,12 +17,12 @@ import java.util.Locale;
 
 /**
  * Rarity upgrades (forge.yml, modules.forge): a weapon's rarity rises Common -> Uncommon -> Rare -> Epic ->
- * Legendary at a townsfolk's forge (anvil in a Miner's / Lumberjack's menu) for money and Ascension Stars. Every step
+ * Legendary (-> Mythical in a Town whose laws allow it, {@link #maxRarity}) at a townsfolk's forge (anvil in a Miner's / Lumberjack's menu) for money and Ascension Stars. Every step
  * raises the damage by its percent of the damage so far (compounding: +10% then +15% of that...). The rarity is
  * stored on the item (PDC item_rarity). Ascension Stars are nether stars that drop from mobs (drops.yml) and can't be crafted with.
  */
 public final class ForgeService {
-    public static final List<String> RARITIES = List.of("common", "uncommon", "rare", "epic", "legendary");
+    public static final List<String> RARITIES = List.of("common", "uncommon", "rare", "epic", "legendary", "mythical");
 
     private final DefinitiveTowns plugin;
     private final NamespacedKey rarityKey;
@@ -224,7 +224,7 @@ public final class ForgeService {
 
     // ------------------------------------------------------------------ rarity
 
-    /** Rarity index of an item: 0 = common ... 4 = legendary. Staffs start at their staffs.yml rarity. */
+    /** Rarity index of an item: 0 = common ... 5 = mythical. Staffs start at their staffs.yml rarity. */
     public int rarity(ItemStack it) {
         if (it == null || !it.hasItemMeta()) return 0;
         Integer r = it.getItemMeta().getPersistentDataContainer().get(rarityKey, PersistentDataType.INTEGER);
@@ -238,7 +238,7 @@ public final class ForgeService {
         return RARITIES.get(rarity(it));
     }
 
-    /** One upgrade step (to rarity index 1-4). */
+    /** One upgrade step (to rarity index 1-5). */
     private ConfigurationSection step(int toRarity) {
         return cfg().getConfigurationSection("upgrades." + RARITIES.get(toRarity));
     }
@@ -389,11 +389,19 @@ public final class ForgeService {
 
     // ------------------------------------------------------------------ upgrading
 
-    /** Raises the rarity of an item (held in the forge menu) by one step; the item is changed in place. */
-    public Result upgrade(Player p, ItemStack it) {
+    /** Highest rarity index the forges of a town reach: forge.yml max-rarity plus the town's laws (forge-rarity). */
+    public int maxRarity(com.definitivetowns.town.Town town) {
+        int base = RARITIES.indexOf(cfg().getString("max-rarity", "legendary").toLowerCase(Locale.ROOT));
+        return Math.max(0, Math.min(RARITIES.size() - 1, base + (int) plugin.laws().effect(town, "forge-rarity")));
+    }
+
+    /** Raises the rarity of an item (held in the forge menu of a town) by one step; the item is changed in place. */
+    public Result upgrade(Player p, com.definitivetowns.town.Town town, ItemStack it) {
         if (it == null || !upgradeable(it)) return Result.fail("forge.not-upgradeable");
         int rarity = rarity(it);
-        if (rarity >= RARITIES.size() - 1) return Result.fail("forge.max-rarity");
+        if (rarity >= maxRarity(town)) {
+            return Result.fail("forge.rarity-limit", "rarity", plugin.messages().get("forge.rarity-names." + RARITIES.get(rarity)));
+        }
         int to = rarity + 1;
         double money = stepMoney(to);
         int stars = stepStars(to);

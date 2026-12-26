@@ -101,6 +101,7 @@ public final class VillageUpgradeService {
         if (!plugin.isEnabled(Feature.TOWN_UPGRADES)) return Result.fail("module-disabled");
         boolean cheat = plugin.cheat(p);
         if (!cheat && !town.role(p.getUniqueId()).canManage()) return Result.fail("town-upgrades.no-permission");
+        if (town.tier() >= 2) return Result.fail("village-upgrades.village-only"); // became a Town with the menu open
         int next = level(town, path) + 1;
         if (next > steps(path).size()) return Result.fail("village-upgrades.max", "upgrade", pathName(path));
         Step step = steps(path).get(next - 1);
@@ -109,20 +110,15 @@ public final class VillageUpgradeService {
             Result affordable = plugin.townUpgrades().canPay(p, town, step.price());
             if (affordable != null) return affordable;
         }
-        int side = (int) step.value();
-        boolean grows = path == Path.CLAIM_SIZE && side > plugin.townUpgrades().claimSide(town)
-                && plugin.isEnabled(Feature.CLAIMS) && town.centerWorld() != null;
-        int lo = -(side - 1) / 2, hi = side / 2;
-        if (grows) {
-            Result area = plugin.claims().checkTownSquare(town.centerWorld(), town.centerX(), town.centerZ(), lo, hi, town.mayor(), town.id());
-            if (!area.success()) return area;
-        }
+        int side = path == Path.CLAIM_SIZE ? (int) step.value() : 0;
+        Result blocked = plugin.townUpgrades().growthBlocked(town, side);
+        if (blocked != null) return blocked;
         if (!cheat) {
             Result paid = plugin.townUpgrades().charge(p, town, step.price());
             if (!paid.success()) return paid;
         }
+        plugin.townUpgrades().grow(town, side);
         town.setUpgradeLevel(path.storeKey(), next);
-        if (grows) plugin.claims().claimTownSquare(town, town.centerWorld(), town.centerX(), town.centerZ(), lo, hi);
         plugin.towns().save(true);
         String name = stepName(path, step);
         plugin.towns().broadcast(town, "village-upgrades.bought-broadcast", "player", p.getName(), "upgrade", name);

@@ -2,6 +2,24 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.16 — Laws of a Town, community votes, the Mayor
+- **Laws replace the upgrade menu of a Town** (minecart in the Mayor's menu; `laws.yml`): 16 steps passed in a snake
+  from the bottom left. Minecarts are great laws (chest minecart once passed), panes minor laws (red, then green),
+  lecterns community projects. Order, prices, effects and slots are configurable. Villages keep Village Upgrades.
+- **Community votes:** residents pay for one of two projects with the book and quill in the Mayor's menu - left-click
+  from the wallet, right-click from the personal account. The first to reach its goal is in force at once; money for
+  the other goes back to the players' personal accounts and it is closed for good.
+- **Visit boost:** residents and allies (peace, trade treaty) get Agility, HP / mana regeneration, Strength,
+  Intelligence, HP, mana and EXP on the town's land, for 10 (later 30) minutes after leaving.
+- Laws grow the town's land to 15x15, 17x17, 21x21 and 25x25, unlock the Banker's upgrades and politics in a Town, and
+  open the new forge rarity **Mythical** (+30%, $15,000, 20 Ascension Stars).
+- The laws for enchanting chance and repair cost can be passed, but do nothing until townsfolk offer those services.
+- **The Town Manager is now called Mayor**, also the ones already placed. New layout of the Town's menu: banner =
+  politics, piglin head = townsfolk.
+- Agility gives 5% speed per point (was 1%), still at most +100%.
+- The settings menu is called House Rules, so it isn't mixed up with the Laws.
+- Older config files get the new layout, texts and values automatically.
+
 ## 0.28.15 — tweak
 - **General, Armorer and Wizard can be hired** in the townsfolk menu for $250 each, so swords, bows, armour and
   staffs have a forge again. The menu has a second row of townsfolk (config.yml `village-npc-menu`, now 4 rows);

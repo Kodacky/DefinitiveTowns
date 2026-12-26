@@ -86,6 +86,8 @@ public final class DefinitiveTowns extends JavaPlugin {
     private com.definitivetowns.player.ClassService classes;
     private com.definitivetowns.player.NameplateService nameplates;
     private com.definitivetowns.town.VillageUpgradeService villageUpgrades;
+    private com.definitivetowns.town.LawService laws;
+    private com.definitivetowns.town.VisitBoostService visitBoosts;
     private ChunkShopService chunkShop;
     private PlotService plots;
     private DiplomacyService diplomacy;
@@ -160,6 +162,8 @@ public final class DefinitiveTowns extends JavaPlugin {
         classes = new com.definitivetowns.player.ClassService(this);
         nameplates = new com.definitivetowns.player.NameplateService(this);
         villageUpgrades = new com.definitivetowns.town.VillageUpgradeService(this);
+        laws = new com.definitivetowns.town.LawService(this);
+        visitBoosts = new com.definitivetowns.town.VisitBoostService(this);
         chunkShop = new ChunkShopService(this);
         plots = new PlotService(this);
         diplomacy = new DiplomacyService(this);
@@ -244,6 +248,7 @@ public final class DefinitiveTowns extends JavaPlugin {
         forge.load();
         tiers.load();
         villageUpgrades.load();
+        laws.load();
         cropTimer.loadRules();
         townNpcs.load();
         quests.load();
@@ -382,6 +387,8 @@ public final class DefinitiveTowns extends JavaPlugin {
     public com.definitivetowns.farming.CropTimerService cropTimer() { return cropTimer; }
     public com.definitivetowns.player.ClassService classes() { return classes; }
     public com.definitivetowns.town.VillageUpgradeService villageUpgrades() { return villageUpgrades; }
+    public com.definitivetowns.town.LawService laws() { return laws; }
+    public com.definitivetowns.town.VisitBoostService visitBoosts() { return visitBoosts; }
     public ChunkShopService chunkShop() { return chunkShop; }
     public PlotService plots() { return plots; }
     public DiplomacyService diplomacy() { return diplomacy; }

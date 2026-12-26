@@ -48,13 +48,14 @@ public final class LevelService {
         return Math.min(1, p.xp() / xpRequired(p.level()));
     }
 
-    /** @return the XP actually added (after xp-sources.multiplier), 0 when none */
+    /** @return the XP actually added (after xp-sources.multiplier and the visit boost of a town), 0 when none */
     public double addXp(Player player, double amount) {
         if (!plugin.isEnabled(Feature.LEVELS) || amount <= 0) return 0;
         PlayerProfile p = plugin.profiles().get(player);
         int max = maxLevel();
         if (p.level() >= max) return 0;
-        amount *= plugin.configs().levels().getDouble("xp-sources.multiplier", 1.0);
+        amount *= plugin.configs().levels().getDouble("xp-sources.multiplier", 1.0)
+                * (1 + plugin.visitBoosts().of(player).xpPercent() / 100.0);
         int old = p.level();
         double xp = p.xp() + amount;
         while (p.level() < max && xp >= xpRequired(p.level())) {

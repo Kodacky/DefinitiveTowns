@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Agreements between Towns (tier perk {@code politics}, needed by both sides; config.yml {@code diplomacy}).
+ * Agreements between Towns (tier perk {@code politics} and the law that opens it, needed by both sides; config.yml {@code diplomacy}).
  * <ul>
  *   <li>PEACE and TRADE (a trade treaty) are asked for by one town's leaders and must be accepted by the other's
  *   ([Accept] / [Decline] in chat, or the button in the Diplomacy menu). They last {@code peace-days} /
@@ -175,8 +175,9 @@ public final class DiplomacyService {
         return until == null ? 0 : Math.max(0, until - System.currentTimeMillis());
     }
 
+    /** The settlement's tier allows politics and its law (laws.yml) is passed. */
     public boolean hasPolitics(Town t) {
-        return t != null && plugin.tiers().perk(t, "politics", 0) > 0;
+        return t != null && plugin.tiers().perk(t, "politics", 0) > 0 && plugin.laws().unlocked(t, "politics");
     }
 
     /** Every other town that takes part in diplomacy, by name. */

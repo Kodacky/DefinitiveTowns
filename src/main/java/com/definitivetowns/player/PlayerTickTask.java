@@ -12,7 +12,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.scheduler.BukkitRunnable;
 
-/** Runs once per second: health/mana regen, stat refresh, level-locked armour, action bar. */
+/** Runs once per second: health/mana regen, visit boost, stat refresh, level-locked armour, action bar. */
 public final class PlayerTickTask extends BukkitRunnable {
     private final DefinitiveTowns plugin;
 
@@ -29,6 +29,7 @@ public final class PlayerTickTask extends BukkitRunnable {
         for (Player p : Bukkit.getOnlinePlayers()) {
             PlayerProfile profile = plugin.profiles().get(p);
             enforceArmourLevel(p, profile);
+            plugin.visitBoosts().tick(p);
             plugin.stats().apply(p, false);
 
             AttributeInstance mh = maxHealthAttr == null ? null : p.getAttribute(maxHealthAttr);

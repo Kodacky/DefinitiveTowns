@@ -13,14 +13,14 @@ platform:
 # Turn whole features on/off (restart required).
 modules:
   towns: true
-  # /dt create -> name in chat -> Town Manager egg -> deliver building materials -> town + core claims.
+  # /dt create -> name in chat -> Mayor egg -> deliver building materials -> town + core claims.
   # false = /dt create <name> founds the town instantly (old behaviour, pays towns.creation-cost only).
   town-founding: true
   # Town tiers Village -> Town -> Kingdom (tiers.yml). false = towns stay at tier 1.
   town-tiers: true
-  # Personal bank (chest in the Town Manager menu, /dt bank).
+  # Personal bank (chest in the Mayor's menu, /dt bank).
   personal-bank: true
-  # Settlement upgrades: the Village Upgrades menu (village-upgrades.yml).
+  # Settlement upgrades: the Village Upgrades menu (village-upgrades.yml) and the Laws of a Town (laws.yml).
   town-upgrades: true
   # /dt chunkwand: buying single chunks around a town (tier perk buy-chunks, tiers.yml).
   chunk-shop: true
@@ -172,7 +172,7 @@ npcs:
     QUEST: "&bQuest Giver"
     STATS: "&cTrainer"
     CLAIM: "&2Land Surveyor"
-    TOWN_MANAGER: "&6Town Manager"
+    TOWN_MANAGER: "&6Mayor"
 
 town-founding:
   # Seconds the player has to type the town name in chat after /dt create.
@@ -182,11 +182,11 @@ town-founding:
   # The town core size is tier 1's claim-radius in tiers.yml (1 = 3x3).
   # Only the player who chose the name can place the egg.
   egg-owner-only: true
-  # Worlds where Town Managers can't be placed.
+  # Worlds where Mayors can't be placed.
   worlds-blacklist: []
   # Percent of the delivered materials given back by /dt create cancel.
   cancel-refund-percent: 100
-  # Remove the Town Manager NPC when the town is disbanded.
+  # Remove the Mayor NPC when the town is disbanded.
   remove-manager-on-disband: true
   # Sound key played when the town is founded ("" = none).
   founded-sound: "minecraft:ui.toast.challenge_complete"
@@ -233,7 +233,7 @@ bank:
   # Players without a town: 0 = they can't deposit (they can still withdraw what they stored).
   limit-without-town: 0
 
-# Village Management Menu (Town Manager after founding, also /dt menu). Double chest: slots 0-53.
+# Village Management Menu (the Mayor after founding, also /dt menu). Double chest: slots 0-53.
 # Every element: slot, material and custom-model-data (for resource-pack graphics).
 # Lectern = settings, player head = members, hopper minecart = village upgrades, smithing template = tier up.
 # Optional extra button: treasury: {slot: <n>, material: GOLD_INGOT} (left out of this design).
@@ -249,21 +249,38 @@ village-main-menu:
   tier-up: {slot: 33, material: NETHERITE_UPGRADE_SMITHING_TEMPLATE, custom-model-data: 0}
   upgrades: {slot: 40, material: HOPPER_MINECART, custom-model-data: 0}
 
-# Town Management Menu (design 2026-12-12; a Village that became a Town, tier 2+). Double chest: slots 0-53.
-# Like the village menu, plus: piglin head = townsfolk (buy, place and train NPCs), banner = diplomacy (locked
-# until its upgrade exists).
+# The Mayor's menu of a Town (design 2026-12-26; tier 2+). Double chest: slots 0-53.
+# Like the village menu, plus: banner = politics (locked until its law is passed), piglin head = townsfolk (buy,
+# place and train NPCs), minecart = the Laws (laws.yml), vote = books and quills to pay for the community vote's
+# projects (accent panes while no vote is running).
 town-main-menu:
   corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
-  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 10, 13, 16, 17, 21, 23, 28, 31, 34, 36, 39, 41, 44, 46, 47, 51, 52]}
+  accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 2, 3, 5, 6, 7, 9, 10, 16, 17, 18, 19, 25, 26, 27, 35, 36, 37, 43, 44, 46, 47, 48, 49, 50, 51, 52]}
   filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
   sign: {slot: 4, material: OAK_HANGING_SIGN, custom-model-data: 0}
   info: {slot: 22, material: LECTERN, custom-model-data: 0}
   # the player head always shows the viewer
   invite: {slot: 29}
-  npcs: {slot: 30, material: PIGLIN_HEAD, custom-model-data: 0}
-  diplomacy: {slot: 32, material: RED_BANNER, custom-model-data: 0}
+  vote: {slots: [12, 14], material: WRITABLE_BOOK, custom-model-data: 0}
+  diplomacy: {slot: 30, material: RED_BANNER, custom-model-data: 0}
+  npcs: {slot: 32, material: PIGLIN_HEAD, custom-model-data: 0}
   tier-up: {slot: 33, material: NETHERITE_UPGRADE_SMITHING_TEMPLATE, custom-model-data: 0}
-  upgrades: {slot: 40, material: HOPPER_MINECART, custom-model-data: 0}
+  laws: {slot: 40, material: MINECART, custom-model-data: 0}
+
+# The Laws of a Town (design 2026-12-26; minecart in the Mayor's menu). Double chest: slots 0-53. The laws, their order
+# and their slots: laws.yml. major / minor = minecart / pane, "-passed" once the law is in force, project = lectern.
+laws-menu:
+  corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
+  accent: {material: ORANGE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 17, 36, 44, 46, 52]}
+  # every other empty slot
+  filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
+  sign: {slot: 4, material: OAK_HANGING_SIGN, custom-model-data: 0}
+  back: {slot: 49, material: ARROW, custom-model-data: 0}
+  major: {material: MINECART, custom-model-data: 0}
+  major-passed: {material: CHEST_MINECART, custom-model-data: 0}
+  minor: {material: RED_STAINED_GLASS_PANE, custom-model-data: 0}
+  minor-passed: {material: GREEN_STAINED_GLASS_PANE, custom-model-data: 0}
+  project: {material: LECTERN, custom-model-data: 0}
 
 # Treasury GUI (gold ingot in the Village Management Menu, Banker NPC, /dt bank, /dt town bank).
 # Left: personal account, right: town treasury. Limits come from tiers.yml (bank-limit, treasury-limit).
@@ -319,7 +336,7 @@ town-founding-menu:
   deliver: {material: HOPPER, custom-model-data: 0}
 
 # Village Upgrades GUI (hopper minecart in the Village Management Menu). Single chest: slots 0-26.
-# piglin head = NPC upgrades, grass block = claim size, wheat = crop growth speed (their menus come later).
+# piglin head = NPC upgrades, grass block = claim size, wheat = crop growth speed.
 village-upgrades-menu:
   rows: 3
   corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 18, 26]}
@@ -459,6 +476,7 @@ forge-gui:
       rare: {material: LIGHT_BLUE_STAINED_GLASS_PANE, custom-model-data: 0}
       epic: {material: MAGENTA_STAINED_GLASS_PANE, custom-model-data: 0}
       legendary: {material: ORANGE_STAINED_GLASS_PANE, custom-model-data: 0}
+      mythical: {material: PINK_STAINED_GLASS_PANE, custom-model-data: 0}
 
 # The Flea Market (design 2026-12-12; chest minecart in the Banker's menu, /dt market). Double chest: slots 0-53.
 # item-slots = the empty middle (items on the market, or your sell orders). previous = arrow (page one: barrier,
@@ -690,7 +708,7 @@ diplomacy-town-menu:
 
 # Buying single chunks with the Surveyor's Rod (/dt chunkwand). Bought chunks must touch the town's land.
 # Price of a chunk = base-price + price-per-distance * distance ^ distance-exponent
-# (distance in chunks from the Town Manager's chunk).
+# (distance in chunks from the Mayor's chunk).
 chunk-shop:
   base-price: 1000
   price-per-distance: 250
@@ -710,7 +728,7 @@ chunk-shop:
       own: "#00AAFF"        # already your town's
       other: "#FF0000"      # claimed by another village / town / kingdom
 
-# Agreements between settlements (tier perk politics, tiers.yml): /dt town relation <town> <truce|trade|war|neutral>.
+# Agreements between settlements (tier perk politics, tiers.yml, and its law, laws.yml): /dt town relation <town> <truce|trade|war|neutral>.
 diplomacy:
   # How long an offer (peace, trade treaty, ceasefire) can be accepted.
   proposal-expire-seconds: 300

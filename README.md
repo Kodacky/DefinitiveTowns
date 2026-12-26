@@ -1,6 +1,6 @@
 # Definitive Towns
 
-Economy / claim plugin for Minecraft **1.21.1** (Spigot, Paper, Arclight): towns with an upgrade tree,
+Economy / claim plugin for Minecraft **1.21.1** (Spigot, Paper, Arclight): towns with laws and community votes,
 personal claims, a Vault-backed treasury, physical cash, NPC menus, quests, plugin levels and stats,
 custom gear, distance-scaled mobs, mod auto-detection and a player-run stock market.
 
@@ -18,6 +18,7 @@ custom gear, distance-scaled mobs, mod auto-detection and a player-run stock mar
 | items.yml | custom armours / weapons / tools |
 | tiers.yml | settlement tiers, their limits and perks |
 | village-upgrades.yml | Village Upgrades (Claim Size, Crop Growth) |
+| laws.yml | the Laws of a Town: order, prices, community votes, effects, visit boost |
 | quests.yml | quests |
 | flea-market.yml | the Flea Market (stock market, buy orders) |
 

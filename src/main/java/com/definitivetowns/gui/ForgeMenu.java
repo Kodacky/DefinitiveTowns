@@ -60,9 +60,14 @@ public final class ForgeMenu {
         return Menus.plugin().configs().main();
     }
 
+    /** The town this forge stands in (null once it is disbanded). */
+    private Town town() {
+        return Menus.plugin().townNpcs().townOfNpc(npc);
+    }
+
     void open() {
         var tn = Menus.plugin().townNpcs();
-        Town town = tn.townOfNpc(npc);
+        Town town = town();
         TownNpcService.Def d = tn.defOfNpc(npc);
         if (town == null || d == null) return;
         ItemStack corner = Menus.cfgIcon(BASE + "corner", Material.NETHER_STAR).name(" ").build();
@@ -153,9 +158,11 @@ public final class ForgeMenu {
         if (!has) {
             gui.set(button, Menus.cfgIcon(BASE + "ascend-button", Material.OAK_BUTTON)
                     .name(msg.get(MT + "ascend-name-no-item")).lore(msg.list(MT + "ascend-lore-no-item")).build(), null);
-        } else if (rarity >= ForgeService.RARITIES.size() - 1) {
+        } else if (rarity >= forge.maxRarity(town())) {
+            boolean peak = rarity >= ForgeService.RARITIES.size() - 1; // else a town law opens the next rarity
             gui.set(button, Menus.cfgIcon(BASE + "ascend-button", Material.OAK_BUTTON)
-                    .name(msg.get(MT + "ascend-name-max")).lore(msg.list(MT + "ascend-lore-max")).build(), null);
+                    .name(msg.get(MT + "ascend-name-top", "rarity", rarityName(rarity)))
+                    .lore(peak ? msg.list(MT + "ascend-lore-max") : msg.list(MT + "ascend-lore-sealed", "rarity", rarityName(rarity + 1))).build(), null);
         } else {
             int to = rarity + 1;
             int need = forge.stepStars(to);
@@ -207,6 +214,7 @@ public final class ForgeMenu {
             case 2 -> Material.LIGHT_BLUE_STAINED_GLASS_PANE;
             case 3 -> Material.MAGENTA_STAINED_GLASS_PANE;
             case 4 -> Material.ORANGE_STAINED_GLASS_PANE;
+            case 5 -> Material.PINK_STAINED_GLASS_PANE;
             default -> Material.GRAY_STAINED_GLASS_PANE;
         };
     }
@@ -290,7 +298,7 @@ public final class ForgeMenu {
 
     private void ascend() {
         if (weapon == null) return;
-        Result r = forge().upgrade(p, weapon);
+        Result r = forge().upgrade(p, town(), weapon);
         r.send(p);
         if (r.success()) {
             remember();

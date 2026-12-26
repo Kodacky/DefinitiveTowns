@@ -21,14 +21,13 @@ version: "%prefix%&7Definitive Towns &e%version% &7on &e%platform%"
 
 help:
   - "&8&m-------&r &6Definitive Towns &8- &eThe Adventurer's Guide &8&m-------"
-  - "&e/%label% create [cancel] &7- found a village with a Town Manager"
+  - "&e/%label% create [cancel] &7- found a village with a Mayor"
   - "&e/%label% menu &7- open the Village Management Menu"
   - "&e/%label% bank [deposit|withdraw <amount>|collect] &7- your personal account"
   - "&e/%label% town <create|invite|join|leave|kick|promote|demote|transfer|deposit|withdraw|info|list|bank|disband>"
   - "&e/%label% claim [menu|remove|trust|untrust|flag|list] &7- claim the land beneath your feet"
   - "&e/%label% plot <info|buy|sell <price> [size]|unsell> &7- plots of settlement land"
   - "&e/%label% chunkwand [buy|clear] &7- the Surveyor's Rod"
-  - "&e/%label% upgrades &7- the old upgrade tree"
   - "&e/%label% stats [add <stat> [points]] &7- your level and powers"
   - "&e/%label% cash <withdraw|deposit|townwithdraw|towndeposit> &7- coin bills"
   - "&e/%label% market &7- the Flea Market"
@@ -111,8 +110,8 @@ claim:
   trusted: "%prefix%&a&e%player% &ais now trusted on this land."
   untrusted: "%prefix%&7&e%player% &7is no longer trusted on this land."
   flag-set: "%prefix%&7The rule &e%flag% &7is now &e%value%&7."
-  flag-locked: "%prefix%&cThe realm's laws fix &e%flag%&c; it can't be changed."
-  unknown-flag: "%prefix%&cNo law named &e%flag% &cexists."
+  flag-locked: "%prefix%&cThe realm's rules fix &e%flag%&c; it can't be changed."
+  unknown-flag: "%prefix%&cNo rule named &e%flag% &cexists."
   list-header: "%prefix%&7Your lands (&e%used%/%limit%&7):"
   list-entry: "&8- &f%world% &7chunk &e%x%, %z%"
 
@@ -122,9 +121,9 @@ founding:
   prompt-expired: "%prefix%&cThe scribe grew tired of waiting. Use &e/dt create &cto try again."
   prompt-cancelled: "%prefix%&7You set the founding charter aside."
   already-started: "%prefix%&cYou are already raising a settlement."
-  egg-received: "%prefix%&aThe charter is sealed: &e%town% &ait shall be! &7Place the &6Town Manager &7where your village's heart should beat."
-  egg-regiven: "%prefix%&7The quartermaster hands you the &6Town Manager &7of &e%town% &7once more."
-  egg-name: "&6Town Manager &7(%town%)"
+  egg-received: "%prefix%&aThe charter is sealed: &e%town% &ait shall be! &7Place the &6Mayor &7where your village's heart should beat."
+  egg-regiven: "%prefix%&7The quartermaster hands you the &6Mayor &7of &e%town% &7once more."
+  egg-name: "&6Mayor &7(%town%)"
   egg-lore:
     - "&7A steward bound to the charter"
     - "&7of &e%town%&7."
@@ -138,12 +137,12 @@ founding:
   area-claimed: "%prefix%&cOther banners already fly over part of this land. Choose another place."
   area-free: ""
   area-reserved: "%prefix%&cToo close to &e%town%&c, whose walls are rising nearby."
-  placed: "%prefix%&aYour Town Manager has arrived! &7Speak with them to gather the materials for &e%town%&7."
+  placed: "%prefix%&aYour Mayor has arrived! &7Speak with them to gather the materials for &e%town%&7."
   in-progress: "%prefix%&cYou are already raising &e%town% &7(%world% %x%, %y%, %z%)&c. Use &e/dt create cancel &cto abandon it."
   none: "%prefix%&cYou are not raising any settlement."
   owner-only: "%prefix%&cOnly the founder may bring materials for this village."
   delivered: "%prefix%&aYou hand over &e%amount%x %material% &7(%delivered%/%required%)"
-  ready: "%prefix%&a&lEverything is gathered! &7Speak with the Town Manager and press the green button to raise %town%."
+  ready: "%prefix%&a&lEverything is gathered! &7Speak with the Mayor and press the green button to raise %town%."
   not-ready: "%prefix%&cThe village still lacks materials &7(%percent%% gathered)."
   paid: "%prefix%&aYou pay &6%amount% &ainto the founding chest &7(%delivered%/%required%)"
   no-money: "%prefix%&cYour purse can't spare &6%amount%&c."
@@ -151,11 +150,11 @@ founding:
   material-done: "%prefix%&7The village needs no more %material%."
   nothing-to-deliver: "%prefix%&cYour pack holds no %material%."
   not-required: "%prefix%&cThe builders have no use for %material%."
-  found-retry: "%prefix%&cThe village can't be raised yet. Deal with the problem, then press the green button in the Town Manager again."
+  found-retry: "%prefix%&cThe village can't be raised yet. Deal with the problem, then press the green button in the Mayor's menu again."
   founded: "%prefix%&a&lHear ye! The village of &e&l%town% &a&lstands proud! &7(%size%x%size% chunks claimed)"
   cancelled: "%prefix%&7The founding of &e%town% &7was abandoned. &e%amount% &7items returned to you."
-  manager-of: "%prefix%&7\"I serve the people of &e%town%&7,\" the Town Manager says."
-  manager-unlinked: "%prefix%&7This Town Manager serves no settlement."
+  manager-of: "%prefix%&7\"I serve the people of &e%town%&7,\" the Mayor says."
+  manager-unlinked: "%prefix%&7This Mayor serves no settlement."
 
 # Names of requirements in the founding / upgrade GUIs (key = the requirement id, lower case).
 requirement-names:
@@ -197,7 +196,7 @@ town-upgrades:
 
 # Village upgrade paths (village-upgrades.yml): Crop Growth and Claim Size.
 village-upgrades:
-  village-only: "%prefix%&cCrop Growth was the Village's own blessing - a Town has no use for it."
+  village-only: "%prefix%&cThat is an upgrade of Villages - a Town passes Laws instead."
   crop-growth:
     name: "&e&lCrop Growth"
     step: "&eGrow time -%value%%"
@@ -213,10 +212,120 @@ village-upgrades:
       - "&7Push your borders past the old fences"
       - "&7and stake a claim on the wilds."
       - "&8» &fYour village's land grows around"
-      - "&8  &fthe Town Manager"
+      - "&8  &fthe Mayor"
   bought: "%prefix%&aThe deed is done! &e%upgrade% &ais yours for &6%price%&a."
   bought-broadcast: "%prefix%&e%player% &7has strengthened the village: %upgrade%&7!"
   max: "%prefix%&7%upgrade% &7is already fully mastered."
+
+# The laws of a Town (laws.yml). Every law: name and lore; an effect's number is %<effect>%.
+laws:
+  the-vote: "&ethe community vote"
+  towns-only: "%prefix%&cOnly a Town writes its own laws."
+  no-permission: "%prefix%&cOnly the leader and assistants may pass laws."
+  passed: "%prefix%&aThe law is written! %law% &ais in force &7(%price%)&a."
+  passed-broadcast: "%prefix%&e%player% &7has passed a law: %law%&7!"
+  already-passed: "%prefix%&7%law% &7is already in force."
+  locked: "%prefix%&cThe laws follow their order: %missing% &cmust be decided first."
+  unavailable: "%prefix%&7This law is not available yet."
+  vote-only: "%prefix%&c%law% &cis for the residents to decide - pay for it at the Mayor's books."
+  vote-lost: "%prefix%&cThe people chose %winner%&c. %law% &cis off the table forever."
+  funded: "%prefix%&aYou gave &6%amount% &afor %law%&a."
+  funded-cheat: "%prefix%&d%law% &dhas won the vote (cheat mode)."
+  funded-broadcast: "%prefix%&e%player% &7gave &6%amount% &7for %law% &8(%raised%/%goal%)"
+  vote-won-broadcast: "%prefix%&6&lThe people have spoken! &r%law% &ais in force."
+  refunded: "%prefix%&7The vote in &e%town% &7is over: &6%amount% &7returned to your personal account."
+  boost-started: "%prefix%&a» The laws of &e%town% &agive you strength. &7The boost stays for %minutes% min after you leave."
+  boost-ended: "%prefix%&7The town's boost fades away."
+  sign-lines: ["^^^^^^^^^^^^", "How much money", "do you give?"]
+  ask-amount: "%prefix%&eHow much do you give for %law%&e? &8(&f%cancel%&8 to stop)"
+  counting_house:
+    name: "&6&lThe Counting House"
+    lore:
+      - "&7Your Banker may be trained again."
+      - "&8» &fUnlocks the Banker upgrades"
+  swift_roads:
+    name: "&a&lSwift Roads"
+    lore:
+      - "&7Whoever is welcome here walks lighter."
+      - "&8» &f+%boost-agility% Agility for %boost-minutes% minutes"
+      - "&8Visit boost: residents and allies on town land"
+  healing_hearths:
+    name: "&c&lHealing Hearths"
+    lore:
+      - "&7Warm fires mend body and spirit."
+      - "&8» &f+%boost-regen-percent%% HP and mana regeneration"
+      - "&8Added to the visit boost"
+  mythic_anvils:
+    name: "&d&lMythic Anvils"
+    lore:
+      - "&7Your smiths learn what the gods forge."
+      - "&8» &fMaximum forge rarity +%forge-rarity% &7(&dMythical&7)"
+  royal_mint:
+    name: "&6&lThe Royal Mint"
+    lore:
+      - "&7Your Banker learns from the crown's own."
+      - "&8» &fEvery Banker upgrade: maximum level +%banker-levels%"
+  border_march:
+    name: "&a&lThe Border March"
+    lore:
+      - "&7The town's stones move outwards."
+      - "&8» &fTown land %claim-size%x%claim-size% chunks"
+  heroes_welcome:
+    name: "&e&lA Hero's Welcome"
+    lore:
+      - "&7Food, song and courage at every gate."
+      - "&8» &f+%boost-strength% Strength, +%boost-intelligence% Intelligence"
+      - "&8» &f+%boost-health% HP, +%boost-mana% mana"
+      - "&8Added to the visit boost"
+  right_of_politics:
+    name: "&9&lThe Right of Politics"
+    lore:
+      - "&7Your envoys ride to other towns."
+      - "&8» &fUnlocks politics: peace and trade treaties"
+  arcane_guild:
+    name: "&5&lThe Arcane Guild"
+    lore:
+      - "&7Scholars of the arcane settle here."
+      - "&8» &f+%enchanting-chance%% enchanting chance"
+      - "&8Works once the townsfolk offer enchanting"
+  smiths_oath:
+    name: "&7&lThe Smiths' Oath"
+    lore:
+      - "&7Fair prices, sworn on the anvil."
+      - "&8» &f-%repair-discount%% repair cost at your townsfolk"
+      - "&8Works once the townsfolk offer repairs"
+  new_frontiers:
+    name: "&a&lNew Frontiers"
+    lore:
+      - "&7The wilds give way once more."
+      - "&8» &fTown land %claim-size%x%claim-size% chunks"
+  lasting_welcome:
+    name: "&e&lA Lasting Welcome"
+    lore:
+      - "&7The warmth of home travels with you."
+      - "&8» &fThe visit boost lasts %boost-minutes% minutes"
+  great_expansion:
+    name: "&a&lThe Great Expansion"
+    lore:
+      - "&7New quarters rise beyond the walls."
+      - "&8» &fTown land %claim-size%x%claim-size% chunks"
+  high_arcana:
+    name: "&5&lHigh Arcana"
+    lore:
+      - "&7The guild opens its sealed books."
+      - "&8» &f+%enchanting-chance%% enchanting chance"
+      - "&8Works once the townsfolk offer enchanting"
+  scholars_welcome:
+    name: "&b&lA Scholar's Welcome"
+    lore:
+      - "&7Every visitor leaves a little wiser."
+      - "&8» &f+%boost-xp-percent%% EXP"
+      - "&8Added to the visit boost"
+  realm_of_plenty:
+    name: "&6&lA Realm of Plenty"
+    lore:
+      - "&7From horizon to horizon, your banner."
+      - "&8» &fTown land %claim-size%x%claim-size% chunks"
 
 town-npcs:
   bought: "%prefix%&aA pact is sealed! %npc% &awill serve your village for &6%price%&a. Place the egg on your land."
@@ -229,6 +338,7 @@ town-npcs:
   tier-bought: "%prefix%&a%npc% &ahas grown stronger: &eTier %tier%&a! &7(%price%)"
   tier-broadcast: "%prefix%&e%player% &7has trained %npc% &7to &eTier %tier%&7!"
   tier-max: "%prefix%&7%npc% &7has mastered every tier."
+  training-locked: "%prefix%&c%npc% &ccan't be trained yet - your Town has to pass a law for it first &7(Mayor > Laws)&c."
   tier-quests: "%prefix%&c%npc% &cwon't train to Tier %tier% yet: complete their tasks first &7(%done%/%needed% quests)&c."
   tier-capped: "%prefix%&c%npc% &ccan't rise above Tier %tier% until your settlement grows."
   cannot-move: "%prefix%&c%npc% &cwon't leave their post on your word. Only the leader and assistants may move them."
@@ -352,8 +462,8 @@ diplomacy:
   time-hours: "%hours%h %minutes%m"
   time-minutes: "%minutes%m"
   no-permission: "%prefix%&cOnly the leader and assistants may speak for the settlement."
-  no-politics: "%prefix%&cOnly a Town sends envoys - grow your village into a Town first."
-  other-no-politics: "%prefix%&e%town% &chas no envoys to receive yours - it is not a Town yet."
+  no-politics: "%prefix%&cYou have no envoys - only a Town that passed its law of politics sends them &7(Mayor > Laws)&c."
+  other-no-politics: "%prefix%&e%town% &chas no envoys to receive yours - it has no law of politics yet."
   self: "%prefix%&cYou can't make an agreement with your own settlement."
   already: "%prefix%&7You already have %relation% &7with &e%town%&7."
   proposed: "%prefix%&7Your envoys ride to &e%town% &7offering %relation%&7."
@@ -397,7 +507,7 @@ chunk-shop:
   wand-given: "%prefix%&aThe surveyors hand you their &5Surveyor's Rod&a."
   locked: "%prefix%&cOnly a Town hires surveyors to buy single chunks."
   no-permission: "%prefix%&cOnly the leader and assistants may buy land for the town."
-  no-core: "%prefix%&cYour settlement has no Town Manager to measure from."
+  no-core: "%prefix%&cYour settlement has no Mayor to measure from."
   wrong-world: "%prefix%&cThe surveyors only chart the world your town stands in."
   claimed: "%prefix%&cAnother banner already flies over this chunk."
   too-close: "%prefix%&cToo close to another settlement's borders."
@@ -492,12 +602,13 @@ forge:
     rare: "&9Rare"
     epic: "&5Epic"
     legendary: "&6Legendary"
+    mythical: "&dMythical"
   upgraded: "%prefix%&aThe hammer rings: %item% &ais now %rarity% &7(+%percent%% damage)&a!"
   upgraded-armor: "%prefix%&aThe hammer rings: %item% &ais now %rarity% &7(+%percent%% armour)&a!"
   returned: "%prefix%&7Your %item% &7was still lying on the anvil - it is back in your bags."
   not-upgradeable: "%prefix%&cThe forge only works weapons, tools, staffs and armour."
   wrong-profession: "%prefix%&c%npc% &cshakes their head: \"Not my trade. I only work %items%&c.\""
-  max-rarity: "%prefix%&6This weapon is already Legendary."
+  rarity-limit: "%prefix%&6This forge can't raise it above %rarity%&6."
   not-enough-stars: "%prefix%&cYou need &d%stars%x Ascension Star &c(you have %have%)."
   not-enough-money: "%prefix%&cThe forge's price is &6%money%&c."
 
@@ -744,6 +855,7 @@ staffs:
     rare: "&9"
     epic: "&5"
     legendary: "&6"
+    mythical: "&d"
   flint:
     name: "Flint Staff"
     flavor: ["&7&o\"A spark struck from stone.\""]
@@ -803,6 +915,7 @@ item-tooltip:
     rare: "&9&lRARE"
     epic: "&5&lEPIC"
     legendary: "&6&lLEGENDARY"
+    mythical: "&d&lMYTHICAL"
   flavor:
     wooden-weapon: ["&7&o\"Splintered, but it will do.\""]
     stone-weapon: ["&7&o\"Crude and heavy, made for honest work.\""]
@@ -866,7 +979,7 @@ gui:
       - "&7Unspent points: &e%points%"
     stat-name: "&6%stat%"
     stat-lore:
-      - "&7Points: &f%points%&7/&f%max% &8(+%bonus% from gear)"
+      - "&7Points: &f%points%&7/&f%max% &8(+%bonus% from gear and boosts)"
       - "&7Click +1, Shift-click +5"
     strength-effect: "&7+%health% HP, +%damage%% attack damage"
     effect-intelligence: "&7%mana% mana pool, +%magic%% spell power"
@@ -888,10 +1001,10 @@ gui:
     flag-name: "&e%flag%"
     flag-on:
       - "&aIn force"
-      - "&7Click to change the law"
+      - "&7Click to change the rule"
     flag-off:
       - "&cNot in force"
-      - "&7Click to change the law"
+      - "&7Click to change the rule"
     trusted-name: "&bTrusted allies"
     trusted-none: "&7nobody yet"
     trusted-hint:
@@ -1069,13 +1182,13 @@ gui:
       - ""
       - "&eClick to begin the Town Founding"
   town-menu:
-    title: "&8%town%"
+    title: "&8Mayor of %town%"
     sign-name: "&6&l%town%"
     sign-lore:
-      - "&7Welcome to the Town Management Menu."
-      - "&7Using the options below, you can oversee"
-      - "&7nearly every aspect of your town, from"
-      - "&7banking to diplomacy."
+      - "&7\"Good to see you! Here you decide about"
+      - "&7our laws, our townsfolk and our friends"
+      - "&7beyond the walls. When the people vote,"
+      - "&7my books are open for your coin.\""
     info-name: "&6&l%town%"
     info-lore:
       - "&7Name: &f%town%"
@@ -1097,7 +1210,7 @@ gui:
       - "&7and train them."
       - ""
       - "&eClick to manage your townsfolk"
-    diplomacy-name: "&cDiplomacy"
+    diplomacy-name: "&cPolitics"
     diplomacy-lore:
       - "&7Peace, trade treaties and wars"
       - "&7with other towns."
@@ -1107,17 +1220,53 @@ gui:
       - "&7Peace, trade treaties and wars"
       - "&7with other towns."
       - ""
-      - "&c&lLocked &8- needs an upgrade"
-    upgrades-name: "&aTown Upgrades"
-    upgrades-hint:
-      - "&7Current rank: %tier%"
+      - "&c&lLocked &8- needs a law of your Town"
+    laws-name: "&6&lLaws"
+    laws-lore:
+      - "&7The laws that make your Town great:"
+      - "&7wider lands, boosts for your people"
+      - "&7and votes of the community."
       - ""
-      - "&eClick to strengthen your town"
+      - "&eClick to read the laws"
     anvil-name: "&6Kingdom Founding"
     anvil-lore:
       - "&7Raise your town into a Kingdom."
       - ""
       - "&eClick to see what it takes"
+  laws-menu:
+    title: "&8Laws of %town%"
+    sign-name: "&6&lLaws of %town%"
+    sign-lore:
+      - "&7Laws are passed one after another,"
+      - "&7from the bottom left minecart upwards."
+      - ""
+      - "&fMinecart&7: a great law"
+      - "&fPane&7: a minor law"
+      - "&fLectern&7: the residents choose one of"
+      - "&7two and pay for it at the Mayor's books"
+    kind-major: "&8Great law"
+    kind-minor: "&8Minor law"
+    kind-project: "&8Community vote"
+    price: "&7Price: &6%price% &8(treasury, then account, then purse)"
+    status-open: "&eClick to pass this law"
+    status-no-permission: "&7Only the leader and assistants may pass laws"
+    status-locked: "&cFirst: %missing%"
+    status-passed: "&a✔ In force"
+    status-lost: "&cThe people chose %winner%"
+    status-vote: "&eClick, then pay with the book and quill"
+    vote-progress:
+      - "&7Raised: &a%raised%&7/&a%goal% &8(%percent%%)"
+      - "&7Your share: &6%share%"
+    vote-hint:
+      - ""
+      - "&7Only one of the two can win. Money for"
+      - "&7the other one goes back to its givers."
+      - ""
+      - "&eLeft-click: &7pay from your purse"
+      - "&eRight-click: &7pay from your personal account"
+    unavailable-name: "&8&lSealed Law"
+    unavailable-lore:
+      - "&7This law is not available yet."
   diplomacy:
     title: "&8Diplomacy &7(%page%/%pages%)"
     sign-name: "&6&lDiplomacy of %town%"
@@ -1280,12 +1429,6 @@ gui:
       - ""
       - "&eClick to view the land upgrades"
     crop-growth-name: "&e&lCrop Growth Speed"
-    crop-growth-lore-town:
-      - "&7The fields of a Town are tended by"
-      - "&7its people now - this was the"
-      - "&7Village's own blessing."
-      - ""
-      - "&cVillages only"
     crop-growth-lore:
       - "&7Bless the fields so your harvests"
       - "&7ripen ever faster."
@@ -1332,6 +1475,7 @@ gui:
     quests-missing: "&c✘ Quests: %done%/%needed%"
     status-buy: "&eClick to train"
     status-locked: "&7Train the tier before first"
+    status-law: "&cYour Town has to pass a law for this first"
     status-capped: "&cYour settlement must grow before this tier"
     status-no-permission: "&7Only the leader and assistants may train townsfolk"
     locked-click: "%prefix%&cTrain %npc% &cto Tier %tier% &cfirst - the tiers go in order."
@@ -1413,7 +1557,10 @@ gui:
     ascend-name-no-item: "&8&lAscension"
     ascend-lore-no-item:
       - "&7Lay a weapon on the anvil first."
-    ascend-name-max: "&6&lLegendary"
+    ascend-name-top: "%rarity%"
+    ascend-lore-sealed:
+      - "&7This forge can't raise it any further."
+      - "&7A law of your Town can open %rarity%&7."
     ascend-lore-max:
       - "&7This weapon has reached its peak."
       - "&7No forge can raise it further."
@@ -1792,6 +1939,11 @@ gui:
       - "&7Tier: &e%tier%&7/&e%max%"
       - ""
       - "&eClick to view the upgrades"
+    upgrades-lore-locked:
+      - "&7Raise the banker's rank and strength."
+      - "&7Tier: &e%tier%&7/&e%max%"
+      - ""
+      - "&c&lLocked &8- needs a law of your Town"
     quests-name: "&a&lBanker's Tasks"
     quests-lore:
       - "&7Errands and contracts from the"
@@ -1807,10 +1959,10 @@ gui:
       - "&eClick to take the banker's egg"
       - "&8Leader and assistants only"
   settings-menu:
-    title: "&8Laws of %town%"
-    sign-name: "&6&lLaws of %town%"
+    title: "&8House Rules of %town%"
+    sign-name: "&6&lHouse Rules of %town%"
     sign-lore:
-      - "&7A wise ruler writes wise laws."
+      - "&7A wise ruler sets wise rules."
       - "&7Decide who may fight, build and open"
       - "&7doors within your walls, guard your"
       - "&7homes against fire and blast, or give"
@@ -1818,8 +1970,8 @@ gui:
       - "&7all be lost, let it fade into legend."
     state-on: "&aIn force"
     state-off: "&cNot in force"
-    hint-toggle: "&eClick to change this law"
-    hint-no-permission: "&7Only the leader and assistants may change laws"
+    hint-toggle: "&eClick to change this rule"
+    hint-no-permission: "&7Only the leader and assistants may change the rules"
     flags:
       pvp:
         name: "&c&lRight of Combat"

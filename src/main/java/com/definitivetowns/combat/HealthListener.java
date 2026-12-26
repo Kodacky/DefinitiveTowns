@@ -80,6 +80,13 @@ public final class HealthListener implements Listener {
         });
     }
 
+    /** The visit boost of a town (laws.yml boost-regen-percent) also speeds up healing from food. */
+    private double naturalBoost(EntityRegainHealthEvent e) {
+        boolean natural = e.getRegainReason() == EntityRegainHealthEvent.RegainReason.SATIATED
+                || e.getRegainReason() == EntityRegainHealthEvent.RegainReason.REGEN;
+        return natural && e.getEntity() instanceof org.bukkit.entity.Player p ? 1 + plugin.visitBoosts().of(p).regenPercent() / 100.0 : 1;
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onRegain(EntityRegainHealthEvent e) {
         if (!(e.getEntity() instanceof LivingEntity living)) return;
@@ -88,7 +95,7 @@ public final class HealthListener implements Listener {
         double before = living.getHealth();
         double max = hs.max(living);
         double old = hs.hp(living);
-        double hp = Math.min(max, old + hs.healFromVanilla(e.getAmount()));
+        double hp = Math.min(max, old + hs.healFromVanilla(e.getAmount()) * naturalBoost(e));
         if (hp - old >= 0.5) plugin.indicators().show(living, hp - old, false); // HP gained
         double target = hs.vanillaFor(living, hp);
         e.setAmount(Math.max(0, target - before));

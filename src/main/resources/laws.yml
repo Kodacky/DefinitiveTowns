@@ -1,0 +1,58 @@
+# ============================================================================
+#  Town laws (minecart in the Mayor's menu, Towns only). Passed one after another in the order of this list.
+#  Names and descriptions: messages.yml laws.<id> (an effect's number is available there as %<effect>%).
+#  Look of the menu (icons, panes): config.yml laws-menu.
+#
+#  type: major   minecart, passed by the leader and assistants. Paid like every upgrade: the town treasury first,
+#        minor   glass pane, same as major        then the buyer's personal account, then their wallet.
+#        vote    a community vote: the residents pay for one of its projects (lecterns) with the book and quill in
+#                the Mayor's menu. The first project to reach its goal is passed at once; the others are gone for
+#                good and everything paid for them goes back to the players' personal accounts.
+#                blocks-next: true = the laws after it wait until the vote is decided
+#                available: false  = shown as "not available yet", blocks nothing
+#
+#  effects:
+#    banker-upgrades: 1     the Banker can be trained (until then a Town's Banker can't; Villages are not affected)
+#    banker-levels          more levels for every Banker upgrade (on top of town-npcs.yml banker max-tier)
+#    politics: 1            opens Diplomacy (the settlement's tier needs the politics perk too, tiers.yml)
+#    claim-size             side of the town's land around the Mayor in chunks
+#    forge-rarity           rarities the town's forges reach above forge.yml max-rarity
+#    enchanting-chance      percent points on top of the townsfolk's enchanting chance (used once they can enchant)
+#    repair-discount        percent off the townsfolk's repairs (used once they can repair)
+#    boost-minutes          how long the visit boost stays after leaving the town (the highest passed value counts)
+#    boost-agility, boost-strength, boost-intelligence   stat points while boosted
+#    boost-health, boost-mana                            more max HP / mana while boosted
+#    boost-regen-percent                                 faster HP and mana regeneration while boosted
+#    boost-xp-percent                                    more XP while boosted
+# ============================================================================
+
+# Visit boost: given on the town's land to its residents and to the people of its allies.
+visit-boost:
+  # relations that count as allies: PEACE, TRADE
+  allies: [PEACE, TRADE]
+
+laws:
+  - {id: counting_house, type: major, slot: 38, price: 10000, effects: {banker-upgrades: 1}}
+  - {id: swift_roads, type: minor, slot: 29, price: 15000, effects: {boost-agility: 10, boost-minutes: 10}}
+  - {id: healing_hearths, type: minor, slot: 20, price: 20000, effects: {boost-regen-percent: 100}}
+  - type: vote
+    blocks-next: true
+    projects:
+      - {id: mythic_anvils, slot: 19, goal: 50000, effects: {forge-rarity: 1}}
+      - {id: royal_mint, slot: 21, goal: 50000, effects: {banker-levels: 1}}
+  - {id: border_march, type: major, slot: 11, price: 40000, effects: {claim-size: 15}}
+  - {id: heroes_welcome, type: minor, slot: 12, price: 40000, effects: {boost-strength: 5, boost-intelligence: 5, boost-health: 50, boost-mana: 50}}
+  - {id: right_of_politics, type: major, slot: 13, price: 50000, effects: {politics: 1}}
+  - {id: arcane_guild, type: minor, slot: 22, price: 40000, effects: {enchanting-chance: 5}}
+  - {id: smiths_oath, type: minor, slot: 31, price: 40000, effects: {repair-discount: 15}}
+  - {id: new_frontiers, type: major, slot: 40, price: 60000, effects: {claim-size: 17}}
+  - {id: lasting_welcome, type: minor, slot: 41, price: 50000, effects: {boost-minutes: 30}}
+  - {id: great_expansion, type: major, slot: 42, price: 80000, effects: {claim-size: 21}}
+  - {id: high_arcana, type: minor, slot: 33, price: 60000, effects: {enchanting-chance: 10}}
+  - {id: scholars_welcome, type: minor, slot: 24, price: 75000, effects: {boost-xp-percent: 10}}
+  - {id: realm_of_plenty, type: major, slot: 15, price: 100000, effects: {claim-size: 25}}
+  - type: vote
+    available: false
+    projects:
+      - {id: sealed_left, slot: 32}
+      - {id: sealed_right, slot: 34}

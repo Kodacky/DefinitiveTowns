@@ -18,11 +18,13 @@ public final class Town {
     /** When each member joined (millis), for the land deadline. */
     private final Map<UUID, Long> joined = new HashMap<>();
     private final Map<String, Integer> upgrades = new HashMap<>();
-    /** Town Manager NPC and the chunk the town core was built around (null for towns created without founding). */
+    /** Mayor NPC and the chunk the town core was built around (null for towns created without founding). */
     private String managerNpc;
     /** Tier (1 = Village) and the materials already delivered towards the next tier. */
     private int tier = 1;
     private final Map<String, Integer> tierDelivered = new LinkedHashMap<>();
+    /** Money given to undecided community votes: law id -> player -> amount (LawService). */
+    private final Map<String, Map<UUID, Double>> lawFunds = new HashMap<>();
     private String centerWorld;
     private int centerX;
     private int centerZ;
@@ -118,6 +120,11 @@ public final class Town {
 
     public Map<String, Integer> tierDeliveredMap() {
         return Collections.unmodifiableMap(tierDelivered);
+    }
+
+    /** Changed by LawService only. */
+    Map<String, Map<UUID, Double>> lawFunds() {
+        return lawFunds;
     }
 
     public Map<String, Integer> upgrades() {

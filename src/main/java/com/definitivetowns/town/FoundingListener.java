@@ -17,7 +17,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
-/** Town name chat prompt and Town Manager egg placement. */
+/** Town name chat prompt and Mayor egg placement. */
 public final class FoundingListener implements Listener {
     private final DefinitiveTowns plugin;
 
