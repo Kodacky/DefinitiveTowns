@@ -194,6 +194,10 @@ public final class ConfigManager {
             {TOWN_NPCS, "npcs.banker.health", "[100000, 125000, 150000, 250000, 500000]"},
             // 0.28.21: the title names the leader
             {MESSAGES, "gui.town-menu.title", "&8Mayor of %town%"},
+            // 0.28.23: burning and poison are told per second
+            {MESSAGES, "elemental-gear.effects.burn", "[&6☄ &7Burns for &f%percent%% &7health, &7  %ticks% times, every &f%seconds%s]"},
+            {MESSAGES, "elemental-gear.effects.poison",
+                    "[&2☠ &7Poisons for &f%damage% &7damage &8(+ Strength), &7  %ticks% times, ignores armour]"},
     };
 
     /** The Town Manager became the Mayor (0.28.16): older files, edited texts included, follow in memory. */

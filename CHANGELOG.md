@@ -2,6 +2,10 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.23 — tweak
+- **Burning and poison are damage per second**, in the tooltips and in `elemental-gear.yml`: one `seconds` value replaces
+  `ticks` and `tick-seconds`. The damage itself is the same (it already came once a second).
+
 ## 0.28.22 — Elemental weapons, armour, tools and staffs
 - **22 new pieces of gear** (`elemental-gear.yml`, `modules.elemental-gear`), crafted from a diamond or netherite item
   forged to Legendary or higher. The item keeps its rarity, gems, enchantments, durability and numbers and can be forged

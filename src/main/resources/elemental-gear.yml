@@ -58,18 +58,17 @@ gear:
 
 # Values can be one number, one per base (diamond: 10) or one per base and rarity (diamond: {legendary: 3, mythical: 7}).
 effects:
-  # Weapon hits and staff bolts set the enemy on fire. Another hit starts the count again, it never adds up.
+  # Weapon hits and staff bolts set the enemy on fire. Another hit starts the time again, it never adds up.
   burn:
-    ticks: 5
-    tick-seconds: 1
-    # % of the enemy's full health per tick (armour doesn't help, the Burned set and fire resistance do)
+    seconds: 5
+    # % of the enemy's full health per second (armour doesn't help, the Burned set and fire resistance do)
     percent:
       diamond: {legendary: 3, mythical: 7}
       netherite: {legendary: 5, mythical: 10}
-  # Poison ignores armour; the damage grows with the attacker's Strength. Another hit starts the count again.
+  # Poison ignores armour; the damage grows with the attacker's Strength. Another hit starts the time again.
   poison:
-    ticks: {diamond: 3, netherite: 5}
-    tick-seconds: 1
+    seconds: {diamond: 3, netherite: 5}
+    # damage per second
     damage: {diamond: 10, netherite: 15}
   # A frozen enemy can't move, attack or shoot.
   freeze:

@@ -947,8 +947,8 @@ elemental-gear:
   needs-rarity: "&cThe item must be forged to %rarity% &cfirst."
   frozen: "&b❄ You are frozen!"
   effects:
-    burn: ["&6☄ &7Burns for &f%percent%% &7health", "&7  %ticks% times, every &f%seconds%s"]
-    poison: ["&2☠ &7Poisons for &f%damage% &7damage &8(+ Strength)", "&7  %ticks% times, ignores armour"]
+    burn: ["&6☄ &7Burns for &f%percent%% &7health per second", "&7  for &f%seconds% &7seconds"]
+    poison: ["&2☠ &7Poisons for &f%damage% &7damage per second &8(+ Strength)", "&7  for &f%seconds% &7seconds, ignores armour"]
     freeze: ["&b❄ &f%chance%% &7chance to freeze", "&7  the enemy for &f%seconds%s"]
     burned-set: ["&6☄ &7Full set: &f%percent%% &7less fire damage"]
     frozen-set: ["&b❄ &7Full set: &f%percent%% &7chance to avoid freezing"]

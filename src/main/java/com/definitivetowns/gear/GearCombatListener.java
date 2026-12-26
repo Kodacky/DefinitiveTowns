@@ -42,9 +42,9 @@ public final class GearCombatListener implements Listener {
         String effect = def.effect();
         switch (effect) {
             case "burn" -> plugin.statuses().burn(p, target, gear.value(weapon, effect, "percent"),
-                    (int) gear.value(weapon, effect, "ticks"), gear.value(weapon, effect, "tick-seconds"));
+                    (int) gear.value(weapon, effect, "seconds"));
             case "poison" -> plugin.statuses().poison(p, target, gear.value(weapon, effect, "damage") * (1 + plugin.stats().attackBonus(p)),
-                    (int) gear.value(weapon, effect, "ticks"), gear.value(weapon, effect, "tick-seconds"));
+                    (int) gear.value(weapon, effect, "seconds"));
             case "freeze" -> {
                 if (chance(gear.value(weapon, effect, "chance")) && !avoidsFreeze(target)) {
                     plugin.statuses().freeze(target, gear.value(weapon, effect, "seconds"));

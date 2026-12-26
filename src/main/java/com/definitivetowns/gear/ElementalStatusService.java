@@ -27,14 +27,14 @@ public final class ElementalStatusService {
     private record Target(UUID entity, Kind kind) {
     }
 
-    /** One running damage over time. A new hit only starts its count again, so it never stacks and never skips a tick. */
+    /** One running damage over time. A new hit only starts its time again, so it never stacks and never skips a second. */
     private static final class Running {
         UUID owner;
-        int ticksLeft;
+        int secondsLeft;
         double amount;
     }
 
-    /** Particles between the damage ticks, in game ticks. */
+    /** Game ticks between particles; the damage comes once a second. */
     private static final int STEP = 5;
     private static final Particle.DustOptions POISON_DUST = new Particle.DustOptions(Color.fromRGB(0x4CAF2A), 1.1f);
 
@@ -47,28 +47,27 @@ public final class ElementalStatusService {
         this.plugin = plugin;
     }
 
-    /** Burning: every tick takes {@code percent} of the target's full health. */
-    public void burn(Player owner, LivingEntity target, double percent, int ticks, double tickSeconds) {
-        apply(owner, target, Kind.BURN, percent, ticks, tickSeconds);
+    /** Burning: every second takes {@code percent} of the target's full health. */
+    public void burn(Player owner, LivingEntity target, double percent, int seconds) {
+        apply(owner, target, Kind.BURN, percent, seconds);
     }
 
-    /** Poison: every tick takes {@code damage}, whatever armour is worn. */
-    public void poison(Player owner, LivingEntity target, double damage, int ticks, double tickSeconds) {
-        apply(owner, target, Kind.POISON, damage, ticks, tickSeconds);
+    /** Poison: every second takes {@code damage}, whatever armour is worn. */
+    public void poison(Player owner, LivingEntity target, double damage, int seconds) {
+        apply(owner, target, Kind.POISON, damage, seconds);
     }
 
-    private void apply(Player owner, LivingEntity target, Kind kind, double amount, int ticks, double tickSeconds) {
-        if (amount <= 0 || ticks <= 0) return;
+    private void apply(Player owner, LivingEntity target, Kind kind, double amount, int seconds) {
+        if (amount <= 0 || seconds <= 0) return;
         Target key = new Target(target.getUniqueId(), kind);
         Running r = running.get(key);
         boolean fresh = r == null;
         if (fresh) running.put(key, r = new Running());
         r.owner = owner.getUniqueId();
-        r.ticksLeft = ticks;
+        r.secondsLeft = seconds;
         r.amount = amount;
         if (!fresh) return;
         Running state = r;
-        int every = Math.max(1, (int) Math.round(tickSeconds * 20 / STEP));
         new BukkitRunnable() {
             int steps = 0;
 
@@ -79,10 +78,10 @@ public final class ElementalStatusService {
                     return;
                 }
                 particles(target, kind);
-                if (++steps % every != 0) return;
-                state.ticksLeft--;
+                if (++steps % (20 / STEP) != 0) return;
+                state.secondsLeft--;
                 plugin.damage().overTime(Bukkit.getPlayer(state.owner), target, damage(target, kind, state.amount));
-                if (state.ticksLeft <= 0) stop();
+                if (state.secondsLeft <= 0) stop();
             }
 
             private void stop() {
