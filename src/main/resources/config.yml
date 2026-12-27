@@ -239,7 +239,6 @@ bank:
 # Village Management Menu (the Mayor after founding, also /dt menu). Double chest: slots 0-53.
 # Every element: slot, material and custom-model-data (for resource-pack graphics).
 # Lectern = settings, player head = members, hopper minecart = village upgrades, smithing template = tier up.
-# Optional extra button: treasury: {slot: <n>, material: GOLD_INGOT} (left out of this design).
 village-main-menu:
   corner: {material: NETHER_STAR, custom-model-data: 0, slots: [0, 8, 45, 53]}
   accent: {material: BLUE_STAINED_GLASS_PANE, custom-model-data: 0, slots: [1, 7, 9, 10, 13, 16, 17, 21, 23, 28, 31, 34, 36, 39, 41, 44, 46, 47, 51, 52]}
@@ -285,7 +284,7 @@ laws-menu:
   minor-passed: {material: GREEN_STAINED_GLASS_PANE, custom-model-data: 0}
   project: {material: LECTERN, custom-model-data: 0}
 
-# Treasury GUI (gold ingot in the Village Management Menu, Banker NPC, /dt bank, /dt town bank).
+# Treasury GUI (gold block in the Banker's menu, /dt bank, /dt town bank).
 # Left: personal account, right: town treasury. Limits come from tiers.yml (bank-limit, treasury-limit).
 # Left click deposits, right click withdraws, shift + right click withdraws as a cash bill.
 treasury-menu:
@@ -294,7 +293,7 @@ treasury-menu:
   # every other empty slot
   filler: {material: BLACK_STAINED_GLASS_PANE, custom-model-data: 0}
   sign: {slot: 4, material: OAK_HANGING_SIGN, custom-model-data: 0}
-  # back to the Village Management Menu
+  # back to the menu it was opened from (the Banker; by command: the Mayor's menu)
   back: {slot: 49, material: ARROW, custom-model-data: 0}
   # bars: one pane per 25% of the account limit, filled bottom to top
   bar-filled: {material: GREEN_STAINED_GLASS_PANE, custom-model-data: 0}
@@ -350,6 +349,8 @@ village-upgrades-menu:
   npcs: {slot: 11, material: PIGLIN_HEAD, custom-model-data: 0}
   claim-size: {slot: 13, material: GRASS_BLOCK, custom-model-data: 0}
   crop-growth: {slot: 15, material: WHEAT, custom-model-data: 0}
+  # back to the Village Management Menu
+  back: {slot: 22, material: ARROW, custom-model-data: 0}
 
 # Village NPC menu (piglin head in Village Upgrades). Single chest: slots 0-26.
 # townsfolk: NPCs from town-npcs.yml (their icon is set there) with their slot and price. Clicking buys it (managers only) and gives
@@ -368,6 +369,8 @@ village-npc-menu:
     - {npc: general, slot: 20, price: 250}
     - {npc: armorer, slot: 22, price: 250}
     - {npc: wizard, slot: 24, price: 250}
+  # back to Village Upgrades (in a Town: to the Mayor's menu)
+  back: {slot: 31, material: ARROW, custom-model-data: 0}
   # the egg handed to the buyer
   egg: {material: VILLAGER_SPAWN_EGG, custom-model-data: 0, glow: true}
 
@@ -390,6 +393,8 @@ npc-upgrade-menu:
   path-bar: [11, 12, 13, 14, 15]
   crop-growth: {material: WHEAT, custom-model-data: 0}
   claim-size: {material: GRASS_BLOCK, custom-model-data: 0}
+  # back to the menu it was opened from (moves down with the bottom row)
+  back: {slot: 22, material: ARROW, custom-model-data: 0}
 
 # Classes menu (right-click a Miner, Lumberjack or another class NPC). Double chest: slots 0-53.
 class-menu:
@@ -549,6 +554,8 @@ flea-market-add-gui:
   price: {slot: 11, material: GOLD_NUGGET, custom-model-data: 0}
   amount: {slot: 13, material: OAK_SIGN, custom-model-data: 0}
   accept: {slot: 15}
+  # back to Your Stock
+  back: {slot: 22, material: ARROW, custom-model-data: 0}
 
 # Sell menu (hopper in an NPC's menu). Double chest: slots 0-53. Every item in the player's bags the NPC buys
 # (npc-shop.yml) goes into item-slots (the empty middle); clicking one opens the confirm menu.

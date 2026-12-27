@@ -93,8 +93,7 @@ public final class DiplomacyMenus {
         for (int s : cfg().getIntegerList(base + "accent.slots")) gui.set(s, accent);
         gui.set(Menus.cfgSlot(base + "sign", 4), Menus.cfgIcon(base + "sign", Material.OAK_HANGING_SIGN)
                 .name(msg.get(MT + "sign-name", "town", own.name())).lore(msg.list(MT + "sign-lore")).build());
-        gui.set(Menus.cfgSlot(base + "back", 49), Menus.cfgIcon(base + "back", Material.ARROW).name(msg.get("gui.back")).build(),
-                e -> Menus.town(p));
+        Menus.backArrow(gui, base, Menus.cfgSlot(base + "back", 49), () -> Menus.town(p));
         // lectern: what the colours mean and how long agreements last
         var dcfg = cfg().getConfigurationSection("diplomacy");
         gui.set(Menus.cfgSlot(base + "legend", 31), Menus.cfgIcon(base + "legend", Material.LECTERN)
@@ -175,8 +174,7 @@ public final class DiplomacyMenus {
             if (now == Relation.WAR && e.isRightClick()) Menus.after(p, dip().propose(p, other, Relation.NEUTRAL), reopen);
             else Menus.after(p, dip().propose(p, other, Relation.WAR), reopen);
         });
-        gui.set(Menus.cfgSlot(base + "back", 22), Menus.cfgIcon(base + "back", Material.ARROW).name(msg.get("gui.back")).build(),
-                e -> list(p, listPage));
+        Menus.backArrow(gui, base, Menus.cfgSlot(base + "back", 22), () -> list(p, listPage));
         gui.fill(Menus.cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }
 }

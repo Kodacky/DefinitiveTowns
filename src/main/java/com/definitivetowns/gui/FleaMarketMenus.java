@@ -469,9 +469,9 @@ public final class FleaMarketMenus {
 
     /**
      * Add Stock (design 2026-12-12), layout in config.yml {@code flea-market-add-gui}: the item on top, gold nugget =
-     * price per item, sign = how many, the item block = confirm. Right click anywhere switches between a sell offer
-     * (the default: up to what you carry, the items go on the market) and a buy order (any amount up to
-     * max-buy-order-amount, the money goes into escrow) - so you can ask for goods nobody sells yet.
+     * price per item, sign = how many, the item block = confirm, arrow = back to Your Stock. Right click anywhere
+     * switches between a sell offer (the default: up to what you carry, the items go on the market) and a buy order
+     * (any amount up to max-buy-order-amount, the money goes into escrow) - so you can ask for goods nobody sells yet.
      */
     public static void addStock(Player p, Runnable back) {
         String base = "flea-market-add-gui.";
@@ -504,7 +504,8 @@ public final class FleaMarketMenus {
 
         gui.set(Menus.cfgSlot(base + "item", 4), new ItemBuilder(m).lore(msg.list(MT + "add-" + mode + "item-lore", "have", have,
                 "best", bestText, "bid", bidText, "price", price, "amount", amount))
-                .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(), e -> stock(p, 0, back));
+                .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build());
+        Menus.backArrow(gui, base, Menus.cfgSlot(base + "back", 22), () -> stock(p, 0, back));
         gui.set(Menus.cfgSlot(base + "price", 11), Menus.cfgIcon(base + "price", Material.GOLD_NUGGET)
                 .name(msg.get(MT + "add-" + mode + "price-name")).lore(msg.list(MT + "add-" + mode + "price-lore", "price", price,
                         "best", bestText, "bid", bidText)).build(), e ->

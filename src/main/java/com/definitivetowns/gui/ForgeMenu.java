@@ -76,8 +76,7 @@ public final class ForgeMenu {
         for (int s : cfg().getIntegerList(BASE + "accent.slots")) gui.set(s, accent);
         gui.set(Menus.cfgSlot(BASE + "info", 4), Menus.cfgIcon(BASE + "info", Material.ANVIL)
                 .name(Menus.msg().get(MT + "info-name", "npc", tn.name(d))).lore(Menus.msg().list(MT + "info-lore", "npc", tn.name(d), "items", Menus.msg().get("town-npcs." + d.id() + ".forge-items"))).build());
-        gui.set(Menus.cfgSlot(BASE + "back", 49), Menus.cfgIcon(BASE + "back", Material.ARROW).name(Menus.msg().get("gui.back")).build(),
-                e -> tn.open(p, npc)); // the close handler gives the weapon back
+        Menus.backArrow(gui, BASE, Menus.cfgSlot(BASE + "back", 49), () -> tn.open(p, npc)); // the close handler gives the weapon back
         render();
         gui.fill(Menus.cfgIcon(BASE + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build());
         gui.onPlayerInventoryClick(e -> {

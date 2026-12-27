@@ -137,7 +137,7 @@ public final class DtCommand implements TabExecutor {
     /** {@code /dt bank [deposit|withdraw <amount>]} - personal bank. */
     private void bank(Player p, String[] a) {
         if (!perm(p, "definitivetowns.bank")) return;
-        if (a.length == 0) { Menus.bank(p); return; }
+        if (a.length == 0) { Menus.treasury(p); return; }
         if (a[0].equalsIgnoreCase("collect")) { plugin.dividends().collect(p).send(p); return; }
         if (a.length < 2) { usage(p, "bank [deposit|withdraw <amount>|collect]"); return; }
         double amount = parseAmount(a[1]);

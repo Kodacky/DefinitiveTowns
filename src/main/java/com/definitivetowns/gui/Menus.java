@@ -83,6 +83,11 @@ public final class Menus {
         return plugin().configs().main().getInt(path + ".slot", fallback);
     }
 
+    /** The arrow back to the menu this one was opened from; material and model data from config.yml {@code <base>back}. */
+    static void backArrow(Gui gui, String base, int slot, Runnable back) {
+        gui.set(slot, cfgIcon(base + "back", Material.ARROW).name(msg().get("gui.back")).build(), e -> back.run());
+    }
+
     private static ItemStack head(OfflinePlayer owner, String name, List<String> lore) {
         ItemStack item = new ItemBuilder(Material.PLAYER_HEAD).name(name).lore(lore).build();
         if (item.getItemMeta() instanceof SkullMeta meta) {
@@ -206,7 +211,7 @@ public final class Menus {
      * Village Upgrades (design 2026-12-05; hopper minecart in the Village Management Menu). A single chest,
      * layout in config.yml {@code village-upgrades-menu}: nether-star corners, blue accents, black panes, the
      * sign (4) and three upgrade paths: piglin head = NPC upgrades (11), grass
-     * block = claim size (13), wheat = crop growth speed (15).
+     * block = claim size (13), wheat = crop growth speed (15). Arrow = back.
      */
     public static void villageUpgrades(Player p) {
         if (!guard(p, Feature.TOWN_UPGRADES)) return;
@@ -234,6 +239,7 @@ public final class Menus {
                         else villagePath(p, com.definitivetowns.town.VillageUpgradeService.Path.parse(key));
                     });
         }
+        backArrow(gui, base, cfgSlot(base + "back", 22), () -> town(p));
         gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }
 
@@ -241,7 +247,7 @@ public final class Menus {
      * Crop Growth / Claim Size (wheat / grass block in Village Upgrades). The NPC upgrade menu's frame
      * (config.yml {@code npc-upgrade-menu}): the path's icon on top with step x/y and the current bonus (enchanted
      * at the last step) and five panes in the middle ({@code path-bar}), one per step of village-upgrades.yml,
-     * red until bought, then green; clicking the next red pane buys it.
+     * red until bought, then green; clicking the next red pane buys it. Arrow = back to Village Upgrades.
      */
     public static void villagePath(Player p, com.definitivetowns.town.VillageUpgradeService.Path path) {
         if (!guard(p, Feature.TOWN_UPGRADES) || path == null) return;
@@ -295,6 +301,7 @@ public final class Menus {
                     owned ? null : next ? e -> after(p, vu.buy(p, town, path), () -> villagePath(p, path))
                             : e -> msg().send(p, pt + "locked-click", "upgrade", vu.stepName(path, steps.get(level))));
         }
+        backArrow(gui, base, cfgSlot(base + "back", 22), () -> villageUpgrades(p));
         gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }
 
@@ -302,7 +309,8 @@ public final class Menus {
      * Village NPC menu (design 2026-12-05; piglin head in Village Upgrades). Layout in config.yml
      * {@code village-npc-menu}: the townsfolk a village can buy (first row Miner, Lumberjack, Banker;
      * second row General, Armorer, Wizard). Clicking one buys it (managers only; treasury, then personal account, then wallet)
-     * and hands the buyer its egg; a bought but unplaced NPC gives a replacement egg.
+     * and hands the buyer its egg; a bought but unplaced NPC gives a replacement egg. Arrow = back to Village Upgrades,
+     * in a Town to the Mayor's menu.
      */
     public static void villageNpcMenu(Player p) {
         if (!guard(p, Feature.NPCS)) return;
@@ -338,9 +346,13 @@ public final class Menus {
             // enchanted once every upgrade is bought
             gui.set(slotNum.intValue(), new ItemBuilder(d.icon()).name(tn.name(d)).lore(lore).glow(bought && tn.mastered(town, d))
                             .flags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ADDITIONAL_TOOLTIP).build(),
-                    placed ? !d.upgrades().isEmpty() ? e -> npcUpgrades(p, town, d) : null
+                    placed ? !d.upgrades().isEmpty() ? e -> npcUpgrades(p, town, d, () -> villageNpcMenu(p)) : null
                             : e -> after(p, tn.buy(p, town, d, price), () -> villageNpcMenu(p)));
         }
+        backArrow(gui, base, cfgSlot(base + "back", 31), () -> {
+            if (town.tier() >= 2) town(p);
+            else villageUpgrades(p);
+        });
         gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }
 
@@ -361,8 +373,10 @@ public final class Menus {
      * bought) and one row per upgrade of the NPC (town-npcs.yml upgrades): its icon and one pane per level, red until
      * bought, then green. Clicking the next red pane buys that level. The layout is written for one upgrade; every
      * further one repeats the middle row and moves the bottom row down (up to 4 fit).
+     *
+     * @param back the menu this one was opened from (the arrow)
      */
-    public static void npcUpgrades(Player p, Town town, com.definitivetowns.town.TownNpcService.Def d) {
+    public static void npcUpgrades(Player p, Town town, com.definitivetowns.town.TownNpcService.Def d, Runnable back) {
         if (!guard(p, Feature.NPCS)) return;
         var tn = plugin().townNpcs();
         String base = "npc-upgrade-menu.";
@@ -418,18 +432,23 @@ public final class Menus {
                 gui.set(bar.get(i) + row * 9, cfgIcon(base + (owned ? "bar-owned" : "bar-open"),
                                 owned ? Material.GREEN_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE)
                                 .name(msg().get(mt + "level-name", "level", to)).lore(lore).build(),
-                        owned ? null : to == level + 1 ? e -> after(p, tn.buyUpgrade(p, town, d, u), () -> npcUpgrades(p, town, d))
+                        owned ? null : to == level + 1 ? e -> after(p, tn.buyUpgrade(p, town, d, u), () -> npcUpgrades(p, town, d, back))
                                 : e -> msg().send(p, mt + "locked-click", "upgrade", tn.upgradeName(d, u), "level", level + 1));
             }
         }
+        backArrow(gui, base, belowRows(cfgSlot(base + "back", 22), upgrades.size()), back);
         gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }
 
     /** Puts a frame icon of a three-row layout into a menu whose middle row is repeated {@code middle} times. */
     private static void frame(Gui gui, int slot, int middle, ItemStack icon) {
-        if (slot < 9) gui.set(slot, icon);
-        else if (slot >= 18) gui.set(slot + 9 * (Math.max(1, middle) - 1), icon);
+        if (slot < 9 || slot >= 18) gui.set(belowRows(slot, middle), icon);
         else for (int row = 0; row < Math.max(1, middle); row++) gui.set(slot + 9 * row, icon);
+    }
+
+    /** Where a slot of a three-row layout lies once the middle row is repeated: the bottom row moves down. */
+    private static int belowRows(int slot, int middle) {
+        return slot < 18 ? slot : slot + 9 * (Math.max(1, middle) - 1);
     }
 
     /**
@@ -465,7 +484,7 @@ public final class Menus {
         // every townsfolk has the same buttons; what has no content yet (upgrades, quests, buy list) says so
         npcButton(gui, p, d, cfgSlot(base + "upgrades", 24), cfgIcon(base + "upgrades", Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE),
                 msg().get(mt + "upgrades-name"), upgradesLore(town, d, mt + "upgrades-lore"),
-                !d.upgrades().isEmpty(), () -> npcUpgrades(p, town, d));
+                !d.upgrades().isEmpty(), () -> npcUpgrades(p, town, d, () -> tn.open(p, npc)));
         npcButton(gui, p, d, cfgSlot(base + "quests", 31), cfgIcon(base + "quests", Material.BOOK),
                 msg().get(mt + "quests-name"), msg().list(mt + "quests-lore", "npc", tn.name(d)),
                 !plugin().quests().inGroup(d.id()).isEmpty(), () -> npcQuests(p, npc, 0));
@@ -582,11 +601,11 @@ public final class Menus {
                 .lore(msg().list(mt + "sign-lore", "npc", tn.name(d), "town", town.name(),
                         "health", Text.num(d.health()))).build());
         gui.set(cfgSlot(base + "bank", 20), cfgIcon(base + "bank", Material.GOLD_BLOCK)
-                .name(msg().get(mt + "bank-name")).lore(msg().list(mt + "bank-lore")).build(), e -> treasury(p));
+                .name(msg().get(mt + "bank-name")).lore(msg().list(mt + "bank-lore")).build(), e -> treasury(p, () -> tn.open(p, npc)));
         boolean locked = tn.upgradesLocked(town, d); // a Town has to pass a law first
         gui.set(cfgSlot(base + "upgrades", 24), cfgIcon(base + "upgrades", Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE)
                         .name(msg().get(mt + "upgrades-name")).lore(upgradesLore(town, d, mt + (locked ? "upgrades-lore-locked" : "upgrades-lore"))).build(),
-                locked ? e -> msg().send(p, "town-npcs.upgrades-locked", "npc", tn.name(d)) : e -> npcUpgrades(p, town, d));
+                locked ? e -> msg().send(p, "town-npcs.upgrades-locked", "npc", tn.name(d)) : e -> npcUpgrades(p, town, d, () -> tn.open(p, npc)));
         gui.set(cfgSlot(base + "quests", 31), cfgIcon(base + "quests", Material.BOOK)
                         .name(msg().get(mt + "quests-name")).lore(msg().list(mt + "quests-lore")).build(),
                 e -> npcQuests(p, npc, 0));
@@ -792,7 +811,7 @@ public final class Menus {
                 .name(msg().get("gui.town-founding.info-name", "town", town.name(), "next", tiers.displayName(next)))
                 .lore(msg().list("gui.town-founding.info-lore", "town", town.name(), "next", tiers.displayName(next),
                         "percent", tiers.percent(town))).build());
-        gui.set(cfgSlot(base + "back", 47), cfgIcon(base + "back", Material.ARROW).name(msg().get("gui.back")).build(), e -> town(p));
+        backArrow(gui, base, cfgSlot(base + "back", 47), () -> town(p));
 
         // rows: every material, then the treasury money
         List<Integer> rows = cfg.getIntegerList(base + "rows");
@@ -927,7 +946,7 @@ public final class Menus {
         gui.set(cfgSlot(base + "sign", 4), cfgIcon(base + "sign", Material.OAK_HANGING_SIGN)
                 .name(msg().get("gui.members-menu.sign-name", "town", town.name()))
                 .lore(msg().list("gui.members-menu.sign-lore")).build());
-        gui.set(cfgSlot(base + "back", 49), cfgIcon(base + "back", Material.ARROW).name(msg().get("gui.back")).build(), e -> town(p));
+        backArrow(gui, base, cfgSlot(base + "back", 49), () -> town(p));
 
         // lectern: switch members / invite
         gui.set(cfgSlot(base + "mode", 31), cfgIcon(base + "mode", Material.LECTERN)
@@ -1065,7 +1084,7 @@ public final class Menus {
         gui.set(cfgSlot(base + "sign", 4), cfgIcon(base + "sign", Material.OAK_HANGING_SIGN)
                 .name(msg().get("gui.settings-menu.sign-name", "town", town.name()))
                 .lore(msg().list("gui.settings-menu.sign-lore")).build());
-        gui.set(cfgSlot(base + "back", 49), cfgIcon(base + "back", Material.ARROW).name(msg().get("gui.back")).build(), e -> town(p));
+        backArrow(gui, base, cfgSlot(base + "back", 49), () -> town(p));
 
         // protection laws
         if (plugin().isEnabled(Feature.CLAIMS)) {
@@ -1130,8 +1149,10 @@ public final class Menus {
      * ingot $1000, block $10000, sign = amount typed in chat, hopper = as much as possible, and a 4-pane bar
      * in the outer column (bottom to top, red -> green per 25% of the limit used).
      * Left click deposits, right click withdraws, shift + right click withdraws as a cash bill.
+     *
+     * @param back the menu this one was opened from (the arrow)
      */
-    public static void treasury(Player p) {
+    public static void treasury(Player p, Runnable back) {
         if (!guard(p, Feature.TREASURY) && !plugin().isEnabled(Feature.PERSONAL_BANK)) return;
         String base = "treasury-menu.";
         var cfg = plugin().configs().main();
@@ -1144,24 +1165,24 @@ public final class Menus {
         for (int slot : cfg.getIntegerList(base + "accent.slots")) gui.set(slot, accent);
         gui.set(cfgSlot(base + "sign", 4), cfgIcon(base + "sign", Material.OAK_HANGING_SIGN)
                 .name(msg().get("gui.treasury-menu.sign-name")).lore(msg().list("gui.treasury-menu.sign-lore")).build());
-        gui.set(cfgSlot(base + "back", 49), cfgIcon(base + "back", Material.ARROW).name(msg().get("gui.back")).build(), e -> town(p));
+        backArrow(gui, base, cfgSlot(base + "back", 49), back);
 
         if (plugin().isEnabled(Feature.PERSONAL_BANK)) {
             accountSide(gui, p, AccountActions.Account.PERSONAL, base + "personal.", "personal",
                     new Material[]{Material.ENDER_CHEST, Material.IRON_NUGGET, Material.IRON_INGOT, Material.IRON_BLOCK},
-                    new int[]{11, 19, 20, 21, 29, 38}, new int[]{36, 27, 18, 9});
+                    new int[]{11, 19, 20, 21, 29, 38}, new int[]{36, 27, 18, 9}, back);
         }
         if (plugin().isEnabled(Feature.TREASURY) && town != null) {
             accountSide(gui, p, AccountActions.Account.TREASURY, base + "treasury.", "treasury",
                     new Material[]{Material.CHEST, Material.GOLD_NUGGET, Material.GOLD_INGOT, Material.GOLD_BLOCK},
-                    new int[]{15, 23, 24, 25, 33, 42}, new int[]{44, 35, 26, 17});
+                    new int[]{15, 23, 24, 25, 33, 42}, new int[]{44, 35, 26, 17}, back);
         }
         gui.fill(cfgIcon(base + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }
 
-    /** Personal bank: the left side of the treasury GUI. */
-    public static void bank(Player p) {
-        treasury(p);
+    /** The treasury GUI opened by a command or a free-standing banker: the arrow leads to the Mayor's menu. */
+    public static void treasury(Player p) {
+        treasury(p, () -> town(p));
     }
 
     /**
@@ -1169,7 +1190,7 @@ public final class Menus {
      * medium, large, custom, max (defaults when config.yml has none); {@code bar}: bottom to top.
      */
     private static void accountSide(Gui gui, Player p, AccountActions.Account account, String path, String msgKey,
-                                    Material[] mats, int[] slots, int[] barDefault) {
+                                    Material[] mats, int[] slots, int[] barDefault, Runnable back) {
         var cfg = plugin().configs().main();
         var actions = plugin().accounts();
         double balance = actions.balance(p, account);
@@ -1193,7 +1214,7 @@ public final class Menus {
             gui.set(cfgSlot(key, slots[i + 1]), cfgIcon(key, mats[i + 1])
                             .name(msg().get("gui.treasury-menu.amount-name", "amount", money(amount)))
                             .lore(msg().list("gui.treasury-menu.button-lore", "amount", money(amount))).build(),
-                    e -> after(p, actions.run(p, account, clickAction(e), amount), () -> treasury(p)));
+                    e -> after(p, actions.run(p, account, clickAction(e), amount), () -> treasury(p, back)));
         }
         // sign: amount typed in chat
         gui.set(cfgSlot(path + "custom", slots[4]), cfgIcon(path + "custom", Material.OAK_SIGN)
@@ -1205,14 +1226,14 @@ public final class Menus {
                         double amount = ChatPrompts.parseMoney(text);
                         if (amount <= 0) msg().send(p, "invalid-amount");
                         else actions.run(p, account, act, amount).send(p);
-                        treasury(p);
+                        treasury(p, back);
                     }, "action", msg().get("gui.treasury-menu.action-" + act.name().toLowerCase(java.util.Locale.ROOT)));
                 });
         // hopper: as much as possible
         gui.set(cfgSlot(path + "max", slots[5]), cfgIcon(path + "max", Material.HOPPER)
                         .name(msg().get("gui.treasury-menu.max-name"))
                         .lore(msg().list("gui.treasury-menu.button-lore", "amount", msg().get("gui.treasury-menu.max-amount"))).build(),
-                e -> after(p, actions.run(p, account, clickAction(e), AccountActions.MAX), () -> treasury(p)));
+                e -> after(p, actions.run(p, account, clickAction(e), AccountActions.MAX), () -> treasury(p, back)));
 
         // bar: each pane is 25% of the limit, filled bottom to top
         List<Integer> bar = cfg.getIntegerList(path + "bar");

@@ -1867,8 +1867,6 @@ gui:
       - ""
       - "&7Mode: &a&lSell Offer"
       - "&8Right-click anywhere: switch to Buy Order"
-      - ""
-      - "&eClick to go back"
     add-price-name: "&e&lPrice per item"
     add-price-lore:
       - "&7Your price: &6%price%"
@@ -1902,8 +1900,6 @@ gui:
       - ""
       - "&7Mode: &6&lBuy Order"
       - "&8Right-click anywhere: switch to Sell Offer"
-      - ""
-      - "&eClick to go back"
     add-buy-price-name: "&e&lHighest price per item"
     add-buy-price-lore:
       - "&7Your price: &6%price%"

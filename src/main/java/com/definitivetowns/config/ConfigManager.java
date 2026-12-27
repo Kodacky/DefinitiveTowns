@@ -225,6 +225,13 @@ public final class ConfigManager {
             {MESSAGES, "admin.mob-info",
                     "%prefix%&e%mob% &7Lv.&f%level% &7%rank% &8| &c❤ %health%/%max_health% &8| &7hits for &f%damage% &7before "
                             + "armour &8| &7its armour stops &f%stopped%% &8| &7your armour stops &f%taken%%"},
+            // 0.28.27: the add menu of the Flea Market has a back arrow
+            {MESSAGES, "gui.flea-market.add-item-lore",
+                    "[&7You carry: &f%have%, &7Lowest offer: &6%best%, &7Highest buy order: &6%bid%, , &7Your price: &6%price%, "
+                            + "&7Amount: &f%amount%, , &7Mode: &a&lSell Offer, &8Right-click anywhere: switch to Buy Order, , &eClick to go back]"},
+            {MESSAGES, "gui.flea-market.add-buy-item-lore",
+                    "[&7You carry: &f%have%, &7Lowest offer: &6%best%, &7Highest buy order: &6%bid%, , &7Your price: &6%price%, "
+                            + "&7Amount: &f%amount%, , &7Mode: &6&lBuy Order, &8Right-click anywhere: switch to Sell Offer, , &eClick to go back]"},
     };
 
     /**

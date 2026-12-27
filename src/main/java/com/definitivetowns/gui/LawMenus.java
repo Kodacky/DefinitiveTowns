@@ -47,8 +47,7 @@ public final class LawMenus {
         for (int s : cfg.getIntegerList(BASE + "accent.slots")) gui.set(s, accent);
         gui.set(Menus.cfgSlot(BASE + "sign", 4), Menus.cfgIcon(BASE + "sign", Material.OAK_HANGING_SIGN)
                 .name(msg.get(MT + "sign-name", "town", town.name())).lore(msg.list(MT + "sign-lore")).build());
-        gui.set(Menus.cfgSlot(BASE + "back", 49), Menus.cfgIcon(BASE + "back", Material.ARROW).name(msg.get("gui.back")).build(),
-                e -> Menus.town(p));
+        Menus.backArrow(gui, BASE, Menus.cfgSlot(BASE + "back", 49), () -> Menus.town(p));
         for (Law law : laws().all()) law(gui, p, town, law);
         gui.fill(Menus.cfgIcon(BASE + "filler", Material.BLACK_STAINED_GLASS_PANE).name(" ").build()).open(p);
     }

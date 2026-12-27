@@ -2,6 +2,14 @@
 
 Versioning rules: see [VERSIONING.md](VERSIONING.md).
 
+## 0.28.27 — fix
+- **Back arrows in every menu that opens from another one.** They were missing in Village Upgrades, Claim Size and Crop
+  Growth, the townsfolk menu, the NPC upgrades and the menu for adding an item to the Flea Market. The arrow is in the middle
+  of the bottom row (config.yml `<menu>.back`).
+- The arrow in the NPC upgrades returns to where you came from: the NPC or the townsfolk menu.
+- The arrow in the treasury returns to the Banker when it was opened there; it always led to the Mayor's menu.
+- On the Flea Market the item on top of the add menu is only information now, the arrow took over its "Click to go back".
+
 ## 0.28.26 — balance
 - **Mobs far above your level are really dangerous** (`combat.yml level-gap`): from the 4th level of difference on, every
   level takes 5% off everything you do to them (hits, arrows, bolts, burning, poison; at least 5% stays) and adds 5% to
